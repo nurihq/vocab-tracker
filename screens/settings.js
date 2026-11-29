@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261118_fix_adjectives_flash';
-import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldAutoRomaniseKhmer, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261118_fix_adjectives_flash';
-import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261118_fix_adjectives_flash';
-import { trackEvent } from '../analytics.js?v=20261118_fix_adjectives_flash';
+import { t, autoTranslateUi } from '../i18n.js?v=20261130_khmer_candidates_and_mode';
+import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldAutoRomaniseKhmer, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261130_khmer_candidates_and_mode';
+import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261130_khmer_candidates_and_mode';
+import { trackEvent } from '../analytics.js?v=20261130_khmer_candidates_and_mode';
 
 function escapeHtml(str) {
   return String(str || '')
@@ -148,21 +148,21 @@ export function renderSettingsScreen(container) {
                 </div>
               </div>
 
-              <!-- Global Quick Add / Auto-Translate Row -->
+              <!-- Global Default Add Word Mode Row -->
               <div class="settings-row-compact">
                 <div class="settings-row-title-wrap">
-                  <span class="settings-row-name">Quick Add (Auto-Translate)</span>
-                  ${renderInfoTooltip('Automatically translate study words from your base language without typing native script, or respect each language\'s preference.')}
+                  <span class="settings-row-name">Default Add Word Mode</span>
+                  ${renderInfoTooltip('Set the default input mode when opening the Add Word modal (you can also switch between Auto-Translate and Manual Entry directly inside the modal).')}
                 </div>
-                <div class="segmented-control" role="group" aria-label="Global Auto Translate Override">
+                <div class="segmented-control" role="group" aria-label="Global Default Add Word Mode Override">
                   <button type="button" class="segmented-btn ${autoTranslateOverride === 'inherit' ? 'is-active' : ''}" data-setting="auto_translate" data-override="inherit" title="Respect individual language preference">
                     🌐 Per Language
                   </button>
-                  <button type="button" class="segmented-btn ${autoTranslateOverride === 'force_on' ? 'is-active' : ''}" data-setting="auto_translate" data-override="force_on" title="Force auto-translate ON everywhere">
-                    ✓ Force ON
+                  <button type="button" class="segmented-btn ${autoTranslateOverride === 'force_on' ? 'is-active' : ''}" data-setting="auto_translate" data-override="force_on" title="Default to Auto-Translate everywhere">
+                    ✨ Auto-Translate
                   </button>
-                  <button type="button" class="segmented-btn ${autoTranslateOverride === 'force_off' ? 'is-active' : ''}" data-setting="auto_translate" data-override="force_off" title="Force auto-translate OFF everywhere">
-                    ✕ Force OFF
+                  <button type="button" class="segmented-btn ${autoTranslateOverride === 'force_off' ? 'is-active' : ''}" data-setting="auto_translate" data-override="force_off" title="Default to Manual Entry everywhere">
+                    ✍️ Manual Entry
                   </button>
                 </div>
               </div>
@@ -206,21 +206,25 @@ export function renderSettingsScreen(container) {
                 </label>
               </div>
 
-              <!-- Khmer Quick Add -->
+              <!-- Khmer Default Add Word Mode -->
               <div class="settings-row-compact">
                 <div class="settings-row-title-wrap">
-                  <span class="settings-row-name">Quick Add (Auto-Translate)</span>
-                  ${renderInfoTooltip('Type words in English or your base language in the Add Word modal; Khmer script is translated and saved automatically.')}
+                  <span class="settings-row-name">Default Add Word Mode</span>
+                  ${renderInfoTooltip('Choose whether the Add Word modal opens in Auto-Translate or Manual Entry by default. You can still toggle between both inside the modal.')}
                   ${autoTranslateOverride !== 'inherit' ? `
                     <span class="settings-override-badge-pill ${autoTranslateOverride === 'force_on' ? 'is-active' : ''}">
-                      ${autoTranslateOverride === 'force_on' ? 'Forced ON Globally' : 'Forced OFF Globally'}
+                      ${autoTranslateOverride === 'force_on' ? 'Forced Auto-Translate Globally' : 'Forced Manual Entry Globally'}
                     </span>
                   ` : ''}
                 </div>
-                <label class="toggle-switch" title="Toggle Quick Add auto-translation">
-                  <input type="checkbox" id="toggle-khmer-auto-translate" ${khmerAutoTranslateEnabled ? 'checked' : ''} />
-                  <span class="toggle-slider"></span>
-                </label>
+                <div class="segmented-control" role="group" aria-label="Khmer Default Add Word Mode">
+                  <button type="button" class="segmented-btn ${khmerAutoTranslateEnabled ? 'is-active' : ''}" data-khmer-add-mode="auto" title="Default to Auto-Translate when adding Khmer words">
+                    ✨ Auto-Translate
+                  </button>
+                  <button type="button" class="segmented-btn ${!khmerAutoTranslateEnabled ? 'is-active' : ''}" data-khmer-add-mode="manual" title="Default to Manual Entry when adding Khmer words">
+                    ✍️ Manual Entry
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -229,7 +233,7 @@ export function renderSettingsScreen(container) {
               <div class="settings-preview-header">
                 <span class="settings-preview-badge">Live Preview · 🇰🇭 Khmer</span>
                 <span class="settings-preview-status ${effectiveKhmerColor ? 'is-active' : ''}">
-                  ${effectiveKhmerColor ? '✓ Colours Active' : 'Colours Off'} · ${effectiveKhmerAutoRom ? 'Romanisation On' : 'Romanisation Off'} · ${effectiveKhmerAutoTranslate ? 'Quick Add On' : 'Quick Add Off'}
+                  ${effectiveKhmerColor ? '✓ Colours Active' : 'Colours Off'} · ${effectiveKhmerAutoRom ? 'Romanisation On' : 'Romanisation Off'} · Default: ${effectiveKhmerAutoTranslate ? 'Auto-Translate' : 'Manual'}
                 </span>
               </div>
 
@@ -269,7 +273,7 @@ export function renderSettingsScreen(container) {
               <p class="settings-lang-empty-desc">
                 Global settings apply: Script colours are <strong>${effectiveKhmerColor ? 'Active' : 'Off'}</strong>,
                 Auto-romanisation is <strong>${effectiveKhmerAutoRom ? 'Active' : 'Off'}</strong>,
-                and Quick Add is <strong>${effectiveKhmerAutoTranslate ? 'Active' : 'Off'}</strong>.
+                and Default Add Word Mode is <strong>${effectiveKhmerAutoTranslate ? 'Auto-Translate' : 'Manual Entry'}</strong>.
               </p>
               ${selectedScope === 'ja' ? `
                 <a href="#/scripts/japanese/hiragana" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none; margin-top: 0.25rem;">
@@ -462,16 +466,16 @@ export function renderSettingsScreen(container) {
       });
     }
 
-    // Khmer Auto-Translate Toggle
-    const khmerAutoTranslateToggle = container.querySelector('#toggle-khmer-auto-translate');
-    if (khmerAutoTranslateToggle) {
-      khmerAutoTranslateToggle.addEventListener('change', (e) => {
-        const checked = e.target.checked;
-        updateAppSettings({ khmerAutoTranslateAdd: checked });
-        trackEvent('setting_change', { setting: 'khmerAutoTranslateAdd', value: checked });
+    // Khmer Default Add Word Mode Segmented Buttons
+    container.querySelectorAll('[data-khmer-add-mode]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const mode = e.currentTarget.dataset.khmerAddMode;
+        const isAuto = mode === 'auto';
+        updateAppSettings({ khmerAutoTranslateAdd: isAuto });
+        trackEvent('setting_change', { setting: 'khmerAutoTranslateAdd', value: isAuto });
         render();
       });
-    }
+    });
   }
 
   render();

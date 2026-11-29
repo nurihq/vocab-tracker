@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261118_fix_adjectives_flash';
+import { t } from '../i18n.js?v=20261130_khmer_candidates_and_mode';
 
 export const Modal = {
   activeOverlay: null,

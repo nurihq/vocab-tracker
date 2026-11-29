@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261118_fix_adjectives_flash';
-import { getI18nBaseLang } from './i18n.js?v=20261118_fix_adjectives_flash';
+import { CONFIG } from './config.js?v=20261130_khmer_candidates_and_mode';
+import { getI18nBaseLang } from './i18n.js?v=20261130_khmer_candidates_and_mode';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -313,80 +313,196 @@ export function shouldAutoTranslateKhmerAdd() {
   return s.khmerAutoTranslateAdd !== false;
 }
 
+function getEnglishStemVariants(text) {
+  const t = String(text || '').trim().toLowerCase();
+  if (!t) return [];
+  const variants = [t];
+  const addV = (v) => {
+    const clean = String(v || '').trim();
+    if (clean && !variants.includes(clean)) variants.push(clean);
+  };
+
+  if (t.startsWith('to ') && t.length > 3) {
+    const base = t.slice(3).trim();
+    addV(base);
+    addV(`${base}ing`);
+    if (base.endsWith('e')) addV(`${base.slice(0, -1)}ing`);
+  } else if (t.endsWith('ing') && t.length > 4) {
+    const stem = t.slice(0, -3);
+    addV(`${stem}e`);
+    addV(stem);
+    if (stem.length >= 2 && stem[stem.length - 1] === stem[stem.length - 2]) {
+      addV(stem.slice(0, -1));
+    }
+    addV(`to ${stem}e`);
+    addV(`to ${stem}`);
+  } else if (!t.includes(' ') && t.length > 2) {
+    addV(`to ${t}`);
+  }
+  return variants;
+}
+
 export async function getTranslationCandidates(text, targetLang = 'km', sourceLang = 'auto') {
   const trimmed = String(text || '').trim();
   if (!trimmed) return [];
   const cleanTo = (targetLang || 'km').toLowerCase().split('-')[0];
   const cleanFrom = (sourceLang || 'auto').toLowerCase().split('-')[0];
+  const variants = getEnglishStemVariants(trimmed);
+  const variantSet = new Set(variants);
 
-  const candidates = [];
+  const wiktTemplates = [];
+  const wiktLemmas = [];
+  const mmExact = [];
+  const medPri = [];
+  const lowPri = [];
   const seen = new Set();
 
-  function addCandidate(str) {
-    if (!str) return;
-    let s = String(str).trim();
-    if (cleanTo === 'km') {
-      s = s.replace(/[!?,.:;។៕\s]+$/, '').trim();
+  function addToBucket(bucket, rawStr) {
+    if (!rawStr) return;
+    const raw = String(rawStr).trim();
+    const parts = (raw.includes('/') && raw.length < 38) ? [...raw.split('/'), raw] : [raw];
+    for (const part of parts) {
+      let s = String(part || '').trim();
+      if (cleanTo === 'km') {
+        s = s.replace(/[\u200b-\u200d\ufeff]/g, '');
+        s = s.replace(/^[a-zA-Z]{1,4}\.\s*/, '');
+        s = s.replace(/[!?,.:;។៕\s]+$/, '').trim();
+      }
+      if (!s || s.length > 65 || s.toLowerCase().startsWith('invalid') || seen.has(s)) continue;
+      if (cleanTo === 'km') {
+        // Must contain Khmer script and not contain untranslated English words (e.g. "spinach ទឹក")
+        if (!/[\u1780-\u17FF]/.test(s)) continue;
+        if (/[a-zA-Z]/.test(s)) continue;
+      }
+      seen.add(s);
+      bucket.push(s);
     }
-    if (!s || s.toLowerCase().startsWith('invalid') || seen.has(s)) return;
-    seen.add(s);
-    candidates.push(s);
   }
 
-  // 1. Google Translate GTX with translation (dt=t), dictionary words (dt=bd), and alternative translations (dt=at)
-  try {
-    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(cleanFrom)}&tl=${encodeURIComponent(cleanTo)}&dt=t&dt=bd&dt=at&q=${encodeURIComponent(trimmed)}`;
-    const res = await fetch(url);
-    const data = await res.json();
+  // Run all translation & dictionary sources in parallel for fast, comprehensive results
+  const tasks = [];
 
-    // Primary translation
-    if (data && data[0]) {
-      const prim = data[0].map(item => item && item[0] ? item[0] : '').join('').trim();
-      addCandidate(prim);
-    }
+  // 1. Wiktionary exact translation templates ({{t|km|...}}, {{t+|km|...}}, {{tt|km|...}}) across stem variants
+  if (cleanTo === 'km') {
+    tasks.push((async () => {
+      try {
+        const titlesParam = encodeURIComponent(variants.slice(0, 4).join('|'));
+        const url = `https://en.wiktionary.org/w/api.php?action=query&prop=revisions&titles=${titlesParam}&rvprop=content&format=json&origin=*`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const pages = data?.query?.pages || {};
+        for (const p of Object.values(pages)) {
+          const content = p?.revisions?.[0]?.['*'] || '';
+          const regex = /\{\{t\+?\+?t?\s*\|\s*km\s*\|\s*([^|}\n]+)/g;
+          let match;
+          while ((match = regex.exec(content)) !== null) {
+            addToBucket(wiktTemplates, match[1]);
+          }
+        }
+      } catch (e) {}
+    })());
 
-    // Alternative translations (dt=at)
-    if (data && data[5] && Array.isArray(data[5])) {
-      for (const altGroup of data[5]) {
-        if (altGroup && Array.isArray(altGroup[2])) {
-          for (const a of altGroup[2]) {
-            if (a && a[0]) addCandidate(a[0]);
+    // 2. Wiktionary reverse lemma search in Category:Khmer_lemmas (finds exact Khmer headwords like ត្រកួន for "water spinach" and ឈ្លក់ for "choke")
+    tasks.push((async () => {
+      try {
+        const qQuoted = `"${trimmed}" incategory:Khmer_lemmas`;
+        const url1 = `https://en.wiktionary.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(qQuoted)}&srlimit=8&format=json&origin=*`;
+        const res1 = await fetch(url1);
+        const data1 = await res1.json();
+        const hits1 = data1?.query?.search || [];
+        for (const h of hits1) {
+          addToBucket(wiktLemmas, h?.title);
+        }
+        if (hits1.length === 0 && variants.length > 1) {
+          const stemQuery = `"${variants[1]}" incategory:Khmer_lemmas`;
+          const url2 = `https://en.wiktionary.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(stemQuery)}&srlimit=6&format=json&origin=*`;
+          const res2 = await fetch(url2);
+          const data2 = await res2.json();
+          for (const h of (data2?.query?.search || [])) {
+            addToBucket(wiktLemmas, h?.title);
+          }
+        }
+      } catch (e) {}
+    })());
+  }
+
+  // 3. Google Translate GTX with translation (dt=t), dictionary words (dt=bd), and alternative translations (dt=at)
+  tasks.push((async () => {
+    try {
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(cleanFrom)}&tl=${encodeURIComponent(cleanTo)}&dt=t&dt=bd&dt=at&q=${encodeURIComponent(trimmed)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+
+      // Primary translation
+      if (data && data[0]) {
+        const prim = data[0].map(item => item && item[0] ? item[0] : '').join('').trim();
+        addToBucket(medPri, prim);
+      }
+
+      // Alternative translations (dt=at)
+      if (data && data[5] && Array.isArray(data[5])) {
+        for (const altGroup of data[5]) {
+          if (altGroup && Array.isArray(altGroup[2])) {
+            for (const a of altGroup[2]) {
+              if (a && a[0]) addToBucket(medPri, a[0]);
+            }
           }
         }
       }
-    }
 
-    // Dictionary words / synonyms (dt=bd)
-    if (data && data[1] && Array.isArray(data[1])) {
-      for (const entry of data[1]) {
-        if (entry && Array.isArray(entry[1])) {
-          for (const dWord of entry[1]) {
-            addCandidate(dWord);
+      // Dictionary words / synonyms (dt=bd)
+      if (data && data[1] && Array.isArray(data[1])) {
+        for (const entry of data[1]) {
+          if (entry && Array.isArray(entry[1])) {
+            for (const dWord of entry[1]) {
+              addToBucket(medPri, dWord);
+            }
           }
         }
       }
-    }
-  } catch (e) {}
+    } catch (e) {}
+  })());
 
-  // 2. MyMemory fallback / additional alternatives
-  try {
-    const fromPair = cleanFrom === 'auto' ? 'en' : cleanFrom;
-    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmed)}&langpair=${encodeURIComponent(fromPair)}|${encodeURIComponent(cleanTo)}`;
-    const res = await fetch(url);
-    const data = await res.json();
-    if (data && data.responseData && data.responseData.translatedText) {
-      addCandidate(data.responseData.translatedText);
-    }
-    if (data && Array.isArray(data.matches)) {
-      for (const m of data.matches) {
-        if (m && m.translation) {
-          addCandidate(m.translation);
+  // 4. MyMemory translation memory & exact segment matches
+  tasks.push((async () => {
+    try {
+      const fromPair = cleanFrom === 'auto' ? 'en' : cleanFrom;
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmed)}&langpair=${encodeURIComponent(fromPair)}|${encodeURIComponent(cleanTo)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data && Array.isArray(data.matches)) {
+        for (const m of data.matches) {
+          const seg = String(m?.segment || '').trim().toLowerCase();
+          if (m && m.translation) {
+            if (variantSet.has(seg)) {
+              addToBucket(mmExact, m.translation);
+            } else if (seg.length <= trimmed.length + 18) {
+              addToBucket(lowPri, m.translation);
+            }
+          }
         }
       }
-    }
-  } catch (e) {}
+      if (data && data.responseData && data.responseData.translatedText) {
+        addToBucket(medPri, data.responseData.translatedText);
+      }
+    } catch (e) {}
+  })());
 
-  return candidates;
+  await Promise.all(tasks);
+
+  // Merge in deterministic priority order: Wiktionary exact templates -> Wiktionary Khmer lemma headwords -> MyMemory exact matches -> Google Translate -> partial matches
+  const finalCandidates = [];
+  const finalSeen = new Set();
+  for (const list of [wiktTemplates, wiktLemmas, mmExact, medPri, lowPri]) {
+    for (const item of list) {
+      if (!finalSeen.has(item)) {
+        finalSeen.add(item);
+        finalCandidates.push(item);
+      }
+    }
+  }
+
+  return finalCandidates;
 }
 
 export async function translateTextToTarget(text, targetLang = 'km', sourceLang = 'auto') {

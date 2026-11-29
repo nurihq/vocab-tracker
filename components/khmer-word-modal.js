@@ -1,6 +1,6 @@
-import { escapeHtml, formatStudyTextHtml, parseKhmerWordTokens } from '../languages.js?v=20261118_fix_adjectives_flash';
-import { copyToClipboard, showCopiedTooltip, speakKhmer } from '../api.js?v=20261118_fix_adjectives_flash';
-import { trackEvent } from '../analytics.js?v=20261118_fix_adjectives_flash';
+import { escapeHtml, formatStudyTextHtml, parseKhmerWordTokens } from '../languages.js?v=20261130_khmer_candidates_and_mode';
+import { copyToClipboard, showCopiedTooltip, speakKhmer } from '../api.js?v=20261130_khmer_candidates_and_mode';
+import { trackEvent } from '../analytics.js?v=20261130_khmer_candidates_and_mode';
 
 export function getKhmerTokenSpeakText(tok) {
   if (!tok) return '';
