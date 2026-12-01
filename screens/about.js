@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261201_fix_flashcard_speaker_click';
-import { Auth } from '../api.js?v=20261201_fix_flashcard_speaker_click';
-import { trackEvent } from '../analytics.js?v=20261201_fix_flashcard_speaker_click';
-import { navigate } from '../app.js?v=20261201_fix_flashcard_speaker_click';
+import { t, autoTranslateUi } from '../i18n.js?v=20261201_fix_desktop_card_flip_selection';
+import { Auth } from '../api.js?v=20261201_fix_desktop_card_flip_selection';
+import { trackEvent } from '../analytics.js?v=20261201_fix_desktop_card_flip_selection';
+import { navigate } from '../app.js?v=20261201_fix_desktop_card_flip_selection';
 
 export function renderAboutScreen(container) {
   const isAuthed = Auth.isAuthenticated();

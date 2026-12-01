@@ -1,11 +1,11 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261201_fix_flashcard_speaker_click';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261201_fix_flashcard_speaker_click';
-import { Api, getLocalStore, speakKhmer, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261201_fix_flashcard_speaker_click';
-import { Modal } from '../components/modal.js?v=20261201_fix_flashcard_speaker_click';
-import { trackEvent } from '../analytics.js?v=20261201_fix_flashcard_speaker_click';
-import { navigate } from '../app.js?v=20261201_fix_flashcard_speaker_click';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261201_fix_flashcard_speaker_click';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261201_fix_flashcard_speaker_click';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261201_fix_desktop_card_flip_selection';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261201_fix_desktop_card_flip_selection';
+import { Api, getLocalStore, speakKhmer, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261201_fix_desktop_card_flip_selection';
+import { Modal } from '../components/modal.js?v=20261201_fix_desktop_card_flip_selection';
+import { trackEvent } from '../analytics.js?v=20261201_fix_desktop_card_flip_selection';
+import { navigate } from '../app.js?v=20261201_fix_desktop_card_flip_selection';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261201_fix_desktop_card_flip_selection';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261201_fix_desktop_card_flip_selection';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';

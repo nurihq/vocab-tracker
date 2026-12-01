@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261201_fix_flashcard_speaker_click';
+import { t } from '../i18n.js?v=20261201_fix_desktop_card_flip_selection';
 
 export const Modal = {
   activeOverlay: null,

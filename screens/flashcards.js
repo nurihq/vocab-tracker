@@ -1,9 +1,9 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261201_fix_flashcard_speaker_click';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261201_fix_flashcard_speaker_click';
-import { Api, getLocalStore, speakText } from '../api.js?v=20261201_fix_flashcard_speaker_click';
-import { trackEvent } from '../analytics.js?v=20261201_fix_flashcard_speaker_click';
-import { navigate } from '../app.js?v=20261201_fix_flashcard_speaker_click';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261201_fix_flashcard_speaker_click';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261201_fix_desktop_card_flip_selection';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261201_fix_desktop_card_flip_selection';
+import { Api, getLocalStore, speakText } from '../api.js?v=20261201_fix_desktop_card_flip_selection';
+import { trackEvent } from '../analytics.js?v=20261201_fix_desktop_card_flip_selection';
+import { navigate } from '../app.js?v=20261201_fix_desktop_card_flip_selection';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261201_fix_desktop_card_flip_selection';
 
 export function renderFlashcardsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -198,7 +198,17 @@ export function renderFlashcardsScreen(container, params = {}) {
     }
   }
 
+  function clearStaleCardSelection() {
+    try {
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0) {
+        sel.removeAllRanges();
+      }
+    } catch (e) {}
+  }
+
   function flipCard() {
+    clearStaleCardSelection();
     isFlipped = !isFlipped;
     const currentWord = words[currentIndex];
     trackEvent('card_flip', { 
@@ -569,6 +579,16 @@ export function renderFlashcardsScreen(container, params = {}) {
       let isVerticalScroll = false;
       let touchStartTime = 0;
       let lastTouchTapTime = 0;
+      let mouseDownX = 0;
+      let mouseDownY = 0;
+      let hasMouseDown = false;
+
+      stage.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        mouseDownX = e.clientX;
+        mouseDownY = e.clientY;
+        hasMouseDown = true;
+      });
 
       stage.addEventListener('touchstart', (e) => {
         if (e.touches.length !== 1) return;
@@ -689,13 +709,29 @@ export function renderFlashcardsScreen(container, params = {}) {
       // Desktop click handler (and fallback if touch was not consumed)
       stage.addEventListener('click', (e) => {
         if (e.target.closest?.('button, a, select, input, .flashcard-speak-btn, .flashcard-hint-modal-btn, .flashcard-hint-tokens, .flashcard-hint-token-pill, .khmer-zoom-token-pill, .khmer-zoom-token-speak-btn')) {
+          hasMouseDown = false;
           return;
         }
         // Prevent duplicate flip if this click is a synthetic event from a touch tap in the last 600ms
-        if (Date.now() - lastTouchTapTime < 600) return;
-        // If user highlighted / selected text on desktop, do not flip
+        if (Date.now() - lastTouchTapTime < 600) {
+          hasMouseDown = false;
+          return;
+        }
+        const dragDist = hasMouseDown ? Math.hypot(e.clientX - mouseDownX, e.clientY - mouseDownY) : 0;
+        hasMouseDown = false;
+
+        // Only suppress flip when the user intentionally drag-selected text during this click
+        // (or double-clicked text to highlight it). Normal single clicks clear any stale selection and flip.
         const sel = window.getSelection();
-        if (sel && sel.toString().trim().length > 0) return;
+        const selectedText = sel ? sel.toString().trim() : '';
+        if (selectedText.length > 0) {
+          const isIntentionalDragSelect = dragDist >= 6;
+          const isDoubleClickTextSelect = e.detail >= 2 && Boolean(e.target.closest?.('.card-text-main'));
+          if (isIntentionalDragSelect || isDoubleClickTextSelect) {
+            return;
+          }
+          clearStaleCardSelection();
+        }
         flipCard();
       });
     }

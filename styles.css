@@ -6041,12 +6041,28 @@ body.is-script-practice-route .main-content {
   line-height: 1.5;
 }
 
-/* Allow text highlighting & copying on flashcard text */
-.card-stage .card-text-main {
-  pointer-events: auto !important;
+/* Allow text highlighting & copying on the currently visible flashcard face only */
+.card-stage .flashcard:not(.flipped) .card-face:not(.card-face-back) .card-text-main,
+.card-stage .flashcard.flipped .card-face-back .card-text-main {
+  pointer-events: auto;
   user-select: text !important;
   -webkit-user-select: text !important;
-  cursor: text;
+  cursor: pointer;
+}
+
+.card-stage .flashcard:not(.flipped) .card-face-back .card-text-main,
+.card-stage .flashcard.flipped .card-face:not(.card-face-back) .card-text-main,
+.card-stage .flashcard:not(.flipped) .card-face-back .card-pronunciation-sub,
+.card-stage .flashcard:not(.flipped) .card-face-back .flashcard-hint-row,
+.card-stage .flashcard:not(.flipped) .card-face-back .flashcard-hint-modal-btn,
+.card-stage .flashcard:not(.flipped) .card-face-back .flashcard-hint-tokens,
+.card-stage .flashcard:not(.flipped) .card-face-back .flashcard-hint-token-pill,
+.card-stage .flashcard.flipped .card-face:not(.card-face-back) .card-pronunciation-sub,
+.card-stage .flashcard.flipped .card-face:not(.card-face-back) .flashcard-hint-row,
+.card-stage .flashcard.flipped .card-face:not(.card-face-back) .flashcard-hint-modal-btn,
+.card-stage .flashcard.flipped .card-face:not(.card-face-back) .flashcard-hint-tokens,
+.card-stage .flashcard.flipped .card-face:not(.card-face-back) .flashcard-hint-token-pill {
+  pointer-events: none !important;
 }
 
 /* Highlight / Selection styling */
