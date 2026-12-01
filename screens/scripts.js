@@ -1,6 +1,6 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261201_flashcard_speaker_btn';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261201_flashcard_speaker_btn';
-import { trackEvent } from '../analytics.js?v=20261201_flashcard_speaker_btn';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261201_decks_search_button';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261201_decks_search_button';
+import { trackEvent } from '../analytics.js?v=20261201_decks_search_button';
 
 const SCRIPT_LANGUAGES = [
   { code: 'ja', href: '/scripts/japanese', defaultName: 'Japanese', defaultNative: '日本語', defaultFlag: '🇯🇵' },

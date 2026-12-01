@@ -1,11 +1,11 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261201_flashcard_speaker_btn';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261201_flashcard_speaker_btn';
-import { Api, getLocalStore, speakKhmer, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261201_flashcard_speaker_btn';
-import { Modal } from '../components/modal.js?v=20261201_flashcard_speaker_btn';
-import { trackEvent } from '../analytics.js?v=20261201_flashcard_speaker_btn';
-import { navigate } from '../app.js?v=20261201_flashcard_speaker_btn';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261201_flashcard_speaker_btn';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261201_flashcard_speaker_btn';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261201_decks_search_button';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261201_decks_search_button';
+import { Api, getLocalStore, speakKhmer, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261201_decks_search_button';
+import { Modal } from '../components/modal.js?v=20261201_decks_search_button';
+import { trackEvent } from '../analytics.js?v=20261201_decks_search_button';
+import { navigate } from '../app.js?v=20261201_decks_search_button';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261201_decks_search_button';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261201_decks_search_button';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -57,6 +57,16 @@ export function renderDeckWordsScreen(container, params = {}) {
   render();
   translateWordMeanings();
 
+  // If opened from the Decks page search button, focus the search input synchronously
+  const pendingSearchFocus = window.__pendingDeckSearchFocus;
+  if (pendingSearchFocus && pendingSearchFocus.langCode === langCode && pendingSearchFocus.deckId === deckId) {
+    window.__pendingDeckSearchFocus = null;
+    const searchInput = container.querySelector('#word-search-input');
+    if (searchInput) {
+      searchInput.focus();
+    }
+  }
+
   Api.syncLocalToCloud().catch(() => {});
 
   // Background async refresh from DynamoDB
@@ -77,6 +87,9 @@ export function renderDeckWordsScreen(container, params = {}) {
       if (oldDataStr !== newDataStr) {
         const activeEl = document.activeElement;
         const isUserInteractingWithDropdown = activeEl && activeEl.closest('.word-move-dropdown');
+        const isSearchFocused = activeEl && activeEl.id === 'word-search-input';
+        const selStart = isSearchFocused ? activeEl.selectionStart : null;
+        const selEnd = isSearchFocused ? activeEl.selectionEnd : null;
         if (isUserInteractingWithDropdown) {
           activeEl.addEventListener('blur', () => {
             render();
@@ -85,6 +98,17 @@ export function renderDeckWordsScreen(container, params = {}) {
         } else {
           render();
           translateWordMeanings();
+          if (isSearchFocused) {
+            const nextSearch = container.querySelector('#word-search-input');
+            if (nextSearch) {
+              nextSearch.focus();
+              try {
+                if (selStart !== null && selEnd !== null) {
+                  nextSearch.setSelectionRange(selStart, selEnd);
+                }
+              } catch (e) {}
+            }
+          }
         }
       }
     } catch (err) {

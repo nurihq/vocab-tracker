@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261201_flashcard_speaker_btn';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261201_flashcard_speaker_btn';
-import { Auth, Api } from '../api.js?v=20261201_flashcard_speaker_btn';
-import { trackEvent } from '../analytics.js?v=20261201_flashcard_speaker_btn';
-import { navigate } from '../app.js?v=20261201_flashcard_speaker_btn';
+import { CONFIG } from '../config.js?v=20261201_decks_search_button';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261201_decks_search_button';
+import { Auth, Api } from '../api.js?v=20261201_decks_search_button';
+import { trackEvent } from '../analytics.js?v=20261201_decks_search_button';
+import { navigate } from '../app.js?v=20261201_decks_search_button';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();

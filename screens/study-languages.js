@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261201_flashcard_speaker_btn';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261201_flashcard_speaker_btn';
-import { Api, getLocalStore, recordLanguageUsage } from '../api.js?v=20261201_flashcard_speaker_btn';
-import { Modal } from '../components/modal.js?v=20261201_flashcard_speaker_btn';
-import { trackEvent } from '../analytics.js?v=20261201_flashcard_speaker_btn';
-import { navigate } from '../app.js?v=20261201_flashcard_speaker_btn';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261201_flashcard_speaker_btn';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261201_decks_search_button';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261201_decks_search_button';
+import { Api, getLocalStore, recordLanguageUsage } from '../api.js?v=20261201_decks_search_button';
+import { Modal } from '../components/modal.js?v=20261201_decks_search_button';
+import { trackEvent } from '../analytics.js?v=20261201_decks_search_button';
+import { navigate } from '../app.js?v=20261201_decks_search_button';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261201_decks_search_button';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;

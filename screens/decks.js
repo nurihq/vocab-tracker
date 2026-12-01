@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261201_flashcard_speaker_btn';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261201_flashcard_speaker_btn';
-import { Api, getLocalStore } from '../api.js?v=20261201_flashcard_speaker_btn';
-import { Modal } from '../components/modal.js?v=20261201_flashcard_speaker_btn';
-import { trackEvent } from '../analytics.js?v=20261201_flashcard_speaker_btn';
-import { navigate } from '../app.js?v=20261201_flashcard_speaker_btn';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261201_flashcard_speaker_btn';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261201_decks_search_button';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261201_decks_search_button';
+import { Api, getLocalStore } from '../api.js?v=20261201_decks_search_button';
+import { Modal } from '../components/modal.js?v=20261201_decks_search_button';
+import { trackEvent } from '../analytics.js?v=20261201_decks_search_button';
+import { navigate } from '../app.js?v=20261201_decks_search_button';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261201_decks_search_button';
 
 export function renderDecksScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -187,6 +187,12 @@ export function renderDecksScreen(container, params = {}) {
           <h2 class="screen-title" data-i18n="decks">${t('decks')}</h2>
         </div>
         <div class="screen-actions">
+          <button type="button" class="btn btn-secondary deck-search-icon-btn" id="decks-search-all-btn" title="${t('searchWords') || 'Search all words'}" aria-label="${t('searchWords') || 'Search all words'}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events: none;">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.3-4.3"/>
+            </svg>
+          </button>
           ${scriptKeyboardLink ? `
             <a href="${scriptKeyboardLink.url}" class="btn btn-secondary" id="open-script-kb-btn" title="${scriptKeyboardLink.label}" style="text-decoration: none;">
               <span>${scriptKeyboardLink.icon}</span>
@@ -261,6 +267,21 @@ export function renderDecksScreen(container, params = {}) {
     autoTranslateUi(container);
 
     // Event Bindings
+    const searchAllBtn = container.querySelector('#decks-search-all-btn');
+    if (searchAllBtn) {
+      searchAllBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        trackEvent('decks_search_all_click', { langCode });
+        window.__pendingDeckSearchFocus = { langCode, deckId: 'all' };
+        const targetHash = `#/languages/${langCode}/decks/all`;
+        // Navigate synchronously inside the click gesture so iOS Safari opens the keyboard on focus()
+        if (window.location.hash !== targetHash) {
+          window.history.pushState(null, '', targetHash);
+        }
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      });
+    }
+
     const addBtn = container.querySelector('#add-deck-btn');
     const addCard = container.querySelector('#tile-add-deck-card');
     if (addBtn) addBtn.addEventListener('click', openAddDeckModal);
