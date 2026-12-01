@@ -1,9 +1,9 @@
-import { autoTranslateUi } from '../i18n.js?v=20261201_decks_search_button';
-import { trackEvent } from '../analytics.js?v=20261201_decks_search_button';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261201_decks_search_button';
-import { HIRAGANA_SECTIONS, HIRAGANA_STROKE_ORDER } from '../scripts/data/hiragana-data.js?v=20261201_decks_search_button';
-import { KATAKANA_SECTIONS, KATAKANA_STROKE_ORDER } from '../scripts/data/katakana-data.js?v=20261201_decks_search_button';
-import { KHMER_SECTIONS, KHMER_STROKE_ORDER } from '../scripts/data/khmer-data.js?v=20261201_decks_search_button';
+import { autoTranslateUi } from '../i18n.js?v=20261201_fix_flashcard_speaker_click';
+import { trackEvent } from '../analytics.js?v=20261201_fix_flashcard_speaker_click';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261201_fix_flashcard_speaker_click';
+import { HIRAGANA_SECTIONS, HIRAGANA_STROKE_ORDER } from '../scripts/data/hiragana-data.js?v=20261201_fix_flashcard_speaker_click';
+import { KATAKANA_SECTIONS, KATAKANA_STROKE_ORDER } from '../scripts/data/katakana-data.js?v=20261201_fix_flashcard_speaker_click';
+import { KHMER_SECTIONS, KHMER_STROKE_ORDER } from '../scripts/data/khmer-data.js?v=20261201_fix_flashcard_speaker_click';
 
 const SCRIPT_CONFIGS = {
   hiragana: {

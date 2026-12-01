@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261201_decks_search_button';
-import { getI18nBaseLang } from './i18n.js?v=20261201_decks_search_button';
+import { CONFIG } from './config.js?v=20261201_fix_flashcard_speaker_click';
+import { getI18nBaseLang } from './i18n.js?v=20261201_fix_flashcard_speaker_click';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;

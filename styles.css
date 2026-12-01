@@ -1130,10 +1130,13 @@ body {
   animation: speakerPulse 0.9s ease-in-out infinite;
 }
 
-.flashcard:not(.flipped) .card-face-back,
-.flashcard:not(.flipped) .card-face-back .flashcard-speak-btn,
-.flashcard.flipped .card-face:not(.card-face-back),
-.flashcard.flipped .card-face:not(.card-face-back) .flashcard-speak-btn {
+.card-stage .flashcard:not(.flipped) .card-face:not(.card-face-back) .flashcard-speak-btn,
+.card-stage .flashcard.flipped .card-face-back .flashcard-speak-btn {
+  pointer-events: auto;
+}
+
+.card-stage .flashcard:not(.flipped) .card-face-back .flashcard-speak-btn,
+.card-stage .flashcard.flipped .card-face:not(.card-face-back) .flashcard-speak-btn {
   pointer-events: none;
 }
 

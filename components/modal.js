@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261201_decks_search_button';
+import { t } from '../i18n.js?v=20261201_fix_flashcard_speaker_click';
 
 export const Modal = {
   activeOverlay: null,

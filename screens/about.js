@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261201_decks_search_button';
-import { Auth } from '../api.js?v=20261201_decks_search_button';
-import { trackEvent } from '../analytics.js?v=20261201_decks_search_button';
-import { navigate } from '../app.js?v=20261201_decks_search_button';
+import { t, autoTranslateUi } from '../i18n.js?v=20261201_fix_flashcard_speaker_click';
+import { Auth } from '../api.js?v=20261201_fix_flashcard_speaker_click';
+import { trackEvent } from '../analytics.js?v=20261201_fix_flashcard_speaker_click';
+import { navigate } from '../app.js?v=20261201_fix_flashcard_speaker_click';
 
 export function renderAboutScreen(container) {
   const isAuthed = Auth.isAuthenticated();
