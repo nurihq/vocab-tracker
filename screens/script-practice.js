@@ -1,9 +1,9 @@
-import { autoTranslateUi } from '../i18n.js?v=20261201_fix_tts_audio_reliability';
-import { trackEvent } from '../analytics.js?v=20261201_fix_tts_audio_reliability';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261201_fix_tts_audio_reliability';
-import { HIRAGANA_SECTIONS, HIRAGANA_STROKE_ORDER } from '../scripts/data/hiragana-data.js?v=20261201_fix_tts_audio_reliability';
-import { KATAKANA_SECTIONS, KATAKANA_STROKE_ORDER } from '../scripts/data/katakana-data.js?v=20261201_fix_tts_audio_reliability';
-import { KHMER_SECTIONS, KHMER_STROKE_ORDER } from '../scripts/data/khmer-data.js?v=20261201_fix_tts_audio_reliability';
+import { autoTranslateUi } from '../i18n.js?v=20261201_flashcard_speaker_btn';
+import { trackEvent } from '../analytics.js?v=20261201_flashcard_speaker_btn';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261201_flashcard_speaker_btn';
+import { HIRAGANA_SECTIONS, HIRAGANA_STROKE_ORDER } from '../scripts/data/hiragana-data.js?v=20261201_flashcard_speaker_btn';
+import { KATAKANA_SECTIONS, KATAKANA_STROKE_ORDER } from '../scripts/data/katakana-data.js?v=20261201_flashcard_speaker_btn';
+import { KHMER_SECTIONS, KHMER_STROKE_ORDER } from '../scripts/data/khmer-data.js?v=20261201_flashcard_speaker_btn';
 
 const SCRIPT_CONFIGS = {
   hiragana: {

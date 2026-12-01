@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261201_fix_tts_audio_reliability';
+import { t } from '../i18n.js?v=20261201_flashcard_speaker_btn';
 
 export const Modal = {
   activeOverlay: null,

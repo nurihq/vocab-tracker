@@ -1,10 +1,10 @@
-import { autoTranslateUi } from '../i18n.js?v=20261201_fix_tts_audio_reliability';
-import { trackEvent } from '../analytics.js?v=20261201_fix_tts_audio_reliability';
-import { navigate } from '../app.js?v=20261201_fix_tts_audio_reliability';
-import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer } from '../api.js?v=20261201_fix_tts_audio_reliability';
-import { HIRAGANA_SECTIONS } from '../scripts/data/hiragana-data.js?v=20261201_fix_tts_audio_reliability';
-import { KATAKANA_SECTIONS } from '../scripts/data/katakana-data.js?v=20261201_fix_tts_audio_reliability';
-import { KHMER_SECTIONS } from '../scripts/data/khmer-data.js?v=20261201_fix_tts_audio_reliability';
+import { autoTranslateUi } from '../i18n.js?v=20261201_flashcard_speaker_btn';
+import { trackEvent } from '../analytics.js?v=20261201_flashcard_speaker_btn';
+import { navigate } from '../app.js?v=20261201_flashcard_speaker_btn';
+import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer } from '../api.js?v=20261201_flashcard_speaker_btn';
+import { HIRAGANA_SECTIONS } from '../scripts/data/hiragana-data.js?v=20261201_flashcard_speaker_btn';
+import { KATAKANA_SECTIONS } from '../scripts/data/katakana-data.js?v=20261201_flashcard_speaker_btn';
+import { KHMER_SECTIONS } from '../scripts/data/khmer-data.js?v=20261201_flashcard_speaker_btn';
 
 // ============================================================================
 // KHMER CHARACTER METADATA (Consonants + Subscripts + Dependent & Indep Vowels)

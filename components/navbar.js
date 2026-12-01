@@ -1,8 +1,8 @@
-import { LANGUAGES } from '../languages.js?v=20261201_fix_tts_audio_reliability';
-import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261201_fix_tts_audio_reliability';
-import { Auth, Api } from '../api.js?v=20261201_fix_tts_audio_reliability';
-import { trackEvent } from '../analytics.js?v=20261201_fix_tts_audio_reliability';
-import { navigate, navigateBack } from '../app.js?v=20261201_fix_tts_audio_reliability';
+import { LANGUAGES } from '../languages.js?v=20261201_flashcard_speaker_btn';
+import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261201_flashcard_speaker_btn';
+import { Auth, Api } from '../api.js?v=20261201_flashcard_speaker_btn';
+import { trackEvent } from '../analytics.js?v=20261201_flashcard_speaker_btn';
+import { navigate, navigateBack } from '../app.js?v=20261201_flashcard_speaker_btn';
 
 export class Navbar {
   constructor(onBaseLangChange, onThemeChange, onSignOut) {

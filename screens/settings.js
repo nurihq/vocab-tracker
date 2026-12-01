@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261201_fix_tts_audio_reliability';
-import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldAutoRomaniseKhmer, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261201_fix_tts_audio_reliability';
-import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261201_fix_tts_audio_reliability';
-import { trackEvent } from '../analytics.js?v=20261201_fix_tts_audio_reliability';
+import { t, autoTranslateUi } from '../i18n.js?v=20261201_flashcard_speaker_btn';
+import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldAutoRomaniseKhmer, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261201_flashcard_speaker_btn';
+import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261201_flashcard_speaker_btn';
+import { trackEvent } from '../analytics.js?v=20261201_flashcard_speaker_btn';
 
 function escapeHtml(str) {
   return String(str || '')

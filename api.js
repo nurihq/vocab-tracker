@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261201_fix_tts_audio_reliability';
-import { getI18nBaseLang } from './i18n.js?v=20261201_fix_tts_audio_reliability';
+import { CONFIG } from './config.js?v=20261201_flashcard_speaker_btn';
+import { getI18nBaseLang } from './i18n.js?v=20261201_flashcard_speaker_btn';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;

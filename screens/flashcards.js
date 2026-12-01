@@ -1,9 +1,9 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261201_fix_tts_audio_reliability';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261201_fix_tts_audio_reliability';
-import { Api, getLocalStore } from '../api.js?v=20261201_fix_tts_audio_reliability';
-import { trackEvent } from '../analytics.js?v=20261201_fix_tts_audio_reliability';
-import { navigate } from '../app.js?v=20261201_fix_tts_audio_reliability';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261201_fix_tts_audio_reliability';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261201_flashcard_speaker_btn';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261201_flashcard_speaker_btn';
+import { Api, getLocalStore, speakText } from '../api.js?v=20261201_flashcard_speaker_btn';
+import { trackEvent } from '../analytics.js?v=20261201_flashcard_speaker_btn';
+import { navigate } from '../app.js?v=20261201_flashcard_speaker_btn';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261201_flashcard_speaker_btn';
 
 export function renderFlashcardsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -326,6 +326,22 @@ export function renderFlashcardsScreen(container, params = {}) {
     };
 
     const studyPronHtml = formatStudyPronunciationHtml(currentWord.pronunciation, currentWord.studyWord, langCode);
+    const hasSpeakableStudyWord = Boolean((currentWord.studyWord || '').trim());
+    const speakerOutlineSvg = `
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events: none;">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+      </svg>
+    `;
+    const renderCardSpeakerBtn = () => hasSpeakableStudyWord ? `
+      <button type="button"
+              class="tile-action-btn flashcard-speak-btn"
+              title="Listen to ${escapeHtml(localizedStudyName)} pronunciation"
+              aria-label="Listen to ${escapeHtml(localizedStudyName)} pronunciation">
+        ${speakerOutlineSvg}
+      </button>
+    ` : '';
     const frontWord = isStudyFront ? formatStudyTextHtml(currentWord.studyWord) : formatStudyTextHtml(initialBaseMeaning);
     const frontPronunciation = isStudyFront ? studyPronHtml : '';
     const frontTag = isStudyFront ? `${langInfo.flag} ${localizedStudyName}` : localizedBaseName;
@@ -382,6 +398,7 @@ export function renderFlashcardsScreen(container, params = {}) {
                 </div>
               ` : '')}
               <div class="card-hint" data-i18n="tapToFlip">${t('tapToFlip')}</div>
+              ${isStudyFront ? renderCardSpeakerBtn() : ''}
             </div>
 
             <!-- Back Face -->
@@ -400,6 +417,7 @@ export function renderFlashcardsScreen(container, params = {}) {
                 </div>
               ` : '')}
               <div class="card-hint" data-i18n="tapToFlipBack">${t('tapToFlipBack')}</div>
+              ${renderCardSpeakerBtn()}
             </div>
           </div>
         </div>
@@ -515,6 +533,19 @@ export function renderFlashcardsScreen(container, params = {}) {
         }
       });
     }
+
+    // Card Speaker Audio Listeners
+    container.querySelectorAll('.flashcard-speak-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (currentWord && currentWord.studyWord) {
+          trackEvent('speak_flashcard_word', { langCode, deckId, wordId: currentWord.wordId });
+          speakText(currentWord.studyWord, langCode, btn);
+        }
+        try { btn.blur(); } catch (_) {}
+      });
+    });
 
     // Khmer Romanisation Details Hint Modal Listeners
     container.querySelectorAll('.flashcard-hint-modal-btn, .flashcard-hint-tokens, .flashcard-hint-token-pill').forEach(el => {
@@ -635,7 +666,7 @@ export function renderFlashcardsScreen(container, params = {}) {
         if (!isHorizontalSwipe && !isVerticalScroll && Math.abs(deltaX) < 22 && Math.abs(deltaY) < 22) {
           // If finger was held down (long press >= 380ms, e.g. copying Khmer text), do not flip card
           if (elapsed >= 380) return;
-          if (e.target.closest?.('button, a, select, input, .flashcard-hint-modal-btn, .flashcard-hint-tokens, .flashcard-hint-token-pill, .khmer-zoom-token-pill, .khmer-zoom-token-speak-btn')) {
+          if (e.target.closest?.('button, a, select, input, .flashcard-speak-btn, .flashcard-hint-modal-btn, .flashcard-hint-tokens, .flashcard-hint-token-pill, .khmer-zoom-token-pill, .khmer-zoom-token-speak-btn')) {
             return;
           }
           lastTouchTapTime = Date.now();
@@ -657,7 +688,7 @@ export function renderFlashcardsScreen(container, params = {}) {
 
       // Desktop click handler (and fallback if touch was not consumed)
       stage.addEventListener('click', (e) => {
-        if (e.target.closest?.('button, a, select, input, .flashcard-hint-modal-btn, .flashcard-hint-tokens, .flashcard-hint-token-pill, .khmer-zoom-token-pill, .khmer-zoom-token-speak-btn')) {
+        if (e.target.closest?.('button, a, select, input, .flashcard-speak-btn, .flashcard-hint-modal-btn, .flashcard-hint-tokens, .flashcard-hint-token-pill, .khmer-zoom-token-pill, .khmer-zoom-token-speak-btn')) {
           return;
         }
         // Prevent duplicate flip if this click is a synthetic event from a touch tap in the last 600ms
