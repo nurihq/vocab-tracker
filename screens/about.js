@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261130_khmer_candidates_and_mode';
-import { Auth } from '../api.js?v=20261130_khmer_candidates_and_mode';
-import { trackEvent } from '../analytics.js?v=20261130_khmer_candidates_and_mode';
-import { navigate } from '../app.js?v=20261130_khmer_candidates_and_mode';
+import { t, autoTranslateUi } from '../i18n.js?v=20261201_fix_tts_audio_reliability';
+import { Auth } from '../api.js?v=20261201_fix_tts_audio_reliability';
+import { trackEvent } from '../analytics.js?v=20261201_fix_tts_audio_reliability';
+import { navigate } from '../app.js?v=20261201_fix_tts_audio_reliability';
 
 export function renderAboutScreen(container) {
   const isAuthed = Auth.isAuthenticated();

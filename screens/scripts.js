@@ -1,6 +1,6 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261130_khmer_candidates_and_mode';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261130_khmer_candidates_and_mode';
-import { trackEvent } from '../analytics.js?v=20261130_khmer_candidates_and_mode';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261201_fix_tts_audio_reliability';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261201_fix_tts_audio_reliability';
+import { trackEvent } from '../analytics.js?v=20261201_fix_tts_audio_reliability';
 
 const SCRIPT_LANGUAGES = [
   { code: 'ja', href: '/scripts/japanese', defaultName: 'Japanese', defaultNative: '日本語', defaultFlag: '🇯🇵' },

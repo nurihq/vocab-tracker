@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261130_khmer_candidates_and_mode';
+import { t } from '../i18n.js?v=20261201_fix_tts_audio_reliability';
 
 export const Modal = {
   activeOverlay: null,
@@ -167,7 +167,13 @@ export const Modal = {
     this.isSuspended = false;
     this.suspendedRoute = null;
     if (this.activeOverlay) {
+      try {
+        if (document.activeElement && this.activeOverlay.contains(document.activeElement) && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
+      } catch (e) {}
       this.activeOverlay.classList.remove('is-active');
+      this.activeOverlay.style.pointerEvents = 'none';
       const toRemove = this.activeOverlay;
       if (wasSuspended) {
         if (toRemove.parentNode) toRemove.parentNode.removeChild(toRemove);

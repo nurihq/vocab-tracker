@@ -1,6 +1,6 @@
-import { escapeHtml, formatStudyTextHtml, parseKhmerWordTokens } from '../languages.js?v=20261130_khmer_candidates_and_mode';
-import { copyToClipboard, showCopiedTooltip, speakKhmer } from '../api.js?v=20261130_khmer_candidates_and_mode';
-import { trackEvent } from '../analytics.js?v=20261130_khmer_candidates_and_mode';
+import { escapeHtml, formatStudyTextHtml, parseKhmerWordTokens } from '../languages.js?v=20261201_fix_tts_audio_reliability';
+import { copyToClipboard, showCopiedTooltip, speakKhmer } from '../api.js?v=20261201_fix_tts_audio_reliability';
+import { trackEvent } from '../analytics.js?v=20261201_fix_tts_audio_reliability';
 
 export function getKhmerTokenSpeakText(tok) {
   if (!tok) return '';
@@ -76,9 +76,9 @@ export function openKhmerWordZoomModal(word, options = {}) {
                 </button>
                 <button type="button"
                         class="tile-action-btn khmer-zoom-token-speak-btn"
-                        data-speak-text="${speakText}"
-                        title="Listen to ${tok.romaji || tok.display}"
-                        aria-label="Listen to ${tok.romaji || tok.display}">
+                        data-speak-text="${escapeHtml(speakText)}"
+                        title="Listen to ${escapeHtml(tok.romaji || tok.display)}"
+                        aria-label="Listen to ${escapeHtml(tok.romaji || tok.display)}">
                   ${speakerSvg}
                 </button>
               </div>
@@ -114,6 +114,7 @@ export function openKhmerWordZoomModal(word, options = {}) {
   });
 
   overlay.querySelector('#khmer-zoom-word-speak-btn')?.addEventListener('click', (e) => {
+    e.preventDefault();
     e.stopPropagation();
     const btn = e.currentTarget;
     trackEvent('speak_khmer_word_modal', { langCode, wordId: word.wordId });
@@ -122,6 +123,7 @@ export function openKhmerWordZoomModal(word, options = {}) {
 
   overlay.querySelectorAll('.khmer-zoom-token-speak-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
+      e.preventDefault();
       e.stopPropagation();
       const text = btn.getAttribute('data-speak-text');
       if (text) {

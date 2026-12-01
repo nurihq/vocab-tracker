@@ -1,9 +1,9 @@
-import { autoTranslateUi } from '../i18n.js?v=20261130_khmer_candidates_and_mode';
-import { trackEvent } from '../analytics.js?v=20261130_khmer_candidates_and_mode';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261130_khmer_candidates_and_mode';
-import { HIRAGANA_SECTIONS, HIRAGANA_STROKE_ORDER } from '../scripts/data/hiragana-data.js?v=20261130_khmer_candidates_and_mode';
-import { KATAKANA_SECTIONS, KATAKANA_STROKE_ORDER } from '../scripts/data/katakana-data.js?v=20261130_khmer_candidates_and_mode';
-import { KHMER_SECTIONS, KHMER_STROKE_ORDER } from '../scripts/data/khmer-data.js?v=20261130_khmer_candidates_and_mode';
+import { autoTranslateUi } from '../i18n.js?v=20261201_fix_tts_audio_reliability';
+import { trackEvent } from '../analytics.js?v=20261201_fix_tts_audio_reliability';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261201_fix_tts_audio_reliability';
+import { HIRAGANA_SECTIONS, HIRAGANA_STROKE_ORDER } from '../scripts/data/hiragana-data.js?v=20261201_fix_tts_audio_reliability';
+import { KATAKANA_SECTIONS, KATAKANA_STROKE_ORDER } from '../scripts/data/katakana-data.js?v=20261201_fix_tts_audio_reliability';
+import { KHMER_SECTIONS, KHMER_STROKE_ORDER } from '../scripts/data/khmer-data.js?v=20261201_fix_tts_audio_reliability';
 
 const SCRIPT_CONFIGS = {
   hiragana: {

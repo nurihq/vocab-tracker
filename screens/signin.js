@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261130_khmer_candidates_and_mode';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261130_khmer_candidates_and_mode';
-import { Auth, Api } from '../api.js?v=20261130_khmer_candidates_and_mode';
-import { trackEvent } from '../analytics.js?v=20261130_khmer_candidates_and_mode';
-import { navigate } from '../app.js?v=20261130_khmer_candidates_and_mode';
+import { CONFIG } from '../config.js?v=20261201_fix_tts_audio_reliability';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261201_fix_tts_audio_reliability';
+import { Auth, Api } from '../api.js?v=20261201_fix_tts_audio_reliability';
+import { trackEvent } from '../analytics.js?v=20261201_fix_tts_audio_reliability';
+import { navigate } from '../app.js?v=20261201_fix_tts_audio_reliability';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();

@@ -1,22 +1,22 @@
-import { Navbar } from './components/navbar.js?v=20261130_khmer_candidates_and_mode';
-import { Modal } from './components/modal.js?v=20261130_khmer_candidates_and_mode';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261130_khmer_candidates_and_mode';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261130_khmer_candidates_and_mode';
-import { setI18nBaseLang } from './i18n.js?v=20261130_khmer_candidates_and_mode';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261130_khmer_candidates_and_mode';
-import { trackPageView, trackEvent } from './analytics.js?v=20261130_khmer_candidates_and_mode';
+import { Navbar } from './components/navbar.js?v=20261201_fix_tts_audio_reliability';
+import { Modal } from './components/modal.js?v=20261201_fix_tts_audio_reliability';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261201_fix_tts_audio_reliability';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261201_fix_tts_audio_reliability';
+import { setI18nBaseLang } from './i18n.js?v=20261201_fix_tts_audio_reliability';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261201_fix_tts_audio_reliability';
+import { trackPageView, trackEvent } from './analytics.js?v=20261201_fix_tts_audio_reliability';
 
-import { renderHomeScreen } from './screens/home.js?v=20261130_khmer_candidates_and_mode';
-import { renderSignInScreen } from './screens/signin.js?v=20261130_khmer_candidates_and_mode';
-import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261130_khmer_candidates_and_mode';
-import { renderDecksScreen } from './screens/decks.js?v=20261130_khmer_candidates_and_mode';
-import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261130_khmer_candidates_and_mode';
-import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261130_khmer_candidates_and_mode';
-import { renderAboutScreen } from './screens/about.js?v=20261130_khmer_candidates_and_mode';
-import { renderScriptsScreen } from './screens/scripts.js?v=20261130_khmer_candidates_and_mode';
-import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261130_khmer_candidates_and_mode';
-import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261130_khmer_candidates_and_mode';
-import { renderSettingsScreen } from './screens/settings.js?v=20261130_khmer_candidates_and_mode';
+import { renderHomeScreen } from './screens/home.js?v=20261201_fix_tts_audio_reliability';
+import { renderSignInScreen } from './screens/signin.js?v=20261201_fix_tts_audio_reliability';
+import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261201_fix_tts_audio_reliability';
+import { renderDecksScreen } from './screens/decks.js?v=20261201_fix_tts_audio_reliability';
+import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261201_fix_tts_audio_reliability';
+import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261201_fix_tts_audio_reliability';
+import { renderAboutScreen } from './screens/about.js?v=20261201_fix_tts_audio_reliability';
+import { renderScriptsScreen } from './screens/scripts.js?v=20261201_fix_tts_audio_reliability';
+import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261201_fix_tts_audio_reliability';
+import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261201_fix_tts_audio_reliability';
+import { renderSettingsScreen } from './screens/settings.js?v=20261201_fix_tts_audio_reliability';
 
 const routeHistory = [];
 

@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261130_khmer_candidates_and_mode';
-import { getI18nBaseLang } from './i18n.js?v=20261130_khmer_candidates_and_mode';
+import { CONFIG } from './config.js?v=20261201_fix_tts_audio_reliability';
+import { getI18nBaseLang } from './i18n.js?v=20261201_fix_tts_audio_reliability';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -510,97 +510,255 @@ export async function translateTextToTarget(text, targetLang = 'km', sourceLang 
   return candidates[0] || '';
 }
 
-const ttsAudioCache = new Map();
 let activeTtsAudio = null;
 let activeTtsBtn = null;
+let activeTtsWatchdog = null;
+let ttsPlaybackId = 0;
+let ttsLifecycleBound = false;
+
+function clearActiveTtsWatchdog() {
+  if (activeTtsWatchdog) {
+    clearTimeout(activeTtsWatchdog);
+    activeTtsWatchdog = null;
+  }
+}
 
 function clearActiveTtsState() {
+  clearActiveTtsWatchdog();
   if (activeTtsBtn) {
     activeTtsBtn.classList.remove('is-speaking');
     activeTtsBtn = null;
   }
 }
 
+function disposeAudioElement(audio) {
+  if (!audio) return;
+  try {
+    audio.onended = null;
+    audio.onerror = null;
+    audio.onplaying = null;
+    audio.onstalled = null;
+    audio.onabort = null;
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+  } catch (e) {}
+}
+
+function stopActiveTtsPlayback() {
+  ttsPlaybackId += 1;
+  clearActiveTtsState();
+  if (activeTtsAudio) {
+    const prev = activeTtsAudio;
+    activeTtsAudio = null;
+    disposeAudioElement(prev);
+  }
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    try {
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        window.speechSynthesis.cancel();
+      }
+    } catch (e) {}
+  }
+}
+
+function ensureTtsLifecycleHooks() {
+  if (ttsLifecycleBound || typeof window === 'undefined') return;
+  ttsLifecycleBound = true;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      stopActiveTtsPlayback();
+    }
+  });
+  window.addEventListener('pagehide', () => stopActiveTtsPlayback());
+}
+
 export function speakText(text, langCode = 'km', btnEl = null) {
-  const cleanText = String(text || '').trim();
+  const cleanText = String(text || '')
+    .replace(/[\uFEFF\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .replace(/[\r\n]+/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
   if (!cleanText || typeof window === 'undefined') return;
 
-  if (activeTtsAudio) {
-    try {
-      activeTtsAudio.pause();
-      activeTtsAudio.currentTime = 0;
-    } catch (e) {}
-    activeTtsAudio = null;
-  }
-  clearActiveTtsState();
+  ensureTtsLifecycleHooks();
+
+  // Keep iOS WebKit audio session in playback mode when supported (iOS 16.4+)
+  try {
+    if (typeof navigator !== 'undefined' && navigator.audioSession && navigator.audioSession.type !== 'playback') {
+      navigator.audioSession.type = 'playback';
+    }
+  } catch (e) {}
+
+  stopActiveTtsPlayback();
+  const playbackId = ttsPlaybackId;
 
   if (btnEl) {
     btnEl.classList.add('is-speaking');
     activeTtsBtn = btnEl;
   }
 
-  const cacheKey = `${langCode}:${cleanText}`;
-  let audio = ttsAudioCache.get(cacheKey);
-  if (!audio) {
-    const ttsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${encodeURIComponent(langCode)}&q=${encodeURIComponent(cleanText)}`;
-    audio = new Audio(ttsUrl);
-    audio.preload = 'auto';
-    if (ttsAudioCache.size >= 100) {
-      const oldestKey = ttsAudioCache.keys().next().value;
-      ttsAudioCache.delete(oldestKey);
-    }
-    ttsAudioCache.set(cacheKey, audio);
-  } else {
-    try {
-      audio.currentTime = 0;
-    } catch (e) {}
-  }
+  const encodedLang = encodeURIComponent(langCode);
+  const encodedText = encodeURIComponent(cleanText);
+  const urls = [
+    `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${encodedLang}&q=${encodedText}`,
+    `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodedLang}&q=${encodedText}&_=${Date.now()}`
+  ];
 
+  // Always create a fresh HTMLAudioElement per tap and dispose the previous one.
+  // Caching HTMLAudioElement instances for no-store / non-range TTS streams causes
+  // poisoned cache entries on transient play() rejections and exhausts iOS WebKit's
+  // AVPlayer pool (especially after switching apps or keyboard input during manual add).
+  const audio = new Audio();
+  audio.preload = 'auto';
+  try {
+    audio.setAttribute('playsinline', '');
+  } catch (e) {}
   activeTtsAudio = audio;
 
+  let attemptIdx = 0;
+  let hasStartedPlaying = false;
+  let fallbackTriggered = false;
+
+  const finishPlayback = () => {
+    if (playbackId !== ttsPlaybackId) return;
+    if (activeTtsAudio === audio) {
+      activeTtsAudio = null;
+      disposeAudioElement(audio);
+    }
+    clearActiveTtsState();
+  };
+
   const fallbackSpeech = () => {
+    if (playbackId !== ttsPlaybackId || fallbackTriggered) return;
+    fallbackTriggered = true;
+    if (activeTtsAudio === audio) {
+      activeTtsAudio = null;
+      disposeAudioElement(audio);
+    }
+    clearActiveTtsWatchdog();
+
     if ('speechSynthesis' in window) {
       try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(cleanText);
-        utter.lang = langCode === 'km' ? 'km-KH' : langCode;
-        utter.onend = () => clearActiveTtsState();
-        utter.onerror = () => clearActiveTtsState();
-        window.speechSynthesis.speak(utter);
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const langPrefix = String(langCode || '').toLowerCase().split('-')[0];
+        const hasMatchingVoice = !voices.length || voices.some(v => (v.lang || '').toLowerCase().startsWith(langPrefix));
+        if (!hasMatchingVoice) {
+          clearActiveTtsState();
+          return;
+        }
+
+        const speakUtterance = () => {
+          if (playbackId !== ttsPlaybackId) return;
+          try {
+            const utter = new SpeechSynthesisUtterance(cleanText);
+            utter.lang = langCode === 'km' ? 'km-KH' : langCode;
+            utter.onend = () => {
+              if (playbackId === ttsPlaybackId) clearActiveTtsState();
+            };
+            utter.onerror = () => {
+              if (playbackId === ttsPlaybackId) clearActiveTtsState();
+            };
+            activeTtsWatchdog = setTimeout(() => {
+              if (playbackId === ttsPlaybackId) clearActiveTtsState();
+            }, 8000);
+            window.speechSynthesis.speak(utter);
+          } catch (e) {
+            if (playbackId === ttsPlaybackId) clearActiveTtsState();
+          }
+        };
+
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+          setTimeout(speakUtterance, 50);
+        } else {
+          speakUtterance();
+        }
         return;
       } catch (e) {}
     }
     clearActiveTtsState();
   };
 
-  audio.onended = () => {
-    if (activeTtsAudio === audio) {
-      activeTtsAudio = null;
-      clearActiveTtsState();
-    }
-  };
-  audio.onerror = () => {
-    ttsAudioCache.delete(cacheKey);
-    if (activeTtsAudio === audio) {
-      activeTtsAudio = null;
+  const tryNextOrFallback = () => {
+    if (playbackId !== ttsPlaybackId) return;
+    clearActiveTtsWatchdog();
+    attemptIdx += 1;
+    if (attemptIdx < urls.length) {
+      startAttempt(attemptIdx);
+    } else {
       fallbackSpeech();
     }
   };
 
-  try {
-    const playPromise = audio.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {
-        if (activeTtsAudio === audio) {
-          activeTtsAudio = null;
-          fallbackSpeech();
-        }
-      });
+  const startAttempt = (idx) => {
+    if (playbackId !== ttsPlaybackId) return;
+    hasStartedPlaying = false;
+    clearActiveTtsWatchdog();
+
+    audio.onplaying = null;
+    audio.onended = null;
+    audio.onerror = null;
+
+    try {
+      audio.src = urls[idx];
+      if (idx > 0) {
+        audio.load();
+      }
+    } catch (e) {
+      if (playbackId === ttsPlaybackId && idx === attemptIdx) {
+        tryNextOrFallback();
+      }
+      return;
     }
-  } catch (e) {
-    activeTtsAudio = null;
-    fallbackSpeech();
-  }
+
+    audio.onplaying = () => {
+      if (playbackId !== ttsPlaybackId) return;
+      hasStartedPlaying = true;
+      clearActiveTtsWatchdog();
+      // Safety cap so .is-speaking never stays stuck if WebKit drops onended
+      activeTtsWatchdog = setTimeout(() => {
+        finishPlayback();
+      }, 15000);
+    };
+
+    audio.onended = () => {
+      finishPlayback();
+    };
+
+    audio.onerror = () => {
+      if (playbackId !== ttsPlaybackId) return;
+      if (idx === attemptIdx) {
+        tryNextOrFallback();
+      }
+    };
+
+    // Guard against silent WebKit stalls where neither playing nor error fires
+    activeTtsWatchdog = setTimeout(() => {
+      if (playbackId !== ttsPlaybackId || hasStartedPlaying) return;
+      if (idx === attemptIdx) {
+        tryNextOrFallback();
+      }
+    }, 3500);
+
+    try {
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          if (playbackId !== ttsPlaybackId) return;
+          if (idx === attemptIdx) {
+            tryNextOrFallback();
+          }
+        });
+      }
+    } catch (e) {
+      if (playbackId === ttsPlaybackId && idx === attemptIdx) {
+        tryNextOrFallback();
+      }
+    }
+  };
+
+  startAttempt(0);
 }
 
 export function speakKhmer(text, btnEl = null) {
