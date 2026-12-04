@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261204_align_kb_before_flash';
-import { getI18nBaseLang } from './i18n.js?v=20261204_align_kb_before_flash';
+import { CONFIG } from './config.js?v=20261204_fix_mobile_drag_handle';
+import { getI18nBaseLang } from './i18n.js?v=20261204_fix_mobile_drag_handle';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;

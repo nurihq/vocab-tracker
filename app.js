@@ -1,22 +1,22 @@
-import { Navbar } from './components/navbar.js?v=20261204_align_kb_before_flash';
-import { Modal } from './components/modal.js?v=20261204_align_kb_before_flash';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261204_align_kb_before_flash';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261204_align_kb_before_flash';
-import { setI18nBaseLang } from './i18n.js?v=20261204_align_kb_before_flash';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261204_align_kb_before_flash';
-import { trackPageView, trackEvent } from './analytics.js?v=20261204_align_kb_before_flash';
+import { Navbar } from './components/navbar.js?v=20261204_fix_mobile_drag_handle';
+import { Modal } from './components/modal.js?v=20261204_fix_mobile_drag_handle';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261204_fix_mobile_drag_handle';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261204_fix_mobile_drag_handle';
+import { setI18nBaseLang } from './i18n.js?v=20261204_fix_mobile_drag_handle';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261204_fix_mobile_drag_handle';
+import { trackPageView, trackEvent } from './analytics.js?v=20261204_fix_mobile_drag_handle';
 
-import { renderHomeScreen } from './screens/home.js?v=20261204_align_kb_before_flash';
-import { renderSignInScreen } from './screens/signin.js?v=20261204_align_kb_before_flash';
-import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261204_align_kb_before_flash';
-import { renderDecksScreen } from './screens/decks.js?v=20261204_align_kb_before_flash';
-import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261204_align_kb_before_flash';
-import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261204_align_kb_before_flash';
-import { renderAboutScreen } from './screens/about.js?v=20261204_align_kb_before_flash';
-import { renderScriptsScreen } from './screens/scripts.js?v=20261204_align_kb_before_flash';
-import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261204_align_kb_before_flash';
-import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261204_align_kb_before_flash';
-import { renderSettingsScreen } from './screens/settings.js?v=20261204_align_kb_before_flash';
+import { renderHomeScreen } from './screens/home.js?v=20261204_fix_mobile_drag_handle';
+import { renderSignInScreen } from './screens/signin.js?v=20261204_fix_mobile_drag_handle';
+import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261204_fix_mobile_drag_handle';
+import { renderDecksScreen } from './screens/decks.js?v=20261204_fix_mobile_drag_handle';
+import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261204_fix_mobile_drag_handle';
+import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261204_fix_mobile_drag_handle';
+import { renderAboutScreen } from './screens/about.js?v=20261204_fix_mobile_drag_handle';
+import { renderScriptsScreen } from './screens/scripts.js?v=20261204_fix_mobile_drag_handle';
+import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261204_fix_mobile_drag_handle';
+import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261204_fix_mobile_drag_handle';
+import { renderSettingsScreen } from './screens/settings.js?v=20261204_fix_mobile_drag_handle';
 
 const routeHistory = [];
 

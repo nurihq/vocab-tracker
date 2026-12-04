@@ -253,13 +253,16 @@ export function setupDraggableList({
       isTouchDragging = false;
       currentDropTarget = null;
 
-      // Do not initiate drag if user tapped an interactive button or select
-      if (e.target.closest('button, select, input, a, .tile-action-btn')) {
+      // If a handleSelector is defined, ONLY initiate touch drag when touching the handle
+      const handleEl = handleSelector ? e.target.closest(handleSelector) : null;
+      if (handleSelector && !handleEl) {
         return;
       }
 
-      // If a handleSelector is defined, ONLY initiate touch drag when touching the handle
-      if (handleSelector && !e.target.closest(handleSelector)) {
+      // Do not initiate drag if user tapped an interactive button, select, input, or nested link
+      // (Note: `item` itself may be an <a> tile containing the drag handle.)
+      const interactiveEl = e.target.closest('button, select, input, a, .tile-action-btn');
+      if (interactiveEl && interactiveEl !== item && (!handleEl || !handleEl.contains(interactiveEl))) {
         return;
       }
 

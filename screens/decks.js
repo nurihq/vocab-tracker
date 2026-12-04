@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261204_align_kb_before_flash';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261204_align_kb_before_flash';
-import { Api, getLocalStore } from '../api.js?v=20261204_align_kb_before_flash';
-import { Modal } from '../components/modal.js?v=20261204_align_kb_before_flash';
-import { trackEvent } from '../analytics.js?v=20261204_align_kb_before_flash';
-import { navigate } from '../app.js?v=20261204_align_kb_before_flash';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261204_align_kb_before_flash';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261204_fix_mobile_drag_handle';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261204_fix_mobile_drag_handle';
+import { Api, getLocalStore } from '../api.js?v=20261204_fix_mobile_drag_handle';
+import { Modal } from '../components/modal.js?v=20261204_fix_mobile_drag_handle';
+import { trackEvent } from '../analytics.js?v=20261204_fix_mobile_drag_handle';
+import { navigate } from '../app.js?v=20261204_fix_mobile_drag_handle';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261204_fix_mobile_drag_handle';
 
 export function renderDecksScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -88,6 +88,9 @@ export function renderDecksScreen(container, params = {}) {
       decks = newDecks;
 
       if (oldDataStr !== newDataStr) {
+        if (container.querySelector('#decks-grid.is-dragging-active')) {
+          return;
+        }
         render();
       }
     } catch (err) {
@@ -426,7 +429,12 @@ export function renderDecksScreen(container, params = {}) {
 
         if (!name) return false;
         try {
-          await Api.addDeck(langCode, name, finalIcon);
+          const addedRes = await Api.addDeck(langCode, name, finalIcon);
+          if (addedRes && addedRes.deck && !decks.some(d => d.deckId === addedRes.deck.deckId)) {
+            decks.push({ ...addedRes.deck, wordCount: 0 });
+            decks.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+            render();
+          }
           trackEvent('add_deck', { langCode, name, icon: finalIcon });
           refreshBackground();
           return true;

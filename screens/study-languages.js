@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261204_align_kb_before_flash';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261204_align_kb_before_flash';
-import { Api, getLocalStore, recordLanguageUsage } from '../api.js?v=20261204_align_kb_before_flash';
-import { Modal } from '../components/modal.js?v=20261204_align_kb_before_flash';
-import { trackEvent } from '../analytics.js?v=20261204_align_kb_before_flash';
-import { navigate } from '../app.js?v=20261204_align_kb_before_flash';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261204_align_kb_before_flash';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261204_fix_mobile_drag_handle';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261204_fix_mobile_drag_handle';
+import { Api, getLocalStore, recordLanguageUsage } from '../api.js?v=20261204_fix_mobile_drag_handle';
+import { Modal } from '../components/modal.js?v=20261204_fix_mobile_drag_handle';
+import { trackEvent } from '../analytics.js?v=20261204_fix_mobile_drag_handle';
+import { navigate } from '../app.js?v=20261204_fix_mobile_drag_handle';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261204_fix_mobile_drag_handle';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;

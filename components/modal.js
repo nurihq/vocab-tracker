@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261204_align_kb_before_flash';
+import { t } from '../i18n.js?v=20261204_fix_mobile_drag_handle';
 
 export const Modal = {
   activeOverlay: null,
