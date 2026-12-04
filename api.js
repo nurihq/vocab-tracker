@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261204_fix_modal_drag_close';
-import { getI18nBaseLang } from './i18n.js?v=20261204_fix_modal_drag_close';
+import { CONFIG } from './config.js?v=20261204_fix_pull_refresh_sync';
+import { getI18nBaseLang } from './i18n.js?v=20261204_fix_pull_refresh_sync';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -990,6 +990,7 @@ async function fetchWithAuth(url, options = {}) {
   }
 
   const response = await fetch(url, {
+    cache: options.cache || 'no-store',
     ...options,
     headers
   });
@@ -1014,12 +1015,15 @@ async function fetchWithAuth(url, options = {}) {
 }
 
 let isSyncing = false;
+let activeSyncPromise = null;
 
 // Robust Continuous Two-Way Sync Engine: Deduplicates and prevents any word loss
 export async function syncLocalToCloud() {
-  if (!shouldUseCloud() || isSyncing) return;
+  if (!shouldUseCloud()) return;
+  if (activeSyncPromise) return activeSyncPromise;
   isSyncing = true;
 
+  activeSyncPromise = (async () => {
   try {
     // 1. Instantly sync script characters first (fast single profile request)
     await syncScriptsProgress().catch(() => {});
@@ -1245,7 +1249,11 @@ export async function syncLocalToCloud() {
     console.warn('Sync background check:', err);
   } finally {
     isSyncing = false;
+    activeSyncPromise = null;
   }
+  })();
+
+  return activeSyncPromise;
 }
 
 export async function syncScriptsProgress() {

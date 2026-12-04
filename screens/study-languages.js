@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261204_fix_modal_drag_close';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261204_fix_modal_drag_close';
-import { Api, getLocalStore, recordLanguageUsage } from '../api.js?v=20261204_fix_modal_drag_close';
-import { Modal } from '../components/modal.js?v=20261204_fix_modal_drag_close';
-import { trackEvent } from '../analytics.js?v=20261204_fix_modal_drag_close';
-import { navigate } from '../app.js?v=20261204_fix_modal_drag_close';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261204_fix_modal_drag_close';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261204_fix_pull_refresh_sync';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261204_fix_pull_refresh_sync';
+import { Api, getLocalStore, recordLanguageUsage } from '../api.js?v=20261204_fix_pull_refresh_sync';
+import { Modal } from '../components/modal.js?v=20261204_fix_pull_refresh_sync';
+import { trackEvent } from '../analytics.js?v=20261204_fix_pull_refresh_sync';
+import { navigate } from '../app.js?v=20261204_fix_pull_refresh_sync';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261204_fix_pull_refresh_sync';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;
@@ -45,7 +45,7 @@ export function renderStudyLanguagesScreen(container) {
             const wordsRes = await Api.getWords(l.code, 'all');
             newCounts[l.code] = (wordsRes.words || []).length;
           } catch (e) {
-            newCounts[l.code] = (store.words[l.code] || []).length;
+            newCounts[l.code] = (getLocalStore().words[l.code] || []).length;
           }
         });
         await Promise.all(countPromises);

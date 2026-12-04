@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261204_fix_modal_drag_close';
+import { t } from '../i18n.js?v=20261204_fix_pull_refresh_sync';
 
 export const Modal = {
   activeOverlay: null,

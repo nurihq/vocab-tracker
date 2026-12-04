@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261204_fix_modal_drag_close';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261204_fix_modal_drag_close';
-import { Api, getLocalStore } from '../api.js?v=20261204_fix_modal_drag_close';
-import { Modal } from '../components/modal.js?v=20261204_fix_modal_drag_close';
-import { trackEvent } from '../analytics.js?v=20261204_fix_modal_drag_close';
-import { navigate } from '../app.js?v=20261204_fix_modal_drag_close';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261204_fix_modal_drag_close';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261204_fix_pull_refresh_sync';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261204_fix_pull_refresh_sync';
+import { Api, getLocalStore } from '../api.js?v=20261204_fix_pull_refresh_sync';
+import { Modal } from '../components/modal.js?v=20261204_fix_pull_refresh_sync';
+import { trackEvent } from '../analytics.js?v=20261204_fix_pull_refresh_sync';
+import { navigate } from '../app.js?v=20261204_fix_pull_refresh_sync';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261204_fix_pull_refresh_sync';
 
 export function renderDecksScreen(container, params = {}) {
   const langCode = params.code || 'ja';
