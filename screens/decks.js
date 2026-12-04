@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261204_all_deck_word_badge';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261204_all_deck_word_badge';
-import { Api, getLocalStore } from '../api.js?v=20261204_all_deck_word_badge';
-import { Modal } from '../components/modal.js?v=20261204_all_deck_word_badge';
-import { trackEvent } from '../analytics.js?v=20261204_all_deck_word_badge';
-import { navigate } from '../app.js?v=20261204_all_deck_word_badge';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261204_all_deck_word_badge';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261204_remove_all_deck_badge';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261204_remove_all_deck_badge';
+import { Api, getLocalStore } from '../api.js?v=20261204_remove_all_deck_badge';
+import { Modal } from '../components/modal.js?v=20261204_remove_all_deck_badge';
+import { trackEvent } from '../analytics.js?v=20261204_remove_all_deck_badge';
+import { navigate } from '../app.js?v=20261204_remove_all_deck_badge';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261204_remove_all_deck_badge';
 
 export function renderDecksScreen(container, params = {}) {
   const langCode = params.code || 'ja';

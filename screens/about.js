@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261204_all_deck_word_badge';
-import { Auth } from '../api.js?v=20261204_all_deck_word_badge';
-import { trackEvent } from '../analytics.js?v=20261204_all_deck_word_badge';
-import { navigate } from '../app.js?v=20261204_all_deck_word_badge';
+import { t, autoTranslateUi } from '../i18n.js?v=20261204_remove_all_deck_badge';
+import { Auth } from '../api.js?v=20261204_remove_all_deck_badge';
+import { trackEvent } from '../analytics.js?v=20261204_remove_all_deck_badge';
+import { navigate } from '../app.js?v=20261204_remove_all_deck_badge';
 
 export function renderAboutScreen(container) {
   const isAuthed = Auth.isAuthenticated();

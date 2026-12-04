@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261204_all_deck_word_badge';
+import { t } from '../i18n.js?v=20261204_remove_all_deck_badge';
 
 export const Modal = {
   activeOverlay: null,

@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261204_all_deck_word_badge';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261204_all_deck_word_badge';
-import { Auth, Api } from '../api.js?v=20261204_all_deck_word_badge';
-import { trackEvent } from '../analytics.js?v=20261204_all_deck_word_badge';
-import { navigate } from '../app.js?v=20261204_all_deck_word_badge';
+import { CONFIG } from '../config.js?v=20261204_remove_all_deck_badge';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261204_remove_all_deck_badge';
+import { Auth, Api } from '../api.js?v=20261204_remove_all_deck_badge';
+import { trackEvent } from '../analytics.js?v=20261204_remove_all_deck_badge';
+import { navigate } from '../app.js?v=20261204_remove_all_deck_badge';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();
