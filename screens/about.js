@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261204_fix_pull_refresh_sync';
-import { Auth } from '../api.js?v=20261204_fix_pull_refresh_sync';
-import { trackEvent } from '../analytics.js?v=20261204_fix_pull_refresh_sync';
-import { navigate } from '../app.js?v=20261204_fix_pull_refresh_sync';
+import { t, autoTranslateUi } from '../i18n.js?v=20261204_fix_home_wordcount_refresh';
+import { Auth } from '../api.js?v=20261204_fix_home_wordcount_refresh';
+import { trackEvent } from '../analytics.js?v=20261204_fix_home_wordcount_refresh';
+import { navigate } from '../app.js?v=20261204_fix_home_wordcount_refresh';
 
 export function renderAboutScreen(container) {
   const isAuthed = Auth.isAuthenticated();

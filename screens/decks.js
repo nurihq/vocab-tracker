@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261204_fix_pull_refresh_sync';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261204_fix_pull_refresh_sync';
-import { Api, getLocalStore } from '../api.js?v=20261204_fix_pull_refresh_sync';
-import { Modal } from '../components/modal.js?v=20261204_fix_pull_refresh_sync';
-import { trackEvent } from '../analytics.js?v=20261204_fix_pull_refresh_sync';
-import { navigate } from '../app.js?v=20261204_fix_pull_refresh_sync';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261204_fix_pull_refresh_sync';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261204_fix_home_wordcount_refresh';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261204_fix_home_wordcount_refresh';
+import { Api, getLocalStore } from '../api.js?v=20261204_fix_home_wordcount_refresh';
+import { Modal } from '../components/modal.js?v=20261204_fix_home_wordcount_refresh';
+import { trackEvent } from '../analytics.js?v=20261204_fix_home_wordcount_refresh';
+import { navigate } from '../app.js?v=20261204_fix_home_wordcount_refresh';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261204_fix_home_wordcount_refresh';
 
 export function renderDecksScreen(container, params = {}) {
   const langCode = params.code || 'ja';

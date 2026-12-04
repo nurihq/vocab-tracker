@@ -1,8 +1,8 @@
-import { t, getI18nBaseLang, fetchLiveTranslation, autoTranslateUi } from '../i18n.js?v=20261204_fix_pull_refresh_sync';
-import { getLanguageByCode, getLocalizedLanguageName, getLanguageGreeting, formatStudyTextHtml } from '../languages.js?v=20261204_fix_pull_refresh_sync';
-import { Auth, Api, getRecentStudyLanguages, recordLanguageUsage } from '../api.js?v=20261204_fix_pull_refresh_sync';
-import { trackEvent } from '../analytics.js?v=20261204_fix_pull_refresh_sync';
-import { navigate } from '../app.js?v=20261204_fix_pull_refresh_sync';
+import { t, getI18nBaseLang, fetchLiveTranslation, autoTranslateUi } from '../i18n.js?v=20261204_fix_home_wordcount_refresh';
+import { getLanguageByCode, getLocalizedLanguageName, getLanguageGreeting, formatStudyTextHtml } from '../languages.js?v=20261204_fix_home_wordcount_refresh';
+import { Auth, Api, getRecentStudyLanguages, recordLanguageUsage } from '../api.js?v=20261204_fix_home_wordcount_refresh';
+import { trackEvent } from '../analytics.js?v=20261204_fix_home_wordcount_refresh';
+import { navigate } from '../app.js?v=20261204_fix_home_wordcount_refresh';
 
 export function renderHomeScreen(container) {
   const mountToken = Symbol('home-screen');
@@ -213,15 +213,26 @@ export function renderHomeScreen(container) {
       });
     });
 
-    // Background async refresh in case cloud languages updated
-    Api.getLanguages().then(res => {
+    // Background async refresh in case cloud languages or word counts updated
+    Promise.all([
+      Api.getLanguages().catch(() => null),
+      ...recentLanguages.map(l => Api.getWords(l.code, 'all').catch(() => null))
+    ]).then(([langRes]) => {
       if (container.__mountToken !== mountToken) return;
-      if (res && res.languages) {
-        const updatedRecent = getRecentStudyLanguages(3);
-        const currentCodes = Array.from(container.querySelectorAll('.home-card-stage.is-recent-card[data-lang]'))
-          .map(el => el.getAttribute('data-lang'));
-        const newCodes = updatedRecent.map(l => l.code);
-        if (JSON.stringify(currentCodes) !== JSON.stringify(newCodes)) {
+      const updatedRecent = getRecentStudyLanguages(3);
+      const currentSummary = Array.from(container.querySelectorAll('.home-card-stage.is-recent-card[data-lang]'))
+        .map(el => {
+          const code = el.getAttribute('data-lang');
+          const badge = el.querySelector('.home-card-count-badge')?.textContent || '';
+          return `${code}:${badge}`;
+        });
+      const newSummary = updatedRecent.map(l => {
+        const wc = l.wordCount ?? 0;
+        const badge = wc > 0 ? `${wc} ${wc === 1 ? (t('word') || 'word') : (t('words') || 'words')}` : '';
+        return `${l.code}:${badge}`;
+      });
+      if ((langRes && langRes.languages) || JSON.stringify(currentSummary) !== JSON.stringify(newSummary)) {
+        if (JSON.stringify(currentSummary) !== JSON.stringify(newSummary)) {
           const rawHash = (window.location.hash || '').replace(/\/+$/, '');
           if (rawHash === '' || rawHash === '#' || rawHash === '#/') {
             renderHomeScreen(container);

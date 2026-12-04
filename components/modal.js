@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261204_fix_pull_refresh_sync';
+import { t } from '../i18n.js?v=20261204_fix_home_wordcount_refresh';
 
 export const Modal = {
   activeOverlay: null,
