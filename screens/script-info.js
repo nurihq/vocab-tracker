@@ -1,10 +1,10 @@
-import { autoTranslateUi } from '../i18n.js?v=20261204_fix_home_wordcount_refresh';
-import { trackEvent } from '../analytics.js?v=20261204_fix_home_wordcount_refresh';
-import { navigate } from '../app.js?v=20261204_fix_home_wordcount_refresh';
-import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer } from '../api.js?v=20261204_fix_home_wordcount_refresh';
-import { HIRAGANA_SECTIONS } from '../scripts/data/hiragana-data.js?v=20261204_fix_home_wordcount_refresh';
-import { KATAKANA_SECTIONS } from '../scripts/data/katakana-data.js?v=20261204_fix_home_wordcount_refresh';
-import { KHMER_SECTIONS } from '../scripts/data/khmer-data.js?v=20261204_fix_home_wordcount_refresh';
+import { autoTranslateUi } from '../i18n.js?v=20261204_all_deck_word_badge';
+import { trackEvent } from '../analytics.js?v=20261204_all_deck_word_badge';
+import { navigate } from '../app.js?v=20261204_all_deck_word_badge';
+import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer } from '../api.js?v=20261204_all_deck_word_badge';
+import { HIRAGANA_SECTIONS } from '../scripts/data/hiragana-data.js?v=20261204_all_deck_word_badge';
+import { KATAKANA_SECTIONS } from '../scripts/data/katakana-data.js?v=20261204_all_deck_word_badge';
+import { KHMER_SECTIONS } from '../scripts/data/khmer-data.js?v=20261204_all_deck_word_badge';
 
 // ============================================================================
 // KHMER CHARACTER METADATA (Consonants + Subscripts + Dependent & Indep Vowels)

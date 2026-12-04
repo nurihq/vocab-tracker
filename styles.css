@@ -841,6 +841,20 @@ body {
   white-space: nowrap;
 }
 
+.word-deck-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  padding: 0.12rem 0.48rem;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+  margin-top: 0.25rem;
+}
+
 .sort-select-wrapper {
   display: flex;
   align-items: center;
