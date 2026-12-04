@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261201_fix_desktop_card_flip_selection';
-import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldAutoRomaniseKhmer, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261201_fix_desktop_card_flip_selection';
-import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261201_fix_desktop_card_flip_selection';
-import { trackEvent } from '../analytics.js?v=20261201_fix_desktop_card_flip_selection';
+import { t, autoTranslateUi } from '../i18n.js?v=20261204_fix_move_word_race';
+import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldAutoRomaniseKhmer, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261204_fix_move_word_race';
+import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261204_fix_move_word_race';
+import { trackEvent } from '../analytics.js?v=20261204_fix_move_word_race';
 
 function escapeHtml(str) {
   return String(str || '')

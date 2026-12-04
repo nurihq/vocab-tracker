@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261201_fix_desktop_card_flip_selection';
+import { t } from '../i18n.js?v=20261204_fix_move_word_race';
 
 export const Modal = {
   activeOverlay: null,

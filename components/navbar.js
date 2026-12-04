@@ -1,8 +1,8 @@
-import { LANGUAGES } from '../languages.js?v=20261201_fix_desktop_card_flip_selection';
-import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261201_fix_desktop_card_flip_selection';
-import { Auth, Api } from '../api.js?v=20261201_fix_desktop_card_flip_selection';
-import { trackEvent } from '../analytics.js?v=20261201_fix_desktop_card_flip_selection';
-import { navigate, navigateBack } from '../app.js?v=20261201_fix_desktop_card_flip_selection';
+import { LANGUAGES } from '../languages.js?v=20261204_fix_move_word_race';
+import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261204_fix_move_word_race';
+import { Auth, Api } from '../api.js?v=20261204_fix_move_word_race';
+import { trackEvent } from '../analytics.js?v=20261204_fix_move_word_race';
+import { navigate, navigateBack } from '../app.js?v=20261204_fix_move_word_race';
 
 export class Navbar {
   constructor(onBaseLangChange, onThemeChange, onSignOut) {

@@ -1,11 +1,11 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261201_fix_desktop_card_flip_selection';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261201_fix_desktop_card_flip_selection';
-import { Api, getLocalStore, speakKhmer, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261201_fix_desktop_card_flip_selection';
-import { Modal } from '../components/modal.js?v=20261201_fix_desktop_card_flip_selection';
-import { trackEvent } from '../analytics.js?v=20261201_fix_desktop_card_flip_selection';
-import { navigate } from '../app.js?v=20261201_fix_desktop_card_flip_selection';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261201_fix_desktop_card_flip_selection';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261201_fix_desktop_card_flip_selection';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261204_fix_move_word_race';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261204_fix_move_word_race';
+import { Api, getLocalStore, speakKhmer, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261204_fix_move_word_race';
+import { Modal } from '../components/modal.js?v=20261204_fix_move_word_race';
+import { trackEvent } from '../analytics.js?v=20261204_fix_move_word_race';
+import { navigate } from '../app.js?v=20261204_fix_move_word_race';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261204_fix_move_word_race';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261204_fix_move_word_race';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -33,6 +33,7 @@ export function renderDeckWordsScreen(container, params = {}) {
 
   let currentSort = !isAllDeck ? 'custom' : 'newest';
   let searchQuery = '';
+  let refreshSeq = 0;
 
   // Instant optimistic render from local store
   const store = getLocalStore();
@@ -72,6 +73,7 @@ export function renderDeckWordsScreen(container, params = {}) {
   // Background async refresh from DynamoDB
   async function refreshBackground() {
     if (!isStillMounted()) return;
+    const mySeq = ++refreshSeq;
     try {
       const oldDataStr = JSON.stringify(words.map(w => ({ id: w.wordId, order: w.order, study: w.studyWord, base: w.baseWord, deck: w.deckId })));
 
@@ -79,7 +81,7 @@ export function renderDeckWordsScreen(container, params = {}) {
         Api.getWords(langCode, deckId, currentSort),
         Api.getDecks(langCode)
       ]);
-      if (!isStillMounted()) return;
+      if (!isStillMounted() || mySeq !== refreshSeq) return;
       words = wordsRes.words || [];
       allDecks = decksRes.decks || [];
 
@@ -92,6 +94,7 @@ export function renderDeckWordsScreen(container, params = {}) {
         const selEnd = isSearchFocused ? activeEl.selectionEnd : null;
         if (isUserInteractingWithDropdown) {
           activeEl.addEventListener('blur', () => {
+            if (!isStillMounted() || mySeq !== refreshSeq) return;
             render();
             translateWordMeanings();
           }, { once: true });
@@ -387,12 +390,14 @@ export function renderDeckWordsScreen(container, params = {}) {
         const fromDeckId = (wordObj && wordObj.deckId && wordObj.deckId.toLowerCase() !== 'all') ? wordObj.deckId : deckId;
 
         // Instant Optimistic UI Update:
+        refreshSeq++;
         if (!isAllDeck) {
           words = words.filter(w => w.wordId !== wordId);
         } else if (wordObj) {
           wordObj.deckId = toDeckId;
         }
         render();
+        translateWordMeanings();
 
         try {
           await Api.moveWord(langCode, wordId, fromDeckId, toDeckId);

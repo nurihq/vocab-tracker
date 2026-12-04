@@ -1,10 +1,37 @@
-import { CONFIG } from './config.js?v=20261201_fix_desktop_card_flip_selection';
-import { getI18nBaseLang } from './i18n.js?v=20261201_fix_desktop_card_flip_selection';
+import { CONFIG } from './config.js?v=20261204_fix_move_word_race';
+import { getI18nBaseLang } from './i18n.js?v=20261204_fix_move_word_race';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
 const USER_KEY = `${STORAGE_PREFIX}user`;
 const LOCAL_DATA_KEY = `${STORAGE_PREFIX}local_data`;
+
+// Tracks in-flight / recent optimistic word moves so concurrent GET /words
+// cannot briefly resurrect a moved word in its previous deck.
+const pendingWordMoves = new Map();
+
+function applyPendingMoves(wordsList = []) {
+  if (pendingWordMoves.size === 0) return wordsList;
+  const now = Date.now();
+  for (const [wid, info] of pendingWordMoves.entries()) {
+    if (!info || info.expiresAt <= now) {
+      pendingWordMoves.delete(wid);
+    }
+  }
+  if (pendingWordMoves.size === 0) return wordsList;
+  return wordsList.map(w => {
+    if (!w || !w.wordId) return w;
+    const pending = pendingWordMoves.get(w.wordId);
+    if (pending && w.deckId !== pending.toDeckId) {
+      return {
+        ...w,
+        deckId: pending.toDeckId,
+        updatedAt: pending.updatedAt || w.updatedAt
+      };
+    }
+    return w;
+  });
+}
 
 // Client fallback auto-translate helper
 async function clientAutoTranslate(text, fromLang, toLang) {
@@ -1613,8 +1640,8 @@ export const Api = {
         });
         if (res.words) {
           const store = getLocalStore();
-          const cloudWords = res.words;
-          const localList = store.words[langCode] || [];
+          const cloudWords = applyPendingMoves(res.words);
+          const localList = applyPendingMoves(store.words[langCode] || []);
           
           // Reconcile: merge local and cloud words with newer updatedAt timestamps prevailing
           store.words[langCode] = deduplicateWords([...localList, ...cloudWords]);
@@ -1784,6 +1811,13 @@ export const Api = {
   },
 
   async moveWord(langCode, wordId, fromDeckId, toDeckId) {
+    const nowIso = new Date().toISOString();
+    pendingWordMoves.set(wordId, {
+      toDeckId,
+      updatedAt: nowIso,
+      expiresAt: Date.now() + 15000
+    });
+
     const store = getLocalStore();
     const words = store.words[langCode] || [];
     const target = words.find(w => w.wordId === wordId);
@@ -1793,7 +1827,7 @@ export const Api = {
         realFromDeckId = target.deckId;
       }
       target.deckId = toDeckId;
-      target.updatedAt = new Date().toISOString();
+      target.updatedAt = nowIso;
       store.words[langCode] = deduplicateWords(words);
       saveLocalStore(store);
     }
@@ -1807,6 +1841,10 @@ export const Api = {
         if (res && res.word && target) {
           target.updatedAt = res.word.updatedAt || target.updatedAt;
           saveLocalStore(store);
+        }
+        // Keep a short grace window after POST succeeds in case an earlier GET is still settling
+        if (pendingWordMoves.has(wordId)) {
+          pendingWordMoves.get(wordId).expiresAt = Date.now() + 3000;
         }
       } catch (e) {
         console.warn('Word moved locally, will sync when online:', e);

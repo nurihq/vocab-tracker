@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261201_fix_desktop_card_flip_selection';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261201_fix_desktop_card_flip_selection';
-import { Auth, Api } from '../api.js?v=20261201_fix_desktop_card_flip_selection';
-import { trackEvent } from '../analytics.js?v=20261201_fix_desktop_card_flip_selection';
-import { navigate } from '../app.js?v=20261201_fix_desktop_card_flip_selection';
+import { CONFIG } from '../config.js?v=20261204_fix_move_word_race';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261204_fix_move_word_race';
+import { Auth, Api } from '../api.js?v=20261204_fix_move_word_race';
+import { trackEvent } from '../analytics.js?v=20261204_fix_move_word_race';
+import { navigate } from '../app.js?v=20261204_fix_move_word_race';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();

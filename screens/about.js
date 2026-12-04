@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261201_fix_desktop_card_flip_selection';
-import { Auth } from '../api.js?v=20261201_fix_desktop_card_flip_selection';
-import { trackEvent } from '../analytics.js?v=20261201_fix_desktop_card_flip_selection';
-import { navigate } from '../app.js?v=20261201_fix_desktop_card_flip_selection';
+import { t, autoTranslateUi } from '../i18n.js?v=20261204_fix_move_word_race';
+import { Auth } from '../api.js?v=20261204_fix_move_word_race';
+import { trackEvent } from '../analytics.js?v=20261204_fix_move_word_race';
+import { navigate } from '../app.js?v=20261204_fix_move_word_race';
 
 export function renderAboutScreen(container) {
   const isAuthed = Auth.isAuthenticated();

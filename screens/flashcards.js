@@ -1,9 +1,9 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261201_fix_desktop_card_flip_selection';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261201_fix_desktop_card_flip_selection';
-import { Api, getLocalStore, speakText } from '../api.js?v=20261201_fix_desktop_card_flip_selection';
-import { trackEvent } from '../analytics.js?v=20261201_fix_desktop_card_flip_selection';
-import { navigate } from '../app.js?v=20261201_fix_desktop_card_flip_selection';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261201_fix_desktop_card_flip_selection';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261204_fix_move_word_race';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261204_fix_move_word_race';
+import { Api, getLocalStore, speakText } from '../api.js?v=20261204_fix_move_word_race';
+import { trackEvent } from '../analytics.js?v=20261204_fix_move_word_race';
+import { navigate } from '../app.js?v=20261204_fix_move_word_race';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261204_fix_move_word_race';
 
 export function renderFlashcardsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -43,6 +43,7 @@ export function renderFlashcardsScreen(container, params = {}) {
   let isFinished = false;
   let isShuffled = false;
   let showHints = true;
+  let refreshSeq = 0;
   try {
     const savedHints = localStorage.getItem('vocab_flashcards_show_hints');
     if (savedHints !== null) showHints = savedHints === 'true';
@@ -73,13 +74,14 @@ export function renderFlashcardsScreen(container, params = {}) {
 
   // Background refresh
   async function refreshBackground() {
+    const mySeq = ++refreshSeq;
     try {
       const oldDataStr = JSON.stringify(words.map(w => ({ id: w.wordId, study: w.studyWord, base: w.baseWord, deck: w.deckId, order: w.order })));
       const [wordsRes, decksRes] = await Promise.all([
         Api.getWords(langCode, deckId),
         Api.getDecks(langCode)
       ]);
-      if (!isStillMounted()) return;
+      if (!isStillMounted() || mySeq !== refreshSeq) return;
       if (decksRes.decks) allDecks = decksRes.decks;
 
       const newWords = wordsRes.words || [];
@@ -503,6 +505,7 @@ export function renderFlashcardsScreen(container, params = {}) {
         const movedWord = currentWord;
         const fromDeckId = movedWord.deckId || deckId;
         trackEvent('move_word_flashcard', { langCode, wordId: movedWord.wordId, fromDeckId, toDeckId });
+        refreshSeq++;
 
         if (deckId.toLowerCase() !== 'all') {
           // Remove from current study list immediately

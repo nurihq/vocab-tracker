@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261201_fix_desktop_card_flip_selection';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261201_fix_desktop_card_flip_selection';
-import { Api, getLocalStore, recordLanguageUsage } from '../api.js?v=20261201_fix_desktop_card_flip_selection';
-import { Modal } from '../components/modal.js?v=20261201_fix_desktop_card_flip_selection';
-import { trackEvent } from '../analytics.js?v=20261201_fix_desktop_card_flip_selection';
-import { navigate } from '../app.js?v=20261201_fix_desktop_card_flip_selection';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261201_fix_desktop_card_flip_selection';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261204_fix_move_word_race';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261204_fix_move_word_race';
+import { Api, getLocalStore, recordLanguageUsage } from '../api.js?v=20261204_fix_move_word_race';
+import { Modal } from '../components/modal.js?v=20261204_fix_move_word_race';
+import { trackEvent } from '../analytics.js?v=20261204_fix_move_word_race';
+import { navigate } from '../app.js?v=20261204_fix_move_word_race';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261204_fix_move_word_race';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;
