@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261204_fix_word_delete_sync';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261204_fix_word_delete_sync';
-import { Auth, Api } from '../api.js?v=20261204_fix_word_delete_sync';
-import { trackEvent } from '../analytics.js?v=20261204_fix_word_delete_sync';
-import { navigate } from '../app.js?v=20261204_fix_word_delete_sync';
+import { CONFIG } from '../config.js?v=20261204_align_kb_before_flash';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261204_align_kb_before_flash';
+import { Auth, Api } from '../api.js?v=20261204_align_kb_before_flash';
+import { trackEvent } from '../analytics.js?v=20261204_align_kb_before_flash';
+import { navigate } from '../app.js?v=20261204_align_kb_before_flash';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();

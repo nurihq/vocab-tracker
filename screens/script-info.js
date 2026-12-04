@@ -1,10 +1,10 @@
-import { autoTranslateUi } from '../i18n.js?v=20261204_fix_word_delete_sync';
-import { trackEvent } from '../analytics.js?v=20261204_fix_word_delete_sync';
-import { navigate } from '../app.js?v=20261204_fix_word_delete_sync';
-import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer } from '../api.js?v=20261204_fix_word_delete_sync';
-import { HIRAGANA_SECTIONS } from '../scripts/data/hiragana-data.js?v=20261204_fix_word_delete_sync';
-import { KATAKANA_SECTIONS } from '../scripts/data/katakana-data.js?v=20261204_fix_word_delete_sync';
-import { KHMER_SECTIONS } from '../scripts/data/khmer-data.js?v=20261204_fix_word_delete_sync';
+import { autoTranslateUi } from '../i18n.js?v=20261204_align_kb_before_flash';
+import { trackEvent } from '../analytics.js?v=20261204_align_kb_before_flash';
+import { navigate } from '../app.js?v=20261204_align_kb_before_flash';
+import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer } from '../api.js?v=20261204_align_kb_before_flash';
+import { HIRAGANA_SECTIONS } from '../scripts/data/hiragana-data.js?v=20261204_align_kb_before_flash';
+import { KATAKANA_SECTIONS } from '../scripts/data/katakana-data.js?v=20261204_align_kb_before_flash';
+import { KHMER_SECTIONS } from '../scripts/data/khmer-data.js?v=20261204_align_kb_before_flash';
 
 // ============================================================================
 // KHMER CHARACTER METADATA (Consonants + Subscripts + Dependent & Indep Vowels)
@@ -1091,6 +1091,7 @@ function renderKhmerKeyboardChecklistScreen(container) {
   let highlightedKhmerChar = null;
   let highlightSubChar = null;
   let highlightTimer = null;
+  let isHighlightFlashActive = false;
 
   // Independent & Compound Vowels rows (own card beneath the main keyboard card)
   const extraVowelRows = [
@@ -1127,6 +1128,7 @@ function renderKhmerKeyboardChecklistScreen(container) {
     }
     highlightedKhmerChar = null;
     highlightSubChar = null;
+    isHighlightFlashActive = false;
     window.__activeKhmerHighlight = null;
     try { sessionStorage.removeItem('khmer_kb_highlight'); } catch (e) {}
     container.querySelector('.script-info-page')?.classList.remove('has-active-locator');
@@ -1143,17 +1145,35 @@ function renderKhmerKeyboardChecklistScreen(container) {
   function startHighlightExpiryTimer() {
     if (highlightTimer) clearTimeout(highlightTimer);
     if (!highlightedKhmerChar) return;
+    isHighlightFlashActive = false;
 
-    requestAnimationFrame(() => {
-      const keyEl = container.querySelector('.khmer-kb-key.is-kb-locator-highlight');
-      if (keyEl) {
-        keyEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const activateFlash = () => {
+      if (!highlightedKhmerChar) return;
+      isHighlightFlashActive = true;
+      container.querySelector('.script-info-page')?.classList.add('has-active-locator');
+      const targetKey = container.querySelector('.khmer-kb-key[data-locator-target="true"]');
+      if (targetKey) targetKey.classList.add('is-kb-locator-highlight');
+      if (isShifted) {
+        container.querySelectorAll('.khmer-kb-key[data-kb-action="shift"]').forEach(el => el.classList.add('is-kb-modifier-hint'));
       }
-    });
+      if (isCoeng) {
+        container.querySelectorAll('.khmer-kb-key[data-kb-action="coeng"]').forEach(el => el.classList.add('is-kb-modifier-hint'));
+      }
 
-    highlightTimer = setTimeout(() => {
-      clearActiveHighlight();
-    }, 1125);
+      if (highlightTimer) clearTimeout(highlightTimer);
+      highlightTimer = setTimeout(() => {
+        clearActiveHighlight();
+      }, 1400);
+    };
+
+    // Align the keyboard into view FIRST, then wait one paint frame before starting the flash
+    requestAnimationFrame(() => {
+      const keyEl = container.querySelector('.khmer-kb-key[data-locator-target="true"]');
+      if (keyEl) {
+        keyEl.scrollIntoView({ behavior: 'auto', block: 'center' });
+      }
+      requestAnimationFrame(activateFlash);
+    });
   }
 
   // Check if navigated here from clicking a Khmer consonant in a word
@@ -1218,7 +1238,7 @@ function renderKhmerKeyboardChecklistScreen(container) {
     }
 
     if (keyToken === 'SHIFT_KEY') {
-      const modHint = highlightedKhmerChar && isShifted ? 'is-kb-modifier-hint' : '';
+      const modHint = isHighlightFlashActive && highlightedKhmerChar && isShifted ? 'is-kb-modifier-hint' : '';
       return `
         <button
           type="button"
@@ -1233,7 +1253,7 @@ function renderKhmerKeyboardChecklistScreen(container) {
     }
 
     if (keyToken === 'COENG_KEY') {
-      const modHint = highlightedKhmerChar && isCoeng ? 'is-kb-modifier-hint' : '';
+      const modHint = isHighlightFlashActive && highlightedKhmerChar && isCoeng ? 'is-kb-modifier-hint' : '';
       return `
         <button
           type="button"
@@ -1252,7 +1272,8 @@ function renderKhmerKeyboardChecklistScreen(container) {
 
     const isRemembered = Boolean(learnedMap[keyToken]);
     const displayGlyph = meta.displayChar || keyToken;
-    const isHighlighted = highlightedKhmerChar === keyToken;
+    const isLocatorTarget = highlightedKhmerChar === keyToken;
+    const isHighlighted = isHighlightFlashActive && isLocatorTarget;
 
     const isConsOrSub = meta.type === 'consonant' || meta.type === 'subscript';
     const glyphColorClass = isConsOrSub ? `khmer-color-${meta.series.toLowerCase()}` : '';
@@ -1270,6 +1291,7 @@ function renderKhmerKeyboardChecklistScreen(container) {
         type="button"
         class="khmer-kb-key is-${meta.type} ${isRemembered ? 'is-learned' : 'needs-practice'} ${dimmed ? 'is-dimmed-key' : ''} ${isHighlighted ? 'is-kb-locator-highlight' : ''}"
         data-char="${keyToken}"
+        ${isLocatorTarget ? 'data-locator-target="true"' : ''}
         title="${displayGlyph} (${meta.romaji})"
       >
         <div class="khmer-key-glyph ${glyphColorClass}">${displayGlyph}</div>
@@ -1476,7 +1498,7 @@ function renderKhmerKeyboardChecklistScreen(container) {
         : (isShifted ? 'Shift ⇧ Layer' : 'Default Layer');
 
     container.innerHTML = `
-      <div class="script-info-page ${highlightedKhmerChar ? 'has-active-locator' : ''}">
+      <div class="script-info-page ${isHighlightFlashActive && highlightedKhmerChar ? 'has-active-locator' : ''}">
         <!-- 1. Main Interactive Khmer Phone Keyboard Card -->
         <section class="script-info-section khmer-kb-section">
           <div class="script-info-section-header jp-kb-top-bar" style="flex-wrap: nowrap;">
@@ -1639,6 +1661,10 @@ function renderKhmerKeyboardChecklistScreen(container) {
   const onScriptsSynced = () => {
     learnedMap = loadLearnedMap('khmer');
     renderPage();
+    if (highlightedKhmerChar) {
+      const keyEl = container.querySelector('.khmer-kb-key[data-locator-target="true"]');
+      if (keyEl) keyEl.scrollIntoView({ behavior: 'auto', block: 'center' });
+    }
   };
   window.addEventListener('vocab-scripts-synced', onScriptsSynced);
 
@@ -1646,6 +1672,10 @@ function renderKhmerKeyboardChecklistScreen(container) {
     if (changed) {
       learnedMap = loadLearnedMap('khmer');
       renderPage();
+      if (highlightedKhmerChar) {
+        const keyEl = container.querySelector('.khmer-kb-key[data-locator-target="true"]');
+        if (keyEl) keyEl.scrollIntoView({ behavior: 'auto', block: 'center' });
+      }
     }
   }).catch(() => {});
 

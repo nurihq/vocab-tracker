@@ -1,8 +1,8 @@
-import { LANGUAGES } from '../languages.js?v=20261204_fix_word_delete_sync';
-import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261204_fix_word_delete_sync';
-import { Auth, Api } from '../api.js?v=20261204_fix_word_delete_sync';
-import { trackEvent } from '../analytics.js?v=20261204_fix_word_delete_sync';
-import { navigate, navigateBack } from '../app.js?v=20261204_fix_word_delete_sync';
+import { LANGUAGES } from '../languages.js?v=20261204_align_kb_before_flash';
+import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261204_align_kb_before_flash';
+import { Auth, Api } from '../api.js?v=20261204_align_kb_before_flash';
+import { trackEvent } from '../analytics.js?v=20261204_align_kb_before_flash';
+import { navigate, navigateBack } from '../app.js?v=20261204_align_kb_before_flash';
 
 export class Navbar {
   constructor(onBaseLangChange, onThemeChange, onSignOut) {

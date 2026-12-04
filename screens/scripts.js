@@ -1,6 +1,6 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261204_fix_word_delete_sync';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261204_fix_word_delete_sync';
-import { trackEvent } from '../analytics.js?v=20261204_fix_word_delete_sync';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261204_align_kb_before_flash';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261204_align_kb_before_flash';
+import { trackEvent } from '../analytics.js?v=20261204_align_kb_before_flash';
 
 const SCRIPT_LANGUAGES = [
   { code: 'ja', href: '/scripts/japanese', defaultName: 'Japanese', defaultNative: '日本語', defaultFlag: '🇯🇵' },
