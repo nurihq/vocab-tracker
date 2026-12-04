@@ -1,11 +1,11 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261204_fix_mobile_drag_handle';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261204_fix_mobile_drag_handle';
-import { Api, getLocalStore, speakKhmer, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261204_fix_mobile_drag_handle';
-import { Modal } from '../components/modal.js?v=20261204_fix_mobile_drag_handle';
-import { trackEvent } from '../analytics.js?v=20261204_fix_mobile_drag_handle';
-import { navigate } from '../app.js?v=20261204_fix_mobile_drag_handle';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261204_fix_mobile_drag_handle';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261204_fix_mobile_drag_handle';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261204_fix_modal_drag_close';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261204_fix_modal_drag_close';
+import { Api, getLocalStore, speakKhmer, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261204_fix_modal_drag_close';
+import { Modal } from '../components/modal.js?v=20261204_fix_modal_drag_close';
+import { trackEvent } from '../analytics.js?v=20261204_fix_modal_drag_close';
+import { navigate } from '../app.js?v=20261204_fix_modal_drag_close';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261204_fix_modal_drag_close';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261204_fix_modal_drag_close';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';

@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261204_fix_mobile_drag_handle';
+import { t } from '../i18n.js?v=20261204_fix_modal_drag_close';
 
 export const Modal = {
   activeOverlay: null,
@@ -45,8 +45,21 @@ export const Modal = {
     overlay.querySelector('#modal-close').addEventListener('click', closeHandler);
     overlay.querySelector('#modal-cancel').addEventListener('click', closeHandler);
 
+    let pointerDownOnOverlay = false;
+    overlay.addEventListener('pointerdown', (e) => {
+      pointerDownOnOverlay = (e.target === overlay);
+    });
+    overlay.addEventListener('mousedown', (e) => {
+      if (e.target !== overlay) pointerDownOnOverlay = false;
+    });
+
     overlay.addEventListener('click', (e) => {
-      if (e.target === overlay) closeHandler();
+      const startedOnOverlay = pointerDownOnOverlay;
+      pointerDownOnOverlay = false;
+      if (!startedOnOverlay || e.target !== overlay) return;
+      const sel = window.getSelection?.();
+      if (sel && sel.toString().trim().length > 0) return;
+      closeHandler();
     });
 
     const confirmBtn = overlay.querySelector('#modal-confirm');

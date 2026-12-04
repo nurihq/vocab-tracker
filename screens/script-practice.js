@@ -1,9 +1,9 @@
-import { autoTranslateUi } from '../i18n.js?v=20261204_fix_mobile_drag_handle';
-import { trackEvent } from '../analytics.js?v=20261204_fix_mobile_drag_handle';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261204_fix_mobile_drag_handle';
-import { HIRAGANA_SECTIONS, HIRAGANA_STROKE_ORDER } from '../scripts/data/hiragana-data.js?v=20261204_fix_mobile_drag_handle';
-import { KATAKANA_SECTIONS, KATAKANA_STROKE_ORDER } from '../scripts/data/katakana-data.js?v=20261204_fix_mobile_drag_handle';
-import { KHMER_SECTIONS, KHMER_STROKE_ORDER } from '../scripts/data/khmer-data.js?v=20261204_fix_mobile_drag_handle';
+import { autoTranslateUi } from '../i18n.js?v=20261204_fix_modal_drag_close';
+import { trackEvent } from '../analytics.js?v=20261204_fix_modal_drag_close';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261204_fix_modal_drag_close';
+import { HIRAGANA_SECTIONS, HIRAGANA_STROKE_ORDER } from '../scripts/data/hiragana-data.js?v=20261204_fix_modal_drag_close';
+import { KATAKANA_SECTIONS, KATAKANA_STROKE_ORDER } from '../scripts/data/katakana-data.js?v=20261204_fix_modal_drag_close';
+import { KHMER_SECTIONS, KHMER_STROKE_ORDER } from '../scripts/data/khmer-data.js?v=20261204_fix_modal_drag_close';
 
 const SCRIPT_CONFIGS = {
   hiragana: {

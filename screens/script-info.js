@@ -1,10 +1,10 @@
-import { autoTranslateUi } from '../i18n.js?v=20261204_fix_mobile_drag_handle';
-import { trackEvent } from '../analytics.js?v=20261204_fix_mobile_drag_handle';
-import { navigate } from '../app.js?v=20261204_fix_mobile_drag_handle';
-import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer } from '../api.js?v=20261204_fix_mobile_drag_handle';
-import { HIRAGANA_SECTIONS } from '../scripts/data/hiragana-data.js?v=20261204_fix_mobile_drag_handle';
-import { KATAKANA_SECTIONS } from '../scripts/data/katakana-data.js?v=20261204_fix_mobile_drag_handle';
-import { KHMER_SECTIONS } from '../scripts/data/khmer-data.js?v=20261204_fix_mobile_drag_handle';
+import { autoTranslateUi } from '../i18n.js?v=20261204_fix_modal_drag_close';
+import { trackEvent } from '../analytics.js?v=20261204_fix_modal_drag_close';
+import { navigate } from '../app.js?v=20261204_fix_modal_drag_close';
+import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer } from '../api.js?v=20261204_fix_modal_drag_close';
+import { HIRAGANA_SECTIONS } from '../scripts/data/hiragana-data.js?v=20261204_fix_modal_drag_close';
+import { KATAKANA_SECTIONS } from '../scripts/data/katakana-data.js?v=20261204_fix_modal_drag_close';
+import { KHMER_SECTIONS } from '../scripts/data/khmer-data.js?v=20261204_fix_modal_drag_close';
 
 // ============================================================================
 // KHMER CHARACTER METADATA (Consonants + Subscripts + Dependent & Indep Vowels)

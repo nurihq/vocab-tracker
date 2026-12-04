@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261204_fix_mobile_drag_handle';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261204_fix_mobile_drag_handle';
-import { Auth, Api } from '../api.js?v=20261204_fix_mobile_drag_handle';
-import { trackEvent } from '../analytics.js?v=20261204_fix_mobile_drag_handle';
-import { navigate } from '../app.js?v=20261204_fix_mobile_drag_handle';
+import { CONFIG } from '../config.js?v=20261204_fix_modal_drag_close';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261204_fix_modal_drag_close';
+import { Auth, Api } from '../api.js?v=20261204_fix_modal_drag_close';
+import { trackEvent } from '../analytics.js?v=20261204_fix_modal_drag_close';
+import { navigate } from '../app.js?v=20261204_fix_modal_drag_close';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();

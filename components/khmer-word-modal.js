@@ -1,6 +1,6 @@
-import { escapeHtml, formatStudyTextHtml, parseKhmerWordTokens } from '../languages.js?v=20261204_fix_mobile_drag_handle';
-import { copyToClipboard, showCopiedTooltip, speakKhmer } from '../api.js?v=20261204_fix_mobile_drag_handle';
-import { trackEvent } from '../analytics.js?v=20261204_fix_mobile_drag_handle';
+import { escapeHtml, formatStudyTextHtml, parseKhmerWordTokens } from '../languages.js?v=20261204_fix_modal_drag_close';
+import { copyToClipboard, showCopiedTooltip, speakKhmer } from '../api.js?v=20261204_fix_modal_drag_close';
+import { trackEvent } from '../analytics.js?v=20261204_fix_modal_drag_close';
 
 export function getKhmerTokenSpeakText(tok) {
   if (!tok) return '';
@@ -133,8 +133,21 @@ export function openKhmerWordZoomModal(word, options = {}) {
     });
   });
 
+  let pointerDownOnOverlay = false;
+  overlay.addEventListener('pointerdown', (e) => {
+    pointerDownOnOverlay = (e.target === overlay);
+  });
+  overlay.addEventListener('mousedown', (e) => {
+    if (e.target !== overlay) pointerDownOnOverlay = false;
+  });
+
   overlay.querySelector('#khmer-zoom-close-btn')?.addEventListener('click', closeZoom);
   overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) closeZoom();
+    const startedOnOverlay = pointerDownOnOverlay;
+    pointerDownOnOverlay = false;
+    if (!startedOnOverlay || e.target !== overlay) return;
+    const sel = window.getSelection?.();
+    if (sel && sel.toString().trim().length > 0) return;
+    closeZoom();
   });
 }
