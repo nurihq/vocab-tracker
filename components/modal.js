@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261205_tts_all_languages';
+import { t } from '../i18n.js?v=20261205_fix_german_casing';
 
 export const Modal = {
   activeOverlay: null,

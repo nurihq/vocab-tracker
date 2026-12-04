@@ -1,22 +1,22 @@
-import { Navbar } from './components/navbar.js?v=20261205_tts_all_languages';
-import { Modal } from './components/modal.js?v=20261205_tts_all_languages';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261205_tts_all_languages';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261205_tts_all_languages';
-import { setI18nBaseLang } from './i18n.js?v=20261205_tts_all_languages';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261205_tts_all_languages';
-import { trackPageView, trackEvent } from './analytics.js?v=20261205_tts_all_languages';
+import { Navbar } from './components/navbar.js?v=20261205_fix_german_casing';
+import { Modal } from './components/modal.js?v=20261205_fix_german_casing';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261205_fix_german_casing';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261205_fix_german_casing';
+import { setI18nBaseLang } from './i18n.js?v=20261205_fix_german_casing';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261205_fix_german_casing';
+import { trackPageView, trackEvent } from './analytics.js?v=20261205_fix_german_casing';
 
-import { renderHomeScreen } from './screens/home.js?v=20261205_tts_all_languages';
-import { renderSignInScreen } from './screens/signin.js?v=20261205_tts_all_languages';
-import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261205_tts_all_languages';
-import { renderDecksScreen } from './screens/decks.js?v=20261205_tts_all_languages';
-import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261205_tts_all_languages';
-import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261205_tts_all_languages';
-import { renderAboutScreen } from './screens/about.js?v=20261205_tts_all_languages';
-import { renderScriptsScreen } from './screens/scripts.js?v=20261205_tts_all_languages';
-import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261205_tts_all_languages';
-import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261205_tts_all_languages';
-import { renderSettingsScreen } from './screens/settings.js?v=20261205_tts_all_languages';
+import { renderHomeScreen } from './screens/home.js?v=20261205_fix_german_casing';
+import { renderSignInScreen } from './screens/signin.js?v=20261205_fix_german_casing';
+import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261205_fix_german_casing';
+import { renderDecksScreen } from './screens/decks.js?v=20261205_fix_german_casing';
+import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261205_fix_german_casing';
+import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261205_fix_german_casing';
+import { renderAboutScreen } from './screens/about.js?v=20261205_fix_german_casing';
+import { renderScriptsScreen } from './screens/scripts.js?v=20261205_fix_german_casing';
+import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261205_fix_german_casing';
+import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261205_fix_german_casing';
+import { renderSettingsScreen } from './screens/settings.js?v=20261205_fix_german_casing';
 
 const routeHistory = [];
 

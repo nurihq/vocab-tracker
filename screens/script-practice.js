@@ -1,9 +1,9 @@
-import { autoTranslateUi } from '../i18n.js?v=20261205_tts_all_languages';
-import { trackEvent } from '../analytics.js?v=20261205_tts_all_languages';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261205_tts_all_languages';
-import { HIRAGANA_SECTIONS, HIRAGANA_STROKE_ORDER } from '../scripts/data/hiragana-data.js?v=20261205_tts_all_languages';
-import { KATAKANA_SECTIONS, KATAKANA_STROKE_ORDER } from '../scripts/data/katakana-data.js?v=20261205_tts_all_languages';
-import { KHMER_SECTIONS, KHMER_STROKE_ORDER } from '../scripts/data/khmer-data.js?v=20261205_tts_all_languages';
+import { autoTranslateUi } from '../i18n.js?v=20261205_fix_german_casing';
+import { trackEvent } from '../analytics.js?v=20261205_fix_german_casing';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261205_fix_german_casing';
+import { HIRAGANA_SECTIONS, HIRAGANA_STROKE_ORDER } from '../scripts/data/hiragana-data.js?v=20261205_fix_german_casing';
+import { KATAKANA_SECTIONS, KATAKANA_STROKE_ORDER } from '../scripts/data/katakana-data.js?v=20261205_fix_german_casing';
+import { KHMER_SECTIONS, KHMER_STROKE_ORDER } from '../scripts/data/khmer-data.js?v=20261205_fix_german_casing';
 
 const SCRIPT_CONFIGS = {
   hiragana: {

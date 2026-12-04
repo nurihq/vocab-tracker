@@ -1,10 +1,10 @@
-import { autoTranslateUi } from '../i18n.js?v=20261205_tts_all_languages';
-import { trackEvent } from '../analytics.js?v=20261205_tts_all_languages';
-import { navigate } from '../app.js?v=20261205_tts_all_languages';
-import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer } from '../api.js?v=20261205_tts_all_languages';
-import { HIRAGANA_SECTIONS } from '../scripts/data/hiragana-data.js?v=20261205_tts_all_languages';
-import { KATAKANA_SECTIONS } from '../scripts/data/katakana-data.js?v=20261205_tts_all_languages';
-import { KHMER_SECTIONS } from '../scripts/data/khmer-data.js?v=20261205_tts_all_languages';
+import { autoTranslateUi } from '../i18n.js?v=20261205_fix_german_casing';
+import { trackEvent } from '../analytics.js?v=20261205_fix_german_casing';
+import { navigate } from '../app.js?v=20261205_fix_german_casing';
+import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer } from '../api.js?v=20261205_fix_german_casing';
+import { HIRAGANA_SECTIONS } from '../scripts/data/hiragana-data.js?v=20261205_fix_german_casing';
+import { KATAKANA_SECTIONS } from '../scripts/data/katakana-data.js?v=20261205_fix_german_casing';
+import { KHMER_SECTIONS } from '../scripts/data/khmer-data.js?v=20261205_fix_german_casing';
 
 // ============================================================================
 // KHMER CHARACTER METADATA (Consonants + Subscripts + Dependent & Indep Vowels)

@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261205_tts_all_languages';
-import { getI18nBaseLang } from './i18n.js?v=20261205_tts_all_languages';
+import { CONFIG } from './config.js?v=20261205_fix_german_casing';
+import { getI18nBaseLang } from './i18n.js?v=20261205_fix_german_casing';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -459,7 +459,11 @@ export async function getTranslationCandidates(text, targetLang = 'km', sourceLa
   const mmExact = [];
   const medPri = [];
   const lowPri = [];
+  const nonNounLowerSet = new Set();
+  const nounProperMap = new Map();
   const seen = new Set();
+  const firstChar = trimmed[0] || '';
+  const isInputLowercase = firstChar !== firstChar.toUpperCase() && firstChar === firstChar.toLowerCase();
 
   function addToBucket(bucket, rawStr) {
     if (!rawStr) return;
@@ -557,8 +561,15 @@ export async function getTranslationCandidates(text, targetLang = 'km', sourceLa
       // Dictionary words / synonyms (dt=bd)
       if (data && data[1] && Array.isArray(data[1])) {
         for (const entry of data[1]) {
+          const pos = String(entry?.[0] || '').toLowerCase();
           if (entry && Array.isArray(entry[1])) {
             for (const dWord of entry[1]) {
+              const s = String(dWord || '').trim();
+              if (pos === 'noun' && s) {
+                nounProperMap.set(s.toLowerCase(), s);
+              } else if (pos !== 'noun' && s && s[0] === s[0].toLowerCase()) {
+                nonNounLowerSet.add(s.toLowerCase());
+              }
               addToBucket(medPri, dWord);
             }
           }
@@ -594,11 +605,22 @@ export async function getTranslationCandidates(text, targetLang = 'km', sourceLa
 
   await Promise.all(tasks);
 
-  // Merge in deterministic priority order: Wiktionary exact templates -> Wiktionary Khmer lemma headwords -> MyMemory exact matches -> Google Translate -> partial matches
+  // Merge in deterministic priority order:
+  // For Khmer: Wiktionary -> MyMemory exact -> Google Translate -> partial
+  // For other languages: Google Translate -> MyMemory exact -> partial
+  const priorityLists = cleanTo === 'km'
+    ? [wiktTemplates, wiktLemmas, mmExact, medPri, lowPri]
+    : [wiktTemplates, wiktLemmas, medPri, mmExact, lowPri];
   const finalCandidates = [];
   const finalSeen = new Set();
-  for (const list of [wiktTemplates, wiktLemmas, mmExact, medPri, lowPri]) {
-    for (const item of list) {
+  for (const list of priorityLists) {
+    for (let item of list) {
+      const lower = item.toLowerCase();
+      if (isInputLowercase && nonNounLowerSet.has(lower)) {
+        item = lower;
+      } else if (cleanTo === 'de' && nounProperMap.has(lower) && !nonNounLowerSet.has(lower)) {
+        item = nounProperMap.get(lower);
+      }
       if (!finalSeen.has(item)) {
         finalSeen.add(item);
         finalCandidates.push(item);
