@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261205_auto_translate_all_langs';
-import { Auth } from '../api.js?v=20261205_auto_translate_all_langs';
-import { trackEvent } from '../analytics.js?v=20261205_auto_translate_all_langs';
-import { navigate } from '../app.js?v=20261205_auto_translate_all_langs';
+import { t, autoTranslateUi } from '../i18n.js?v=20261205_tts_all_languages';
+import { Auth } from '../api.js?v=20261205_tts_all_languages';
+import { trackEvent } from '../analytics.js?v=20261205_tts_all_languages';
+import { navigate } from '../app.js?v=20261205_tts_all_languages';
 
 export function renderAboutScreen(container) {
   const isAuthed = Auth.isAuthenticated();

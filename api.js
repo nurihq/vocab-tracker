@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261205_auto_translate_all_langs';
-import { getI18nBaseLang } from './i18n.js?v=20261205_auto_translate_all_langs';
+import { CONFIG } from './config.js?v=20261205_tts_all_languages';
+import { getI18nBaseLang } from './i18n.js?v=20261205_tts_all_languages';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;

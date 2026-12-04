@@ -1,11 +1,11 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261205_auto_translate_all_langs';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261205_auto_translate_all_langs';
-import { Api, getLocalStore, speakKhmer, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261205_auto_translate_all_langs';
-import { Modal } from '../components/modal.js?v=20261205_auto_translate_all_langs';
-import { trackEvent } from '../analytics.js?v=20261205_auto_translate_all_langs';
-import { navigate } from '../app.js?v=20261205_auto_translate_all_langs';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261205_auto_translate_all_langs';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261205_auto_translate_all_langs';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261205_tts_all_languages';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261205_tts_all_languages';
+import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261205_tts_all_languages';
+import { Modal } from '../components/modal.js?v=20261205_tts_all_languages';
+import { trackEvent } from '../analytics.js?v=20261205_tts_all_languages';
+import { navigate } from '../app.js?v=20261205_tts_all_languages';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261205_tts_all_languages';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261205_tts_all_languages';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -297,10 +297,10 @@ export function renderDeckWordsScreen(container, params = {}) {
                     `).join('')}
                   </select>
 
-                  ${(langCode === 'km' || /[\u1780-\u17FF]/.test(w.studyWord || '')) && (w.studyWord || '').trim() ? `
+                  ${(w.studyWord || '').trim() ? `
                     <button class="tile-action-btn speak-word-btn" 
                             data-word-id="${w.wordId}" 
-                            title="Listen in Khmer">
+                            title="Listen in ${localizedStudyLangName}">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events: none;">
                         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
                         <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
@@ -416,8 +416,8 @@ export function renderDeckWordsScreen(container, params = {}) {
         const wordId = btn.getAttribute('data-word-id');
         const wordObj = words.find(w => w.wordId === wordId);
         if (wordObj && wordObj.studyWord) {
-          trackEvent('speak_khmer_word', { langCode, wordId });
-          speakKhmer(wordObj.studyWord, btn);
+          trackEvent('speak_word', { langCode, wordId });
+          speakText(wordObj.studyWord, langCode, btn);
         }
       });
     });
@@ -831,16 +831,12 @@ export function renderDeckWordsScreen(container, params = {}) {
         }
 
         if (speakerBtn) {
-          if (isKhmer) {
-            speakerBtn.style.display = 'inline-flex';
-            speakerBtn.onclick = (e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              speakKhmer(word, speakerBtn);
-            };
-          } else {
-            speakerBtn.style.display = 'none';
-          }
+          speakerBtn.style.display = 'inline-flex';
+          speakerBtn.onclick = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            speakText(word, langCode, speakerBtn);
+          };
         }
 
         if (isKhmer && pronInput && (!pronInput.value.trim() || isManualSelection) && autoRom && isKhmerAutoRomanisationEnabled()) {
@@ -865,7 +861,7 @@ export function renderDeckWordsScreen(container, params = {}) {
             <div class="khmer-option-tile ${isSel ? 'is-selected' : ''}" data-idx="${idx}" role="option" aria-selected="${isSel}" tabindex="0">
               <span class="khmer-translated-word">${isKhmer ? formatStudyTextHtml(c, shouldColorKhmer()) : escapeHtml(c)}</span>
               ${cRom ? `<span class="khmer-translated-rom">(${formatStudyPronunciationHtml(cRom, c, 'km')})</span>` : ''}
-              ${isKhmer ? `<button type="button" class="khmer-auto-translate-speaker khmer-option-speaker" data-idx="${idx}" title="Listen">🔊</button>` : ''}
+              <button type="button" class="khmer-auto-translate-speaker khmer-option-speaker" data-idx="${idx}" title="Listen">🔊</button>
               <span class="khmer-option-check">${isSel ? '✓' : ''}</span>
             </div>
           `;
@@ -890,7 +886,7 @@ export function renderDeckWordsScreen(container, params = {}) {
             spk.addEventListener('click', (e) => {
               e.preventDefault();
               e.stopPropagation();
-              speakKhmer(word, spk);
+              speakText(word, langCode, spk);
             });
           }
         });

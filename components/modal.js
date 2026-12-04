@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261205_auto_translate_all_langs';
+import { t } from '../i18n.js?v=20261205_tts_all_languages';
 
 export const Modal = {
   activeOverlay: null,
