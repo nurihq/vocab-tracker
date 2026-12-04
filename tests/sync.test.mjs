@@ -381,3 +381,49 @@ test('7. Race condition: moveWord called while getWords is in-flight keeps word 
   assert.equal(fruitsRes.words.length, 1);
   assert.equal(fruitsRes.words[0].studyWord, 'ស្វាយ');
 });
+
+test('8. Concurrent syncLocalToCloud (pull-to-refresh) awaits in-flight sync and uses cache: no-store', async () => {
+  const cloud = createMockCloud();
+  const seenCacheModes = [];
+  let releaseGetWords;
+  const getWordsGate = new Promise(resolve => { releaseGetWords = resolve; });
+
+  globalThis.fetch = async (url, options = {}) => {
+    seenCacheModes.push(options.cache);
+    if (url.startsWith(CONFIG.API_ENDPOINTS.words) && (options.method || 'GET').toUpperCase() === 'GET') {
+      await getWordsGate;
+    }
+    return cloud.mockFetch(url, options);
+  };
+
+  const deviceA = createMemoryStorage();
+  setupDevice(deviceA);
+
+  cloud.state.words.km.push({
+    wordId: 'cloud_pull_1',
+    studyWord: 'ទឹក',
+    baseWord: 'water',
+    pronunciation: '',
+    langCode: 'km',
+    deckId: 'inbox',
+    order: 0,
+    createdAt: '2026-12-01T00:00:00.000Z',
+    updatedAt: '2026-12-01T00:00:00.000Z'
+  });
+
+  // Start background sync
+  const bgSync = syncLocalToCloud();
+  // Immediately trigger pull-to-refresh sync while background sync is still awaiting GET /words
+  let secondResolved = false;
+  const pullSync = syncLocalToCloud().then(() => { secondResolved = true; });
+
+  await new Promise(r => setTimeout(r, 10));
+  assert.equal(secondResolved, false, 'Pull-to-refresh sync must wait for active sync instead of returning early');
+
+  releaseGetWords();
+  await Promise.all([bgSync, pullSync]);
+
+  assert.equal(secondResolved, true);
+  assert.equal(getLocalStore().words.km.length, 1, 'Local store must be updated by the time pull-to-refresh resolves');
+  assert.ok(seenCacheModes.length > 0 && seenCacheModes.every(c => c === 'no-store'), 'All API requests must bypass HTTP cache with no-store');
+});
