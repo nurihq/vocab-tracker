@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261204_remove_all_deck_badge';
+import { t } from '../i18n.js?v=20261205_auto_translate_all_langs';
 
 export const Modal = {
   activeOverlay: null,

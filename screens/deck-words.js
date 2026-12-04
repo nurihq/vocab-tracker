@@ -1,11 +1,11 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261204_remove_all_deck_badge';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261204_remove_all_deck_badge';
-import { Api, getLocalStore, speakKhmer, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261204_remove_all_deck_badge';
-import { Modal } from '../components/modal.js?v=20261204_remove_all_deck_badge';
-import { trackEvent } from '../analytics.js?v=20261204_remove_all_deck_badge';
-import { navigate } from '../app.js?v=20261204_remove_all_deck_badge';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261204_remove_all_deck_badge';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261204_remove_all_deck_badge';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261205_auto_translate_all_langs';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261205_auto_translate_all_langs';
+import { Api, getLocalStore, speakKhmer, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261205_auto_translate_all_langs';
+import { Modal } from '../components/modal.js?v=20261205_auto_translate_all_langs';
+import { trackEvent } from '../analytics.js?v=20261205_auto_translate_all_langs';
+import { navigate } from '../app.js?v=20261205_auto_translate_all_langs';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261205_auto_translate_all_langs';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261205_auto_translate_all_langs';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -647,21 +647,22 @@ export function renderDeckWordsScreen(container, params = {}) {
       ? (allDecks.find(d => d.deckId.toLowerCase() !== 'all')?.deckId || 'practicing')
       : deckId;
     const isKhmer = langCode === 'km';
-    let isAutoTranslateMode = isKhmer && shouldAutoTranslateKhmerAdd();
+    const canAutoTranslate = Boolean(langCode) && langCode.toLowerCase().split('-')[0] !== currentBase.toLowerCase().split('-')[0];
+    let isAutoTranslateMode = canAutoTranslate && (!isKhmer || shouldAutoTranslateKhmerAdd());
 
-    let latestTranslatedKhmer = '';
+    let latestTranslatedWord = '';
     let lastTranslatedBase = '';
     let currentCandidates = [];
 
     const contentHtml = `
-      ${isKhmer ? `
+      ${canAutoTranslate ? `
         <div class="add-word-mode-bar" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-color);">
           <span class="form-label" style="margin-bottom: 0;">Input Mode</span>
           <div class="segmented-control" role="group" aria-label="Add Word Input Mode">
             <button type="button" class="segmented-btn ${isAutoTranslateMode ? 'is-active' : ''}" data-add-mode="auto" title="Auto-translate from ${localizedBaseLangName}">
               ✨ Auto-Translate
             </button>
-            <button type="button" class="segmented-btn ${!isAutoTranslateMode ? 'is-active' : ''}" data-add-mode="manual" title="Type ${localizedStudyLangName} script manually">
+            <button type="button" class="segmented-btn ${!isAutoTranslateMode ? 'is-active' : ''}" data-add-mode="manual" title="Type ${localizedStudyLangName} manually">
               ✍️ Manual Entry
             </button>
           </div>
@@ -671,10 +672,10 @@ export function renderDeckWordsScreen(container, params = {}) {
       <div class="form-group">
         <label class="form-label">${t('wordInBase', { lang: localizedBaseLangName })}</label>
         <input type="text" class="form-input" id="new-base-word-input" placeholder="${baseExample}" autofocus autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" />
-        ${isKhmer ? `
+        ${canAutoTranslate ? `
           <div id="khmer-auto-translate-preview" class="khmer-auto-translate-box" style="display: none;">
             <div class="khmer-auto-translate-header">
-              <span class="khmer-auto-translate-tag">🇰🇭 Khmer Translation</span>
+              <span class="khmer-auto-translate-tag">${langInfo.flag || '🌐'} ${localizedStudyLangName} Translation</span>
               <span id="khmer-translate-status" class="khmer-auto-translate-status"></span>
             </div>
             <div class="khmer-select" id="khmer-select">
@@ -729,23 +730,23 @@ export function renderDeckWordsScreen(container, params = {}) {
             return false;
           }
 
-          if (!latestTranslatedKhmer || lastTranslatedBase !== baseWord) {
+          if (!latestTranslatedWord || lastTranslatedBase !== baseWord) {
             if (confirmBtn) {
               confirmBtn.disabled = true;
               confirmBtn.textContent = 'Translating...';
             }
             try {
-              const candidates = await getTranslationCandidates(baseWord, 'km', currentBase);
+              const candidates = await getTranslationCandidates(baseWord, langCode, currentBase);
               studyWord = candidates[0] || '';
-              latestTranslatedKhmer = studyWord;
+              latestTranslatedWord = studyWord;
               lastTranslatedBase = baseWord;
             } catch (e) {}
           } else {
-            studyWord = latestTranslatedKhmer;
+            studyWord = latestTranslatedWord;
           }
 
           if (!studyWord) {
-            alert('Unable to find Khmer translation. Please check connection, try another term, or switch to Manual Entry.');
+            alert(`Unable to find ${localizedStudyLangName} translation. Please check connection, try another term, or switch to Manual Entry.`);
             if (confirmBtn) {
               confirmBtn.disabled = false;
               confirmBtn.textContent = t('save');
@@ -807,7 +808,7 @@ export function renderDeckWordsScreen(container, params = {}) {
       false
     );
 
-    if (isKhmer) {
+    if (canAutoTranslate) {
       const setHasOptions = (has) => {
         if (chevronEl) chevronEl.style.display = has ? '' : 'none';
         if (toggleBtn) toggleBtn.classList.toggle('has-options', has);
@@ -815,10 +816,10 @@ export function renderDeckWordsScreen(container, params = {}) {
 
       function setSelectedCandidate(word, isManualSelection = false) {
         if (!word) return;
-        latestTranslatedKhmer = word;
-        if (textEl) textEl.innerHTML = formatStudyTextHtml(word, shouldColorKhmer());
+        latestTranslatedWord = word;
+        if (textEl) textEl.innerHTML = isKhmer ? formatStudyTextHtml(word, shouldColorKhmer()) : escapeHtml(word);
 
-        const autoRom = getKhmerWordRomanisation(word);
+        const autoRom = isKhmer ? getKhmerWordRomanisation(word) : '';
         if (romEl) {
           if (autoRom) {
             romEl.innerHTML = `(${formatStudyPronunciationHtml(autoRom, word, 'km')})`;
@@ -830,15 +831,19 @@ export function renderDeckWordsScreen(container, params = {}) {
         }
 
         if (speakerBtn) {
-          speakerBtn.style.display = 'inline-flex';
-          speakerBtn.onclick = (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            speakKhmer(word, speakerBtn);
-          };
+          if (isKhmer) {
+            speakerBtn.style.display = 'inline-flex';
+            speakerBtn.onclick = (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              speakKhmer(word, speakerBtn);
+            };
+          } else {
+            speakerBtn.style.display = 'none';
+          }
         }
 
-        if (pronInput && (!pronInput.value.trim() || isManualSelection) && autoRom && isKhmerAutoRomanisationEnabled()) {
+        if (isKhmer && pronInput && (!pronInput.value.trim() || isManualSelection) && autoRom && isKhmerAutoRomanisationEnabled()) {
           pronInput.value = autoRom;
         }
       }
@@ -854,13 +859,13 @@ export function renderDeckWordsScreen(container, params = {}) {
       function renderOptionTiles() {
         if (!optionsWrap) return;
         optionsWrap.innerHTML = currentCandidates.map((c, idx) => {
-          const cRom = getKhmerWordRomanisation(c);
-          const isSel = c === latestTranslatedKhmer;
+          const cRom = isKhmer ? getKhmerWordRomanisation(c) : '';
+          const isSel = c === latestTranslatedWord;
           return `
             <div class="khmer-option-tile ${isSel ? 'is-selected' : ''}" data-idx="${idx}" role="option" aria-selected="${isSel}" tabindex="0">
-              <span class="khmer-translated-word">${formatStudyTextHtml(c, shouldColorKhmer())}</span>
+              <span class="khmer-translated-word">${isKhmer ? formatStudyTextHtml(c, shouldColorKhmer()) : escapeHtml(c)}</span>
               ${cRom ? `<span class="khmer-translated-rom">(${formatStudyPronunciationHtml(cRom, c, 'km')})</span>` : ''}
-              <button type="button" class="khmer-auto-translate-speaker khmer-option-speaker" data-idx="${idx}" title="Listen">🔊</button>
+              ${isKhmer ? `<button type="button" class="khmer-auto-translate-speaker khmer-option-speaker" data-idx="${idx}" title="Listen">🔊</button>` : ''}
               <span class="khmer-option-check">${isSel ? '✓' : ''}</span>
             </div>
           `;
@@ -895,7 +900,7 @@ export function renderDeckWordsScreen(container, params = {}) {
         if (!isAutoTranslateMode) return;
         const val = (baseInput ? baseInput.value : '').trim();
         if (!val) {
-          latestTranslatedKhmer = '';
+          latestTranslatedWord = '';
           lastTranslatedBase = '';
           currentCandidates = [];
           if (previewBox) previewBox.style.display = 'none';
@@ -904,7 +909,7 @@ export function renderDeckWordsScreen(container, params = {}) {
           setOptionsOpen(false);
           return;
         }
-        if (val === lastTranslatedBase && latestTranslatedKhmer) {
+        if (val === lastTranslatedBase && latestTranslatedWord) {
           if (previewBox) previewBox.style.display = 'flex';
           return;
         }
@@ -913,7 +918,7 @@ export function renderDeckWordsScreen(container, params = {}) {
         if (statusEl) statusEl.textContent = 'Translating...';
 
         try {
-          const candidates = await getTranslationCandidates(val, 'km', currentBase);
+          const candidates = await getTranslationCandidates(val, langCode, currentBase);
           if (!isAutoTranslateMode || (baseInput?.value || '').trim() !== val) return;
           if (candidates.length > 0) {
             currentCandidates = candidates;
@@ -958,8 +963,8 @@ export function renderDeckWordsScreen(container, params = {}) {
             if (previewBox) previewBox.style.display = 'none';
             if (manualGroup) manualGroup.style.display = '';
             // If an auto-translated candidate was already resolved and manual study input is blank, pre-fill it for easy editing
-            if (studyInput && !studyInput.value.trim() && latestTranslatedKhmer) {
-              studyInput.value = latestTranslatedKhmer;
+            if (studyInput && !studyInput.value.trim() && latestTranslatedWord) {
+              studyInput.value = latestTranslatedWord;
               studyInput.dispatchEvent(new Event('input'));
             }
           }

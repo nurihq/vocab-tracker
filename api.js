@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261204_remove_all_deck_badge';
-import { getI18nBaseLang } from './i18n.js?v=20261204_remove_all_deck_badge';
+import { CONFIG } from './config.js?v=20261205_auto_translate_all_langs';
+import { getI18nBaseLang } from './i18n.js?v=20261205_auto_translate_all_langs';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;

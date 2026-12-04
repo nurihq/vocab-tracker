@@ -1,22 +1,22 @@
-import { Navbar } from './components/navbar.js?v=20261204_remove_all_deck_badge';
-import { Modal } from './components/modal.js?v=20261204_remove_all_deck_badge';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261204_remove_all_deck_badge';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261204_remove_all_deck_badge';
-import { setI18nBaseLang } from './i18n.js?v=20261204_remove_all_deck_badge';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261204_remove_all_deck_badge';
-import { trackPageView, trackEvent } from './analytics.js?v=20261204_remove_all_deck_badge';
+import { Navbar } from './components/navbar.js?v=20261205_auto_translate_all_langs';
+import { Modal } from './components/modal.js?v=20261205_auto_translate_all_langs';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261205_auto_translate_all_langs';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261205_auto_translate_all_langs';
+import { setI18nBaseLang } from './i18n.js?v=20261205_auto_translate_all_langs';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261205_auto_translate_all_langs';
+import { trackPageView, trackEvent } from './analytics.js?v=20261205_auto_translate_all_langs';
 
-import { renderHomeScreen } from './screens/home.js?v=20261204_remove_all_deck_badge';
-import { renderSignInScreen } from './screens/signin.js?v=20261204_remove_all_deck_badge';
-import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261204_remove_all_deck_badge';
-import { renderDecksScreen } from './screens/decks.js?v=20261204_remove_all_deck_badge';
-import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261204_remove_all_deck_badge';
-import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261204_remove_all_deck_badge';
-import { renderAboutScreen } from './screens/about.js?v=20261204_remove_all_deck_badge';
-import { renderScriptsScreen } from './screens/scripts.js?v=20261204_remove_all_deck_badge';
-import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261204_remove_all_deck_badge';
-import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261204_remove_all_deck_badge';
-import { renderSettingsScreen } from './screens/settings.js?v=20261204_remove_all_deck_badge';
+import { renderHomeScreen } from './screens/home.js?v=20261205_auto_translate_all_langs';
+import { renderSignInScreen } from './screens/signin.js?v=20261205_auto_translate_all_langs';
+import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261205_auto_translate_all_langs';
+import { renderDecksScreen } from './screens/decks.js?v=20261205_auto_translate_all_langs';
+import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261205_auto_translate_all_langs';
+import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261205_auto_translate_all_langs';
+import { renderAboutScreen } from './screens/about.js?v=20261205_auto_translate_all_langs';
+import { renderScriptsScreen } from './screens/scripts.js?v=20261205_auto_translate_all_langs';
+import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261205_auto_translate_all_langs';
+import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261205_auto_translate_all_langs';
+import { renderSettingsScreen } from './screens/settings.js?v=20261205_auto_translate_all_langs';
 
 const routeHistory = [];
 

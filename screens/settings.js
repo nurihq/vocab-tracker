@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261204_remove_all_deck_badge';
-import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldAutoRomaniseKhmer, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261204_remove_all_deck_badge';
-import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261204_remove_all_deck_badge';
-import { trackEvent } from '../analytics.js?v=20261204_remove_all_deck_badge';
+import { t, autoTranslateUi } from '../i18n.js?v=20261205_auto_translate_all_langs';
+import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldAutoRomaniseKhmer, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261205_auto_translate_all_langs';
+import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261205_auto_translate_all_langs';
+import { trackEvent } from '../analytics.js?v=20261205_auto_translate_all_langs';
 
 function escapeHtml(str) {
   return String(str || '')
