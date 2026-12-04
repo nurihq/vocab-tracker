@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261205_fix_german_casing';
-import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldAutoRomaniseKhmer, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261205_fix_german_casing';
-import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261205_fix_german_casing';
-import { trackEvent } from '../analytics.js?v=20261205_fix_german_casing';
+import { t, autoTranslateUi } from '../i18n.js?v=20261205_fix_all_lang_casing';
+import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldAutoRomaniseKhmer, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261205_fix_all_lang_casing';
+import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261205_fix_all_lang_casing';
+import { trackEvent } from '../analytics.js?v=20261205_fix_all_lang_casing';
 
 function escapeHtml(str) {
   return String(str || '')

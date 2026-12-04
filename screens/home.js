@@ -1,8 +1,8 @@
-import { t, getI18nBaseLang, fetchLiveTranslation, autoTranslateUi } from '../i18n.js?v=20261205_fix_german_casing';
-import { getLanguageByCode, getLocalizedLanguageName, getLanguageGreeting, formatStudyTextHtml } from '../languages.js?v=20261205_fix_german_casing';
-import { Auth, Api, getRecentStudyLanguages, recordLanguageUsage } from '../api.js?v=20261205_fix_german_casing';
-import { trackEvent } from '../analytics.js?v=20261205_fix_german_casing';
-import { navigate } from '../app.js?v=20261205_fix_german_casing';
+import { t, getI18nBaseLang, fetchLiveTranslation, autoTranslateUi } from '../i18n.js?v=20261205_fix_all_lang_casing';
+import { getLanguageByCode, getLocalizedLanguageName, getLanguageGreeting, formatStudyTextHtml } from '../languages.js?v=20261205_fix_all_lang_casing';
+import { Auth, Api, getRecentStudyLanguages, recordLanguageUsage } from '../api.js?v=20261205_fix_all_lang_casing';
+import { trackEvent } from '../analytics.js?v=20261205_fix_all_lang_casing';
+import { navigate } from '../app.js?v=20261205_fix_all_lang_casing';
 
 export function renderHomeScreen(container) {
   const mountToken = Symbol('home-screen');

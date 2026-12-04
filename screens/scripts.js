@@ -1,6 +1,6 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_fix_german_casing';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261205_fix_german_casing';
-import { trackEvent } from '../analytics.js?v=20261205_fix_german_casing';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_fix_all_lang_casing';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261205_fix_all_lang_casing';
+import { trackEvent } from '../analytics.js?v=20261205_fix_all_lang_casing';
 
 const SCRIPT_LANGUAGES = [
   { code: 'ja', href: '/scripts/japanese', defaultName: 'Japanese', defaultNative: '日本語', defaultFlag: '🇯🇵' },

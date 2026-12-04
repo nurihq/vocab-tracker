@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261205_fix_german_casing';
-import { Auth } from '../api.js?v=20261205_fix_german_casing';
-import { trackEvent } from '../analytics.js?v=20261205_fix_german_casing';
-import { navigate } from '../app.js?v=20261205_fix_german_casing';
+import { t, autoTranslateUi } from '../i18n.js?v=20261205_fix_all_lang_casing';
+import { Auth } from '../api.js?v=20261205_fix_all_lang_casing';
+import { trackEvent } from '../analytics.js?v=20261205_fix_all_lang_casing';
+import { navigate } from '../app.js?v=20261205_fix_all_lang_casing';
 
 export function renderAboutScreen(container) {
   const isAuthed = Auth.isAuthenticated();

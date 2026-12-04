@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261205_fix_german_casing';
-import { getI18nBaseLang } from './i18n.js?v=20261205_fix_german_casing';
+import { CONFIG } from './config.js?v=20261205_fix_all_lang_casing';
+import { getI18nBaseLang } from './i18n.js?v=20261205_fix_all_lang_casing';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -565,9 +565,9 @@ export async function getTranslationCandidates(text, targetLang = 'km', sourceLa
           if (entry && Array.isArray(entry[1])) {
             for (const dWord of entry[1]) {
               const s = String(dWord || '').trim();
-              if (pos === 'noun' && s) {
+              if (cleanTo === 'de' && pos === 'noun' && s) {
                 nounProperMap.set(s.toLowerCase(), s);
-              } else if (pos !== 'noun' && s && s[0] === s[0].toLowerCase()) {
+              } else if ((cleanTo !== 'de' || pos !== 'noun') && s && s[0] === s[0].toLowerCase()) {
                 nonNounLowerSet.add(s.toLowerCase());
               }
               addToBucket(medPri, dWord);

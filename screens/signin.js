@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261205_fix_german_casing';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_fix_german_casing';
-import { Auth, Api } from '../api.js?v=20261205_fix_german_casing';
-import { trackEvent } from '../analytics.js?v=20261205_fix_german_casing';
-import { navigate } from '../app.js?v=20261205_fix_german_casing';
+import { CONFIG } from '../config.js?v=20261205_fix_all_lang_casing';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_fix_all_lang_casing';
+import { Auth, Api } from '../api.js?v=20261205_fix_all_lang_casing';
+import { trackEvent } from '../analytics.js?v=20261205_fix_all_lang_casing';
+import { navigate } from '../app.js?v=20261205_fix_all_lang_casing';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();
