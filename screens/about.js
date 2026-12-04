@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261204_fix_move_word_race';
-import { Auth } from '../api.js?v=20261204_fix_move_word_race';
-import { trackEvent } from '../analytics.js?v=20261204_fix_move_word_race';
-import { navigate } from '../app.js?v=20261204_fix_move_word_race';
+import { t, autoTranslateUi } from '../i18n.js?v=20261204_fix_word_delete_sync';
+import { Auth } from '../api.js?v=20261204_fix_word_delete_sync';
+import { trackEvent } from '../analytics.js?v=20261204_fix_word_delete_sync';
+import { navigate } from '../app.js?v=20261204_fix_word_delete_sync';
 
 export function renderAboutScreen(container) {
   const isAuthed = Auth.isAuthenticated();

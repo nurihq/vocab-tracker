@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261204_fix_move_word_race';
+import { t } from '../i18n.js?v=20261204_fix_word_delete_sync';
 
 export const Modal = {
   activeOverlay: null,

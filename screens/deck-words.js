@@ -1,11 +1,11 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261204_fix_move_word_race';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261204_fix_move_word_race';
-import { Api, getLocalStore, speakKhmer, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261204_fix_move_word_race';
-import { Modal } from '../components/modal.js?v=20261204_fix_move_word_race';
-import { trackEvent } from '../analytics.js?v=20261204_fix_move_word_race';
-import { navigate } from '../app.js?v=20261204_fix_move_word_race';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261204_fix_move_word_race';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261204_fix_move_word_race';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261204_fix_word_delete_sync';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261204_fix_word_delete_sync';
+import { Api, getLocalStore, speakKhmer, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261204_fix_word_delete_sync';
+import { Modal } from '../components/modal.js?v=20261204_fix_word_delete_sync';
+import { trackEvent } from '../analytics.js?v=20261204_fix_word_delete_sync';
+import { navigate } from '../app.js?v=20261204_fix_word_delete_sync';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261204_fix_word_delete_sync';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261204_fix_word_delete_sync';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';

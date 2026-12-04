@@ -1,10 +1,10 @@
-import { autoTranslateUi } from '../i18n.js?v=20261204_fix_move_word_race';
-import { trackEvent } from '../analytics.js?v=20261204_fix_move_word_race';
-import { navigate } from '../app.js?v=20261204_fix_move_word_race';
-import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer } from '../api.js?v=20261204_fix_move_word_race';
-import { HIRAGANA_SECTIONS } from '../scripts/data/hiragana-data.js?v=20261204_fix_move_word_race';
-import { KATAKANA_SECTIONS } from '../scripts/data/katakana-data.js?v=20261204_fix_move_word_race';
-import { KHMER_SECTIONS } from '../scripts/data/khmer-data.js?v=20261204_fix_move_word_race';
+import { autoTranslateUi } from '../i18n.js?v=20261204_fix_word_delete_sync';
+import { trackEvent } from '../analytics.js?v=20261204_fix_word_delete_sync';
+import { navigate } from '../app.js?v=20261204_fix_word_delete_sync';
+import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer } from '../api.js?v=20261204_fix_word_delete_sync';
+import { HIRAGANA_SECTIONS } from '../scripts/data/hiragana-data.js?v=20261204_fix_word_delete_sync';
+import { KATAKANA_SECTIONS } from '../scripts/data/katakana-data.js?v=20261204_fix_word_delete_sync';
+import { KHMER_SECTIONS } from '../scripts/data/khmer-data.js?v=20261204_fix_word_delete_sync';
 
 // ============================================================================
 // KHMER CHARACTER METADATA (Consonants + Subscripts + Dependent & Indep Vowels)

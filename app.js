@@ -1,22 +1,22 @@
-import { Navbar } from './components/navbar.js?v=20261204_fix_move_word_race';
-import { Modal } from './components/modal.js?v=20261204_fix_move_word_race';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261204_fix_move_word_race';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261204_fix_move_word_race';
-import { setI18nBaseLang } from './i18n.js?v=20261204_fix_move_word_race';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261204_fix_move_word_race';
-import { trackPageView, trackEvent } from './analytics.js?v=20261204_fix_move_word_race';
+import { Navbar } from './components/navbar.js?v=20261204_fix_word_delete_sync';
+import { Modal } from './components/modal.js?v=20261204_fix_word_delete_sync';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261204_fix_word_delete_sync';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261204_fix_word_delete_sync';
+import { setI18nBaseLang } from './i18n.js?v=20261204_fix_word_delete_sync';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261204_fix_word_delete_sync';
+import { trackPageView, trackEvent } from './analytics.js?v=20261204_fix_word_delete_sync';
 
-import { renderHomeScreen } from './screens/home.js?v=20261204_fix_move_word_race';
-import { renderSignInScreen } from './screens/signin.js?v=20261204_fix_move_word_race';
-import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261204_fix_move_word_race';
-import { renderDecksScreen } from './screens/decks.js?v=20261204_fix_move_word_race';
-import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261204_fix_move_word_race';
-import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261204_fix_move_word_race';
-import { renderAboutScreen } from './screens/about.js?v=20261204_fix_move_word_race';
-import { renderScriptsScreen } from './screens/scripts.js?v=20261204_fix_move_word_race';
-import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261204_fix_move_word_race';
-import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261204_fix_move_word_race';
-import { renderSettingsScreen } from './screens/settings.js?v=20261204_fix_move_word_race';
+import { renderHomeScreen } from './screens/home.js?v=20261204_fix_word_delete_sync';
+import { renderSignInScreen } from './screens/signin.js?v=20261204_fix_word_delete_sync';
+import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261204_fix_word_delete_sync';
+import { renderDecksScreen } from './screens/decks.js?v=20261204_fix_word_delete_sync';
+import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261204_fix_word_delete_sync';
+import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261204_fix_word_delete_sync';
+import { renderAboutScreen } from './screens/about.js?v=20261204_fix_word_delete_sync';
+import { renderScriptsScreen } from './screens/scripts.js?v=20261204_fix_word_delete_sync';
+import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261204_fix_word_delete_sync';
+import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261204_fix_word_delete_sync';
+import { renderSettingsScreen } from './screens/settings.js?v=20261204_fix_word_delete_sync';
 
 const routeHistory = [];
 
