@@ -1,8 +1,8 @@
-import { t, getI18nBaseLang, fetchLiveTranslation, autoTranslateUi } from '../i18n.js?v=20261205_fix_favicon_and_sync_unmount';
-import { getLanguageByCode, getLocalizedLanguageName, getLanguageGreeting, formatStudyTextHtml } from '../languages.js?v=20261205_fix_favicon_and_sync_unmount';
-import { Auth, Api, getRecentStudyLanguages, recordLanguageUsage } from '../api.js?v=20261205_fix_favicon_and_sync_unmount';
-import { trackEvent } from '../analytics.js?v=20261205_fix_favicon_and_sync_unmount';
-import { navigate } from '../app.js?v=20261205_fix_favicon_and_sync_unmount';
+import { t, getI18nBaseLang, fetchLiveTranslation, autoTranslateUi } from '../i18n.js?v=20261205_blog_stroke_img';
+import { getLanguageByCode, getLocalizedLanguageName, getLanguageGreeting, formatStudyTextHtml } from '../languages.js?v=20261205_blog_stroke_img';
+import { Auth, Api, getRecentStudyLanguages, recordLanguageUsage } from '../api.js?v=20261205_blog_stroke_img';
+import { trackEvent } from '../analytics.js?v=20261205_blog_stroke_img';
+import { navigate } from '../app.js?v=20261205_blog_stroke_img';
 
 export function renderHomeScreen(container) {
   const mountToken = Symbol('home-screen');

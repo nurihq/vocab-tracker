@@ -1,6 +1,6 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_fix_favicon_and_sync_unmount';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261205_fix_favicon_and_sync_unmount';
-import { trackEvent } from '../analytics.js?v=20261205_fix_favicon_and_sync_unmount';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_blog_stroke_img';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261205_blog_stroke_img';
+import { trackEvent } from '../analytics.js?v=20261205_blog_stroke_img';
 
 const SCRIPT_LANGUAGES = [
   { code: 'ja', href: '/scripts/japanese', defaultName: 'Japanese', defaultNative: '日本語', defaultFlag: '🇯🇵' },

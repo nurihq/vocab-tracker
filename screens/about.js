@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261205_fix_favicon_and_sync_unmount';
-import { Auth } from '../api.js?v=20261205_fix_favicon_and_sync_unmount';
-import { trackEvent } from '../analytics.js?v=20261205_fix_favicon_and_sync_unmount';
-import { navigate } from '../app.js?v=20261205_fix_favicon_and_sync_unmount';
+import { t, autoTranslateUi } from '../i18n.js?v=20261205_blog_stroke_img';
+import { Auth } from '../api.js?v=20261205_blog_stroke_img';
+import { trackEvent } from '../analytics.js?v=20261205_blog_stroke_img';
+import { navigate } from '../app.js?v=20261205_blog_stroke_img';
 
 export function renderAboutScreen(container) {
   const isAuthed = Auth.isAuthenticated();

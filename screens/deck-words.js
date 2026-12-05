@@ -1,11 +1,11 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261205_fix_favicon_and_sync_unmount';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261205_fix_favicon_and_sync_unmount';
-import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261205_fix_favicon_and_sync_unmount';
-import { Modal } from '../components/modal.js?v=20261205_fix_favicon_and_sync_unmount';
-import { trackEvent } from '../analytics.js?v=20261205_fix_favicon_and_sync_unmount';
-import { navigate } from '../app.js?v=20261205_fix_favicon_and_sync_unmount';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261205_fix_favicon_and_sync_unmount';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261205_fix_favicon_and_sync_unmount';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261205_blog_stroke_img';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261205_blog_stroke_img';
+import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261205_blog_stroke_img';
+import { Modal } from '../components/modal.js?v=20261205_blog_stroke_img';
+import { trackEvent } from '../analytics.js?v=20261205_blog_stroke_img';
+import { navigate } from '../app.js?v=20261205_blog_stroke_img';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261205_blog_stroke_img';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261205_blog_stroke_img';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';

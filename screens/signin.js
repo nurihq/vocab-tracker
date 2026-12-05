@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261205_fix_favicon_and_sync_unmount';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_fix_favicon_and_sync_unmount';
-import { Auth, Api } from '../api.js?v=20261205_fix_favicon_and_sync_unmount';
-import { trackEvent } from '../analytics.js?v=20261205_fix_favicon_and_sync_unmount';
-import { navigate } from '../app.js?v=20261205_fix_favicon_and_sync_unmount';
+import { CONFIG } from '../config.js?v=20261205_blog_stroke_img';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_blog_stroke_img';
+import { Auth, Api } from '../api.js?v=20261205_blog_stroke_img';
+import { trackEvent } from '../analytics.js?v=20261205_blog_stroke_img';
+import { navigate } from '../app.js?v=20261205_blog_stroke_img';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();

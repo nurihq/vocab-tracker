@@ -1,24 +1,24 @@
-import { Navbar } from './components/navbar.js?v=20261205_fix_favicon_and_sync_unmount';
-import { Modal } from './components/modal.js?v=20261205_fix_favicon_and_sync_unmount';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261205_fix_favicon_and_sync_unmount';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261205_fix_favicon_and_sync_unmount';
-import { setI18nBaseLang } from './i18n.js?v=20261205_fix_favicon_and_sync_unmount';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261205_fix_favicon_and_sync_unmount';
-import { trackPageView, trackEvent } from './analytics.js?v=20261205_fix_favicon_and_sync_unmount';
+import { Navbar } from './components/navbar.js?v=20261205_blog_stroke_img';
+import { Modal } from './components/modal.js?v=20261205_blog_stroke_img';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261205_blog_stroke_img';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261205_blog_stroke_img';
+import { setI18nBaseLang } from './i18n.js?v=20261205_blog_stroke_img';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261205_blog_stroke_img';
+import { trackPageView, trackEvent } from './analytics.js?v=20261205_blog_stroke_img';
 
-import { renderHomeScreen } from './screens/home.js?v=20261205_fix_favicon_and_sync_unmount';
-import { renderSignInScreen } from './screens/signin.js?v=20261205_fix_favicon_and_sync_unmount';
-import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261205_fix_favicon_and_sync_unmount';
-import { renderDecksScreen } from './screens/decks.js?v=20261205_fix_favicon_and_sync_unmount';
-import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261205_fix_favicon_and_sync_unmount';
-import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261205_fix_favicon_and_sync_unmount';
-import { renderAboutScreen } from './screens/about.js?v=20261205_fix_favicon_and_sync_unmount';
-import { renderBlogScreen } from './screens/blog.js?v=20261205_fix_favicon_and_sync_unmount';
-import { renderScriptsScreen } from './screens/scripts.js?v=20261205_fix_favicon_and_sync_unmount';
-import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261205_fix_favicon_and_sync_unmount';
-import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261205_fix_favicon_and_sync_unmount';
-import { renderKanjiHubScreen, renderKanjiDeckScreen, renderKanjiFlashcardsScreen, renderKanjiPracticeScreen } from './screens/kanji.js?v=20261205_fix_favicon_and_sync_unmount';
-import { renderSettingsScreen } from './screens/settings.js?v=20261205_fix_favicon_and_sync_unmount';
+import { renderHomeScreen } from './screens/home.js?v=20261205_blog_stroke_img';
+import { renderSignInScreen } from './screens/signin.js?v=20261205_blog_stroke_img';
+import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261205_blog_stroke_img';
+import { renderDecksScreen } from './screens/decks.js?v=20261205_blog_stroke_img';
+import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261205_blog_stroke_img';
+import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261205_blog_stroke_img';
+import { renderAboutScreen } from './screens/about.js?v=20261205_blog_stroke_img';
+import { renderBlogScreen } from './screens/blog.js?v=20261205_blog_stroke_img';
+import { renderScriptsScreen } from './screens/scripts.js?v=20261205_blog_stroke_img';
+import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261205_blog_stroke_img';
+import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261205_blog_stroke_img';
+import { renderKanjiHubScreen, renderKanjiDeckScreen, renderKanjiFlashcardsScreen, renderKanjiPracticeScreen } from './screens/kanji.js?v=20261205_blog_stroke_img';
+import { renderSettingsScreen } from './screens/settings.js?v=20261205_blog_stroke_img';
 
 const routeHistory = [];
 

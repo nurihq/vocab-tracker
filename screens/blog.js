@@ -1,6 +1,6 @@
-import { Auth } from '../api.js?v=20261205_fix_favicon_and_sync_unmount';
-import { trackEvent } from '../analytics.js?v=20261205_fix_favicon_and_sync_unmount';
-import { navigate } from '../app.js?v=20261205_fix_favicon_and_sync_unmount';
+import { Auth } from '../api.js?v=20261205_blog_stroke_img';
+import { trackEvent } from '../analytics.js?v=20261205_blog_stroke_img';
+import { navigate } from '../app.js?v=20261205_blog_stroke_img';
 
 export const BLOG_POSTS = [
   {
@@ -147,7 +147,7 @@ function renderHowItWorksPost(container) {
             Hit <strong>Practice</strong> to draw each character stroke by stroke. Numbered circles and directional arrows show where each stroke begins and which way to draw, while section progress bars track what you have learned across the entire script.
           </p>
           <figure class="blog-figure">
-            <img src="/assets/blog/khmer-stroke-practice.jpg" alt="Khmer stroke order practice screen showing numbered stroke guides, directional arrows, and section progress bars" loading="lazy" />
+            <img src="/assets/blog/khmer-stroke-practice.jpg?v=20261205_stroke_drawn" alt="Khmer stroke order practice screen showing completed strokes in green, active stroke 3 guide, and section progress bars" loading="lazy" />
             <figcaption>Interactive stroke-order practice with numbered guides, directional arrows, and live progress tracking.</figcaption>
           </figure>
         </section>
