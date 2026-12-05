@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261205_blog_index_and_post';
+import { t } from '../i18n.js?v=20261205_fix_favicon_and_sync_unmount';
 
 export const Modal = {
   activeOverlay: null,

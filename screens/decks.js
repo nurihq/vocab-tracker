@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_blog_index_and_post';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261205_blog_index_and_post';
-import { Api, getLocalStore } from '../api.js?v=20261205_blog_index_and_post';
-import { Modal } from '../components/modal.js?v=20261205_blog_index_and_post';
-import { trackEvent } from '../analytics.js?v=20261205_blog_index_and_post';
-import { navigate } from '../app.js?v=20261205_blog_index_and_post';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261205_blog_index_and_post';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_fix_favicon_and_sync_unmount';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261205_fix_favicon_and_sync_unmount';
+import { Api, getLocalStore } from '../api.js?v=20261205_fix_favicon_and_sync_unmount';
+import { Modal } from '../components/modal.js?v=20261205_fix_favicon_and_sync_unmount';
+import { trackEvent } from '../analytics.js?v=20261205_fix_favicon_and_sync_unmount';
+import { navigate } from '../app.js?v=20261205_fix_favicon_and_sync_unmount';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261205_fix_favicon_and_sync_unmount';
 
 export function renderDecksScreen(container, params = {}) {
   const langCode = params.code || 'ja';

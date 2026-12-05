@@ -1,9 +1,9 @@
-import { autoTranslateUi } from '../i18n.js?v=20261205_blog_index_and_post';
-import { trackEvent } from '../analytics.js?v=20261205_blog_index_and_post';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261205_blog_index_and_post';
-import { HIRAGANA_SECTIONS, HIRAGANA_STROKE_ORDER } from '../scripts/data/hiragana-data.js?v=20261205_blog_index_and_post';
-import { KATAKANA_SECTIONS, KATAKANA_STROKE_ORDER } from '../scripts/data/katakana-data.js?v=20261205_blog_index_and_post';
-import { KHMER_SECTIONS, KHMER_STROKE_ORDER } from '../scripts/data/khmer-data.js?v=20261205_blog_index_and_post';
+import { autoTranslateUi } from '../i18n.js?v=20261205_fix_favicon_and_sync_unmount';
+import { trackEvent } from '../analytics.js?v=20261205_fix_favicon_and_sync_unmount';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261205_fix_favicon_and_sync_unmount';
+import { HIRAGANA_SECTIONS, HIRAGANA_STROKE_ORDER } from '../scripts/data/hiragana-data.js?v=20261205_fix_favicon_and_sync_unmount';
+import { KATAKANA_SECTIONS, KATAKANA_STROKE_ORDER } from '../scripts/data/katakana-data.js?v=20261205_fix_favicon_and_sync_unmount';
+import { KHMER_SECTIONS, KHMER_STROKE_ORDER } from '../scripts/data/khmer-data.js?v=20261205_fix_favicon_and_sync_unmount';
 
 const SCRIPT_CONFIGS = {
   hiragana: {
@@ -48,6 +48,7 @@ export function renderScriptPracticeScreen(container, params = {}) {
     activeCleanup();
     activeCleanup = null;
   }
+  const mountToken = container.__mountToken;
 
   const scriptId = (params.scriptId || 'hiragana').toLowerCase();
   const config = SCRIPT_CONFIGS[scriptId] || SCRIPT_CONFIGS.hiragana;
@@ -572,6 +573,7 @@ export function renderScriptPracticeScreen(container, params = {}) {
   }
 
   function updateDisplay() {
+    if (container.__mountToken !== mountToken) return;
     const current = allCharacters[currentIndex];
     if (!current) return;
 
@@ -608,8 +610,10 @@ export function renderScriptPracticeScreen(container, params = {}) {
       refChar.appendChild(svg);
     }
 
-    container.querySelector('#currentIndexDisplay').textContent = String(currentIndex + 1);
-    container.querySelector('#totalCharsDisplay').textContent = String(allCharacters.length);
+    const currentIdxEl = container.querySelector('#currentIndexDisplay');
+    const totalCharsEl = container.querySelector('#totalCharsDisplay');
+    if (currentIdxEl) currentIdxEl.textContent = String(currentIndex + 1);
+    if (totalCharsEl) totalCharsEl.textContent = String(allCharacters.length);
 
     // Determine active section
     let activeSecIdx = 0;
@@ -975,6 +979,13 @@ export function renderScriptPracticeScreen(container, params = {}) {
   updateDisplay();
 
   const onScriptsSynced = () => {
+    if (container.__mountToken !== mountToken) {
+      if (activeCleanup) {
+        activeCleanup();
+        activeCleanup = null;
+      }
+      return;
+    }
     loadLearnedState();
     updateDisplay();
     populateCharacterGrids();
@@ -982,6 +993,7 @@ export function renderScriptPracticeScreen(container, params = {}) {
   window.addEventListener('vocab-scripts-synced', onScriptsSynced);
 
   syncScriptsProgress().then((changed) => {
+    if (container.__mountToken !== mountToken) return;
     if (changed) {
       loadLearnedState();
       updateDisplay();

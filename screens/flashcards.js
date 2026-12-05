@@ -1,9 +1,9 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261205_blog_index_and_post';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261205_blog_index_and_post';
-import { Api, getLocalStore, speakText } from '../api.js?v=20261205_blog_index_and_post';
-import { trackEvent } from '../analytics.js?v=20261205_blog_index_and_post';
-import { navigate } from '../app.js?v=20261205_blog_index_and_post';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261205_blog_index_and_post';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261205_fix_favicon_and_sync_unmount';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261205_fix_favicon_and_sync_unmount';
+import { Api, getLocalStore, speakText } from '../api.js?v=20261205_fix_favicon_and_sync_unmount';
+import { trackEvent } from '../analytics.js?v=20261205_fix_favicon_and_sync_unmount';
+import { navigate } from '../app.js?v=20261205_fix_favicon_and_sync_unmount';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261205_fix_favicon_and_sync_unmount';
 
 export function renderFlashcardsScreen(container, params = {}) {
   const langCode = params.code || 'ja';

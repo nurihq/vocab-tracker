@@ -1,24 +1,24 @@
-import { Navbar } from './components/navbar.js?v=20261205_blog_index_and_post';
-import { Modal } from './components/modal.js?v=20261205_blog_index_and_post';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261205_blog_index_and_post';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261205_blog_index_and_post';
-import { setI18nBaseLang } from './i18n.js?v=20261205_blog_index_and_post';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261205_blog_index_and_post';
-import { trackPageView, trackEvent } from './analytics.js?v=20261205_blog_index_and_post';
+import { Navbar } from './components/navbar.js?v=20261205_fix_favicon_and_sync_unmount';
+import { Modal } from './components/modal.js?v=20261205_fix_favicon_and_sync_unmount';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261205_fix_favicon_and_sync_unmount';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261205_fix_favicon_and_sync_unmount';
+import { setI18nBaseLang } from './i18n.js?v=20261205_fix_favicon_and_sync_unmount';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261205_fix_favicon_and_sync_unmount';
+import { trackPageView, trackEvent } from './analytics.js?v=20261205_fix_favicon_and_sync_unmount';
 
-import { renderHomeScreen } from './screens/home.js?v=20261205_blog_index_and_post';
-import { renderSignInScreen } from './screens/signin.js?v=20261205_blog_index_and_post';
-import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261205_blog_index_and_post';
-import { renderDecksScreen } from './screens/decks.js?v=20261205_blog_index_and_post';
-import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261205_blog_index_and_post';
-import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261205_blog_index_and_post';
-import { renderAboutScreen } from './screens/about.js?v=20261205_blog_index_and_post';
-import { renderBlogScreen } from './screens/blog.js?v=20261205_blog_index_and_post';
-import { renderScriptsScreen } from './screens/scripts.js?v=20261205_blog_index_and_post';
-import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261205_blog_index_and_post';
-import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261205_blog_index_and_post';
-import { renderKanjiHubScreen, renderKanjiDeckScreen, renderKanjiFlashcardsScreen, renderKanjiPracticeScreen } from './screens/kanji.js?v=20261205_blog_index_and_post';
-import { renderSettingsScreen } from './screens/settings.js?v=20261205_blog_index_and_post';
+import { renderHomeScreen } from './screens/home.js?v=20261205_fix_favicon_and_sync_unmount';
+import { renderSignInScreen } from './screens/signin.js?v=20261205_fix_favicon_and_sync_unmount';
+import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261205_fix_favicon_and_sync_unmount';
+import { renderDecksScreen } from './screens/decks.js?v=20261205_fix_favicon_and_sync_unmount';
+import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261205_fix_favicon_and_sync_unmount';
+import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261205_fix_favicon_and_sync_unmount';
+import { renderAboutScreen } from './screens/about.js?v=20261205_fix_favicon_and_sync_unmount';
+import { renderBlogScreen } from './screens/blog.js?v=20261205_fix_favicon_and_sync_unmount';
+import { renderScriptsScreen } from './screens/scripts.js?v=20261205_fix_favicon_and_sync_unmount';
+import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261205_fix_favicon_and_sync_unmount';
+import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261205_fix_favicon_and_sync_unmount';
+import { renderKanjiHubScreen, renderKanjiDeckScreen, renderKanjiFlashcardsScreen, renderKanjiPracticeScreen } from './screens/kanji.js?v=20261205_fix_favicon_and_sync_unmount';
+import { renderSettingsScreen } from './screens/settings.js?v=20261205_fix_favicon_and_sync_unmount';
 
 const routeHistory = [];
 
