@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261205_add_russian_georgian_keyboards';
+import { t } from '../i18n.js?v=20261205_add_kanji_2136';
 
 export const Modal = {
   activeOverlay: null,

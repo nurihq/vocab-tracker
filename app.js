@@ -1,22 +1,23 @@
-import { Navbar } from './components/navbar.js?v=20261205_add_russian_georgian_keyboards';
-import { Modal } from './components/modal.js?v=20261205_add_russian_georgian_keyboards';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261205_add_russian_georgian_keyboards';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261205_add_russian_georgian_keyboards';
-import { setI18nBaseLang } from './i18n.js?v=20261205_add_russian_georgian_keyboards';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261205_add_russian_georgian_keyboards';
-import { trackPageView, trackEvent } from './analytics.js?v=20261205_add_russian_georgian_keyboards';
+import { Navbar } from './components/navbar.js?v=20261205_add_kanji_2136';
+import { Modal } from './components/modal.js?v=20261205_add_kanji_2136';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261205_add_kanji_2136';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261205_add_kanji_2136';
+import { setI18nBaseLang } from './i18n.js?v=20261205_add_kanji_2136';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261205_add_kanji_2136';
+import { trackPageView, trackEvent } from './analytics.js?v=20261205_add_kanji_2136';
 
-import { renderHomeScreen } from './screens/home.js?v=20261205_add_russian_georgian_keyboards';
-import { renderSignInScreen } from './screens/signin.js?v=20261205_add_russian_georgian_keyboards';
-import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261205_add_russian_georgian_keyboards';
-import { renderDecksScreen } from './screens/decks.js?v=20261205_add_russian_georgian_keyboards';
-import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261205_add_russian_georgian_keyboards';
-import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261205_add_russian_georgian_keyboards';
-import { renderAboutScreen } from './screens/about.js?v=20261205_add_russian_georgian_keyboards';
-import { renderScriptsScreen } from './screens/scripts.js?v=20261205_add_russian_georgian_keyboards';
-import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261205_add_russian_georgian_keyboards';
-import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261205_add_russian_georgian_keyboards';
-import { renderSettingsScreen } from './screens/settings.js?v=20261205_add_russian_georgian_keyboards';
+import { renderHomeScreen } from './screens/home.js?v=20261205_add_kanji_2136';
+import { renderSignInScreen } from './screens/signin.js?v=20261205_add_kanji_2136';
+import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261205_add_kanji_2136';
+import { renderDecksScreen } from './screens/decks.js?v=20261205_add_kanji_2136';
+import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261205_add_kanji_2136';
+import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261205_add_kanji_2136';
+import { renderAboutScreen } from './screens/about.js?v=20261205_add_kanji_2136';
+import { renderScriptsScreen } from './screens/scripts.js?v=20261205_add_kanji_2136';
+import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261205_add_kanji_2136';
+import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261205_add_kanji_2136';
+import { renderKanjiHubScreen, renderKanjiDeckScreen, renderKanjiFlashcardsScreen, renderKanjiPracticeScreen } from './screens/kanji.js?v=20261205_add_kanji_2136';
+import { renderSettingsScreen } from './screens/settings.js?v=20261205_add_kanji_2136';
 
 const routeHistory = [];
 
@@ -463,6 +464,10 @@ class App {
 
     const practiceMatch = path.match(/^\/scripts\/(?:japanese\/(hiragana|katakana)|(khmer))\/practice$/);
     const infoMatch = path.match(/^\/scripts\/(?:japanese\/(hiragana|katakana)|(khmer|russian|georgian))$/);
+    const kanjiStudyMatch = path.match(/^\/scripts\/japanese\/kanji\/([^/]+)\/study$/);
+    const kanjiPracticeMatch = path.match(/^\/scripts\/japanese\/kanji\/([^/]+)\/practice$/);
+    const kanjiDeckMatch = path.match(/^\/scripts\/japanese\/kanji\/([^/]+)$/);
+    const isKanjiHub = path === '/scripts/japanese/kanji';
     const isJapaneseLanding = path === '/scripts/japanese';
     const isScriptsRoute = path === '/scripts' || path.startsWith('/scripts/');
 
@@ -523,7 +528,7 @@ class App {
     this.currentPath = path;
     this.mainContainer.__mountToken = Symbol(path);
 
-    document.body.classList.toggle('is-script-practice-route', Boolean(practiceMatch));
+    document.body.classList.toggle('is-script-practice-route', Boolean(practiceMatch || kanjiPracticeMatch));
 
     // Re-render navbar (and global unauthenticated warning banner) with updated active state
     this.navbar.render(this.navContainer, routeToken);
@@ -542,9 +547,28 @@ class App {
       trackPageView('/scripts', document.title);
       renderScriptsScreen(this.mainContainer);
     } else if (isJapaneseLanding) {
-      document.title = 'Japanese Writing Systems — Hiragana & Katakana | monogenesis';
+      document.title = 'Japanese Writing Systems — Hiragana, Katakana & Kanji | monogenesis';
       trackPageView('/scripts/japanese', document.title);
       renderJapaneseScriptsLandingScreen(this.mainContainer);
+    } else if (isKanjiHub) {
+      document.title = '2,136 Jōyō Kanji — Decks, Stroke Order & Etymology | monogenesis';
+      trackPageView('/scripts/japanese/kanji', document.title);
+      renderKanjiHubScreen(this.mainContainer);
+    } else if (kanjiStudyMatch) {
+      const deckId = decodeURIComponent(kanjiStudyMatch[1]);
+      document.title = 'Kanji Flashcards | monogenesis';
+      trackPageView(path, document.title);
+      renderKanjiFlashcardsScreen(this.mainContainer, deckId);
+    } else if (kanjiPracticeMatch) {
+      const deckId = decodeURIComponent(kanjiPracticeMatch[1]);
+      document.title = 'Kanji Stroke Order Practice | monogenesis';
+      trackPageView(path, document.title);
+      renderKanjiPracticeScreen(this.mainContainer, deckId);
+    } else if (kanjiDeckMatch) {
+      const deckId = decodeURIComponent(kanjiDeckMatch[1]);
+      document.title = 'Kanji Deck | monogenesis';
+      trackPageView(path, document.title);
+      renderKanjiDeckScreen(this.mainContainer, deckId);
     } else if (infoMatch) {
       const scriptId = (infoMatch[1] || infoMatch[2]).toLowerCase();
       const infoTitles = {

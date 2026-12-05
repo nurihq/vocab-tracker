@@ -1,8 +1,8 @@
-import { t, getI18nBaseLang, fetchLiveTranslation, autoTranslateUi } from '../i18n.js?v=20261205_add_russian_georgian_keyboards';
-import { getLanguageByCode, getLocalizedLanguageName, getLanguageGreeting, formatStudyTextHtml } from '../languages.js?v=20261205_add_russian_georgian_keyboards';
-import { Auth, Api, getRecentStudyLanguages, recordLanguageUsage } from '../api.js?v=20261205_add_russian_georgian_keyboards';
-import { trackEvent } from '../analytics.js?v=20261205_add_russian_georgian_keyboards';
-import { navigate } from '../app.js?v=20261205_add_russian_georgian_keyboards';
+import { t, getI18nBaseLang, fetchLiveTranslation, autoTranslateUi } from '../i18n.js?v=20261205_add_kanji_2136';
+import { getLanguageByCode, getLocalizedLanguageName, getLanguageGreeting, formatStudyTextHtml } from '../languages.js?v=20261205_add_kanji_2136';
+import { Auth, Api, getRecentStudyLanguages, recordLanguageUsage } from '../api.js?v=20261205_add_kanji_2136';
+import { trackEvent } from '../analytics.js?v=20261205_add_kanji_2136';
+import { navigate } from '../app.js?v=20261205_add_kanji_2136';
 
 export function renderHomeScreen(container) {
   const mountToken = Symbol('home-screen');

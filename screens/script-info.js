@@ -1,12 +1,12 @@
-import { autoTranslateUi } from '../i18n.js?v=20261205_add_russian_georgian_keyboards';
-import { trackEvent } from '../analytics.js?v=20261205_add_russian_georgian_keyboards';
-import { navigate } from '../app.js?v=20261205_add_russian_georgian_keyboards';
-import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261205_add_russian_georgian_keyboards';
-import { HIRAGANA_SECTIONS } from '../scripts/data/hiragana-data.js?v=20261205_add_russian_georgian_keyboards';
-import { KATAKANA_SECTIONS } from '../scripts/data/katakana-data.js?v=20261205_add_russian_georgian_keyboards';
-import { KHMER_SECTIONS } from '../scripts/data/khmer-data.js?v=20261205_add_russian_georgian_keyboards';
-import { RUSSIAN_ALPHABET, RUSSIAN_CHAR_LOOKUP, RUSSIAN_KEYBOARD_ROWS } from '../scripts/data/russian-data.js?v=20261205_add_russian_georgian_keyboards';
-import { GEORGIAN_ALPHABET, GEORGIAN_CHAR_LOOKUP, GEORGIAN_KEYBOARD_ROWS } from '../scripts/data/georgian-data.js?v=20261205_add_russian_georgian_keyboards';
+import { autoTranslateUi } from '../i18n.js?v=20261205_add_kanji_2136';
+import { trackEvent } from '../analytics.js?v=20261205_add_kanji_2136';
+import { navigate } from '../app.js?v=20261205_add_kanji_2136';
+import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261205_add_kanji_2136';
+import { HIRAGANA_SECTIONS } from '../scripts/data/hiragana-data.js?v=20261205_add_kanji_2136';
+import { KATAKANA_SECTIONS } from '../scripts/data/katakana-data.js?v=20261205_add_kanji_2136';
+import { KHMER_SECTIONS } from '../scripts/data/khmer-data.js?v=20261205_add_kanji_2136';
+import { RUSSIAN_ALPHABET, RUSSIAN_CHAR_LOOKUP, RUSSIAN_KEYBOARD_ROWS } from '../scripts/data/russian-data.js?v=20261205_add_kanji_2136';
+import { GEORGIAN_ALPHABET, GEORGIAN_CHAR_LOOKUP, GEORGIAN_KEYBOARD_ROWS } from '../scripts/data/georgian-data.js?v=20261205_add_kanji_2136';
 
 // ============================================================================
 // KHMER CHARACTER METADATA (Consonants + Subscripts + Dependent & Indep Vowels)
@@ -569,8 +569,8 @@ export function renderJapaneseScriptsLandingScreen(container) {
           </div>
         </a>
 
-        <!-- Kanji (No link yet) -->
-        <div class="script-hub-card script-hub-card-dual" style="opacity: 0.85;">
+        <!-- Kanji -->
+        <a href="/scripts/japanese/kanji" class="script-hub-card">
           <div class="script-hub-card-top">
             <div class="script-hub-glyph" aria-hidden="true">字</div>
             <div class="script-hub-meta">
@@ -588,10 +588,11 @@ export function renderJapaneseScriptsLandingScreen(container) {
 
           <div class="script-hub-footer">
             <div class="script-hub-progress-info">
-              <span>Coming soon</span>
+              <span>2,136 characters · 11 decks</span>
             </div>
+            <span class="script-hub-cta">Explore Kanji →</span>
           </div>
-        </div>
+        </a>
       </div>
     </div>
   `;

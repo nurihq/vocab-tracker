@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261205_add_russian_georgian_keyboards';
-import { getI18nBaseLang } from './i18n.js?v=20261205_add_russian_georgian_keyboards';
+import { CONFIG } from './config.js?v=20261205_add_kanji_2136';
+import { getI18nBaseLang } from './i18n.js?v=20261205_add_kanji_2136';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -1307,7 +1307,7 @@ export function getLocalScriptsProgress() {
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key && (key.endsWith('-learned') || key.endsWith('-progress') || key.endsWith('-updatedAt'))) {
+      if (key && (key.endsWith('-learned') || key.endsWith('-progress') || key.endsWith('-updatedAt') || key.endsWith('-deck-moves'))) {
         try {
           result[key] = JSON.parse(localStorage.getItem(key));
         } catch (e) {
@@ -1348,6 +1348,25 @@ export function mergeScriptsProgress(cloudProgress) {
         const cVal = parseInt(String(cloudVal), 10);
         if (Number.isFinite(cVal) && (localVal === -1 || cVal > localVal)) {
           localStorage.setItem(key, String(cVal));
+          changed = true;
+        }
+      } else if (key.endsWith('-deck-moves')) {
+        const localRaw = localStorage.getItem(key);
+        let localMoves = {};
+        try { if (localRaw) localMoves = JSON.parse(localRaw) || {}; } catch (e) {}
+        const cloudMoves = (typeof cloudVal === 'object' && cloudVal !== null) ? cloudVal : {};
+        const mergedMoves = { ...cloudMoves };
+        for (const [k, lInfo] of Object.entries(localMoves)) {
+          const cInfo = mergedMoves[k];
+          const lTime = new Date(lInfo?.updatedAt || 0).getTime();
+          const cTime = new Date(cInfo?.updatedAt || 0).getTime();
+          if (!cInfo || lTime >= cTime) {
+            mergedMoves[k] = lInfo;
+          }
+        }
+        const finalSerialized = JSON.stringify(mergedMoves);
+        if (finalSerialized !== localRaw) {
+          localStorage.setItem(key, finalSerialized);
           changed = true;
         }
       }

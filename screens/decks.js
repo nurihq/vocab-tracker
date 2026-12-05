@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_add_russian_georgian_keyboards';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261205_add_russian_georgian_keyboards';
-import { Api, getLocalStore } from '../api.js?v=20261205_add_russian_georgian_keyboards';
-import { Modal } from '../components/modal.js?v=20261205_add_russian_georgian_keyboards';
-import { trackEvent } from '../analytics.js?v=20261205_add_russian_georgian_keyboards';
-import { navigate } from '../app.js?v=20261205_add_russian_georgian_keyboards';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261205_add_russian_georgian_keyboards';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_add_kanji_2136';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261205_add_kanji_2136';
+import { Api, getLocalStore } from '../api.js?v=20261205_add_kanji_2136';
+import { Modal } from '../components/modal.js?v=20261205_add_kanji_2136';
+import { trackEvent } from '../analytics.js?v=20261205_add_kanji_2136';
+import { navigate } from '../app.js?v=20261205_add_kanji_2136';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261205_add_kanji_2136';
 
 export function renderDecksScreen(container, params = {}) {
   const langCode = params.code || 'ja';
