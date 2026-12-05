@@ -1,9 +1,9 @@
-import { autoTranslateUi } from '../i18n.js?v=20261205_add_blog';
-import { trackEvent } from '../analytics.js?v=20261205_add_blog';
-import { navigate } from '../app.js?v=20261205_add_blog';
-import { escapeHtml } from '../languages.js?v=20261205_add_blog';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261205_add_blog';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261205_add_blog';
+import { autoTranslateUi } from '../i18n.js?v=20261205_kanji_stroke_guides';
+import { trackEvent } from '../analytics.js?v=20261205_kanji_stroke_guides';
+import { navigate } from '../app.js?v=20261205_kanji_stroke_guides';
+import { escapeHtml } from '../languages.js?v=20261205_kanji_stroke_guides';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261205_kanji_stroke_guides';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261205_kanji_stroke_guides';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -169,16 +169,9 @@ function openKanjiDetailModal(item, options = {}) {
           <div class="kanji-modal-glyph-wrap">
             <span class="kanji-modal-glyph">${item.k}</span>
             <button type="button"
-                    class="tile-action-btn kanji-modal-mic-btn"
-                    id="kanji-modal-speak-btn"
-                    title="Hear how to say ${item.k} (${escapeHtml(speechText)})"
-                    aria-label="Hear pronunciation">
-              🎙️
-            </button>
-            <button type="button"
                     class="tile-action-btn kanji-modal-sound-btn"
                     id="kanji-modal-sound-btn"
-                    title="Play audio"
+                    title="Hear how to say ${item.k} (${escapeHtml(speechText)})"
                     aria-label="Play audio">
               🔊
             </button>
@@ -249,7 +242,6 @@ function openKanjiDetailModal(item, options = {}) {
       trackEvent('speak_kanji', { kanji: item.k });
       speakText(speechText, 'ja', btn);
     };
-    overlay.querySelector('#kanji-modal-speak-btn')?.addEventListener('click', (e) => playAudio(e.currentTarget));
     overlay.querySelector('#kanji-modal-sound-btn')?.addEventListener('click', (e) => playAudio(e.currentTarget));
 
     overlay.querySelector('#kanji-modal-toggle-learned')?.addEventListener('click', () => {
@@ -760,10 +752,30 @@ export function renderKanjiPracticeScreen(container, deckId = 'grade1') {
   let currentIndex = requestedChar ? Math.max(0, cards.findIndex(c => c.k === requestedChar)) : 0;
   let completedStrokes = 0;
   let strokePaths = [];
+  let showStrokeOrder = true;
   let isDrawing = false;
   let userPoints = [];
+  let completedUserStrokes = [];
+  let autoAdvanceTimer = null;
+  let activeMouseUpHandler = null;
+
+  function isDarkMode() {
+    return document.documentElement.getAttribute('data-theme') === 'dark';
+  }
+
+  function getUserStrokeColor() {
+    return isDarkMode() ? '#a599c4' : '#685e7d';
+  }
 
   async function loadAndRender() {
+    if (activeMouseUpHandler) {
+      window.removeEventListener('mouseup', activeMouseUpHandler);
+      activeMouseUpHandler = null;
+    }
+    if (autoAdvanceTimer) {
+      clearTimeout(autoAdvanceTimer);
+      autoAdvanceTimer = null;
+    }
     if (cards.length === 0) {
       container.innerHTML = `<div class="empty-state"><p>No kanji in this deck.</p></div>`;
       return;
@@ -771,20 +783,25 @@ export function renderKanjiPracticeScreen(container, deckId = 'grade1') {
     const item = cards[currentIndex];
     const learnedMap = loadKanjiLearned();
     const isLearned = Boolean(learnedMap[item.k]);
+    const learnedCount = cards.filter(c => learnedMap[c.k]).length;
+    const deckProgressPct = Math.round(((currentIndex + 1) / cards.length) * 100);
     const speechText = getPreferredSpeechText(item);
 
     completedStrokes = 0;
+    completedUserStrokes = [];
+    userPoints = [];
     strokePaths = await fetchKanjiVgStrokes(item.k);
 
     container.innerHTML = `
-      <div class="practice-container" style="max-width: 560px; margin: 0 auto;">
-        <div class="screen-header" style="margin-bottom: 1rem;">
+      <div class="practice-container" style="max-width: 580px; margin: 0 auto;">
+        <div class="screen-header" style="margin-bottom: 0.75rem;">
           <div class="screen-title-group">
             <div class="screen-lang-tag">${deckMeta.icon} ${deckMeta.name} · Stroke Practice</div>
             <h1 class="screen-title">${item.k} — ${escapeHtml(item.m[0] || '')}</h1>
             <p class="screen-subtitle">${escapeHtml(formatReadingsInline(item.kun.length ? item.kun : item.on))}</p>
           </div>
           <div class="screen-actions">
+            <a href="/scripts/japanese/kanji/${deckMeta.id}" class="btn btn-secondary btn-sm">← Deck</a>
             <button type="button" class="tile-action-btn" id="kanji-prac-speak" title="Listen">🔊</button>
             <button type="button" class="btn btn-sm ${isLearned ? 'btn-secondary' : 'btn-primary'}" id="kanji-prac-learned">
               ${isLearned ? '✓ Learned' : 'Mark Learned'}
@@ -792,33 +809,52 @@ export function renderKanjiPracticeScreen(container, deckId = 'grade1') {
           </div>
         </div>
 
+        <!-- Deck Progress Bar -->
+        <div class="script-progress-bars-row" style="margin-bottom: 1rem;">
+          <div class="script-progress-segment" style="flex: 1;">
+            <div class="script-progress-label" style="display:flex; justify-content:space-between;">
+              <span>Card ${currentIndex + 1} of ${cards.length} (${deckProgressPct}%)</span>
+              <span>${learnedCount}/${cards.length} learned</span>
+            </div>
+            <div class="script-progress-track">
+              <div class="script-progress-fill" id="kanji-prac-progress-fill" style="width: ${deckProgressPct}%"></div>
+            </div>
+          </div>
+        </div>
+
         <div class="kanji-practice-stage">
-          <div class="kanji-practice-board">
-            <svg class="kanji-guide-svg" viewBox="0 0 109 109" aria-hidden="true">
+          <div class="kanji-practice-board" id="kanji-practice-board">
+            <svg class="kanji-guide-svg" id="kanji-guide-svg" viewBox="0 0 109 109" aria-hidden="true">
               <line x1="54.5" y1="0" x2="54.5" y2="109" stroke="var(--border-color)" stroke-dasharray="3,3" stroke-width="0.6" />
               <line x1="0" y1="54.5" x2="109" y2="54.5" stroke="var(--border-color)" stroke-dasharray="3,3" stroke-width="0.6" />
               ${strokePaths.map((d, idx) => `
-                <path d="${d}"
+                <path class="kanji-ref-path" data-stroke-idx="${idx}" d="${d}"
                       fill="none"
-                      stroke="${idx < completedStrokes ? 'var(--primary)' : idx === completedStrokes ? 'rgba(59,130,246,0.42)' : 'rgba(148,163,184,0.28)'}"
-                      stroke-width="${idx <= completedStrokes ? '4.5' : '3.5'}"
+                      stroke="${idx < completedStrokes ? 'var(--primary)' : 'rgba(148,163,184,0.28)'}"
+                      stroke-width="4.2"
                       stroke-linecap="round"
                       stroke-linejoin="round" />
               `).join('')}
             </svg>
+            <svg class="kanji-guide-svg" id="kanji-stroke-order-svg" viewBox="0 0 109 109" aria-hidden="true"></svg>
             <canvas id="kanji-draw-canvas" width="280" height="280" class="kanji-draw-canvas"></canvas>
+            <div id="kanji-prac-toast" class="script-error-toast hidden"></div>
           </div>
 
           <div class="kanji-practice-status" id="kanji-practice-status">
             ${strokePaths.length > 0
-              ? `Stroke ${Math.min(completedStrokes + 1, strokePaths.length)} of ${strokePaths.length}`
+              ? `Stroke 1 of ${strokePaths.length}`
               : 'Freehand practice'}
           </div>
 
-          <div style="display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; margin-top: 0.75rem;">
-            <button type="button" class="btn btn-secondary btn-sm" id="kanji-prac-clear">Clear</button>
+          <div style="display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; align-items: center;">
             <button type="button" class="btn btn-secondary btn-sm" id="kanji-prac-prev" ${currentIndex === 0 ? 'disabled' : ''}>← Prev</button>
+            <button type="button" class="btn btn-outline-danger btn-sm" id="kanji-prac-clear">Clear</button>
             <button type="button" class="btn btn-primary btn-sm" id="kanji-prac-next" ${currentIndex >= cards.length - 1 ? 'disabled' : ''}>Next →</button>
+            <label class="script-stroke-toggle" style="margin-left: 0.4rem;">
+              <input type="checkbox" id="kanji-prac-show-order" ${showStrokeOrder ? 'checked' : ''} />
+              <span>Stroke Order</span>
+            </label>
           </div>
         </div>
       </div>
@@ -827,15 +863,118 @@ export function renderKanjiPracticeScreen(container, deckId = 'grade1') {
     const canvas = container.querySelector('#kanji-draw-canvas');
     const ctx = canvas?.getContext('2d');
     const statusEl = container.querySelector('#kanji-practice-status');
-    const svgEl = container.querySelector('.kanji-guide-svg');
+    const guideSvg = container.querySelector('#kanji-guide-svg');
+    const orderSvg = container.querySelector('#kanji-stroke-order-svg');
+    const toastEl = container.querySelector('#kanji-prac-toast');
 
-    const updateGuideColors = () => {
-      if (!svgEl) return;
-      const paths = svgEl.querySelectorAll('path');
-      paths.forEach((p, idx) => {
-        p.setAttribute('stroke', idx < completedStrokes ? 'var(--primary)' : idx === completedStrokes ? 'rgba(59,130,246,0.45)' : 'rgba(148,163,184,0.28)');
-        p.setAttribute('stroke-width', idx <= completedStrokes ? '4.5' : '3.5');
-      });
+    const showToast = (msg) => {
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      setTimeout(() => toastEl.classList.add('hidden'), 1400);
+    };
+
+    const redrawUserStrokes = () => {
+      if (!canvas || !ctx) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = getUserStrokeColor();
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (const pts of completedUserStrokes) {
+        if (!pts.length) continue;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(pts[i].x, pts[i].y);
+        }
+        ctx.stroke();
+      }
+    };
+
+    const updateStrokeGuides = () => {
+      if (guideSvg) {
+        guideSvg.querySelectorAll('.kanji-ref-path').forEach((p, idx) => {
+          const isDone = idx < completedStrokes;
+          const isCurr = idx === completedStrokes;
+          p.setAttribute('stroke', isDone ? 'rgba(16, 185, 129, 0.45)' : isCurr ? 'rgba(59, 130, 246, 0.36)' : 'rgba(148, 163, 184, 0.22)');
+          p.setAttribute('stroke-width', isCurr ? '4.8' : '4');
+        });
+      }
+
+      if (orderSvg) {
+        orderSvg.innerHTML = '';
+        if (showStrokeOrder && guideSvg) {
+          const refPaths = Array.from(guideSvg.querySelectorAll('.kanji-ref-path'));
+          const accent = isDarkMode() ? '#b4a5d9' : '#685e7d';
+
+          refPaths.forEach((pathEl, index) => {
+            const isCurrent = index === completedStrokes;
+            const isDone = index < completedStrokes;
+            let len = 0;
+            try { len = pathEl.getTotalLength(); } catch (e) { len = 0; }
+            if (!len) return;
+
+            const startPt = pathEl.getPointAtLength(0);
+            const dirPt = pathEl.getPointAtLength(Math.min(5, Math.max(1.2, len * 0.14)));
+            const angle = Math.atan2(dirPt.y - startPt.y, dirPt.x - startPt.x);
+
+            const perp = angle + Math.PI / 2;
+            const indX = Math.max(7, Math.min(102, startPt.x + Math.cos(perp) * 5.5));
+            const indY = Math.max(7, Math.min(102, startPt.y + Math.sin(perp) * 5.5));
+            const arrowLen = 8.5;
+            const endX = indX + Math.cos(angle) * arrowLen;
+            const endY = indY + Math.sin(angle) * arrowLen;
+
+            const opacity = isDone ? '0.28' : isCurrent ? '1' : '0.45';
+            const color = isDone ? '#10b981' : isCurrent ? '#3b82f6' : accent;
+
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', indX);
+            line.setAttribute('y1', indY);
+            line.setAttribute('x2', endX);
+            line.setAttribute('y2', endY);
+            line.setAttribute('stroke', color);
+            line.setAttribute('stroke-width', '1.6');
+            line.setAttribute('stroke-dasharray', '3, 2.5');
+            line.setAttribute('stroke-linecap', 'round');
+            line.setAttribute('opacity', opacity);
+            orderSvg.appendChild(line);
+
+            const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circle.setAttribute('cx', indX);
+            circle.setAttribute('cy', indY);
+            circle.setAttribute('r', isCurrent ? '5.2' : '4.2');
+            circle.setAttribute('fill', color);
+            circle.setAttribute('opacity', opacity);
+            orderSvg.appendChild(circle);
+
+            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            text.setAttribute('x', indX);
+            text.setAttribute('y', indY);
+            text.setAttribute('text-anchor', 'middle');
+            text.setAttribute('dominant-baseline', 'central');
+            text.setAttribute('fill', '#ffffff');
+            text.setAttribute('font-size', '5.2');
+            text.setAttribute('font-weight', 'bold');
+            text.setAttribute('opacity', opacity);
+            text.textContent = String(index + 1);
+            orderSvg.appendChild(text);
+
+            const arrowSize = 2.8;
+            const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+            const x2 = endX - arrowSize * Math.cos(angle - Math.PI / 6);
+            const y2 = endY - arrowSize * Math.sin(angle - Math.PI / 6);
+            const x3 = endX - arrowSize * Math.cos(angle + Math.PI / 6);
+            const y3 = endY - arrowSize * Math.sin(angle + Math.PI / 6);
+            arrow.setAttribute('points', `${endX},${endY} ${x2},${y2} ${x3},${y3}`);
+            arrow.setAttribute('fill', color);
+            arrow.setAttribute('opacity', opacity);
+            orderSvg.appendChild(arrow);
+          });
+        }
+      }
+
       if (statusEl && strokePaths.length > 0) {
         statusEl.textContent = completedStrokes >= strokePaths.length
           ? '✓ Great job! All strokes complete!'
@@ -852,13 +991,35 @@ export function renderKanjiPracticeScreen(container, deckId = 'grade1') {
       };
     };
 
+    const isNearExpectedStart = (pt) => {
+      if (!guideSvg || completedStrokes >= strokePaths.length) return true;
+      const activePath = guideSvg.querySelectorAll('.kanji-ref-path')[completedStrokes];
+      if (!activePath) return true;
+      try {
+        const startPt = activePath.getPointAtLength(0);
+        const scale = canvas.width / 109;
+        const dx = pt.x - startPt.x * scale;
+        const dy = pt.y - startPt.y * scale;
+        return Math.hypot(dx, dy) <= 52;
+      } catch (e) {
+        return true;
+      }
+    };
+
+    updateStrokeGuides();
+
     if (canvas && ctx) {
       const startDraw = (e) => {
         e.preventDefault();
-        isDrawing = true;
+        if (strokePaths.length > 0 && completedStrokes >= strokePaths.length) return;
         const p = getPos(e);
+        if (!isNearExpectedStart(p)) {
+          showToast(`Start near stroke ${completedStrokes + 1}!`);
+          return;
+        }
+        isDrawing = true;
         userPoints = [p];
-        ctx.strokeStyle = 'var(--primary, #3b82f6)';
+        ctx.strokeStyle = getUserStrokeColor();
         ctx.lineWidth = 10;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
@@ -876,25 +1037,51 @@ export function renderKanjiPracticeScreen(container, deckId = 'grade1') {
       const endDraw = () => {
         if (!isDrawing) return;
         isDrawing = false;
-        if (strokePaths.length > 0 && completedStrokes < strokePaths.length && userPoints.length >= 2) {
-          completedStrokes++;
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          updateGuideColors();
+        if (userPoints.length >= 3) {
+          completedUserStrokes.push(userPoints);
+          if (strokePaths.length > 0 && completedStrokes < strokePaths.length) {
+            completedStrokes++;
+          }
+          redrawUserStrokes();
+          updateStrokeGuides();
+          if (strokePaths.length > 0 && completedStrokes >= strokePaths.length && currentIndex < cards.length - 1) {
+            autoAdvanceTimer = setTimeout(() => {
+              currentIndex++;
+              loadAndRender();
+            }, 1100);
+          }
+        } else {
+          redrawUserStrokes();
         }
+        userPoints = [];
       };
 
+      activeMouseUpHandler = endDraw;
       canvas.addEventListener('mousedown', startDraw);
       canvas.addEventListener('mousemove', moveDraw);
-      window.addEventListener('mouseup', endDraw);
+      window.addEventListener('mouseup', activeMouseUpHandler);
       canvas.addEventListener('touchstart', startDraw, { passive: false });
       canvas.addEventListener('touchmove', moveDraw, { passive: false });
       canvas.addEventListener('touchend', endDraw);
     }
 
     container.querySelector('#kanji-prac-clear')?.addEventListener('click', () => {
+      if (activeMouseUpHandler) {
+      window.removeEventListener('mouseup', activeMouseUpHandler);
+      activeMouseUpHandler = null;
+    }
+    if (autoAdvanceTimer) {
+        clearTimeout(autoAdvanceTimer);
+        autoAdvanceTimer = null;
+      }
       completedStrokes = 0;
-      ctx?.clearRect(0, 0, canvas.width, canvas.height);
-      updateGuideColors();
+      completedUserStrokes = [];
+      redrawUserStrokes();
+      updateStrokeGuides();
+    });
+    container.querySelector('#kanji-prac-show-order')?.addEventListener('change', (e) => {
+      showStrokeOrder = Boolean(e.target.checked);
+      updateStrokeGuides();
     });
     container.querySelector('#kanji-prac-speak')?.addEventListener('click', (e) => speakText(speechText, 'ja', e.currentTarget));
     container.querySelector('#kanji-prac-learned')?.addEventListener('click', () => {

@@ -1,6 +1,6 @@
-import { Auth } from '../api.js?v=20261205_add_blog';
-import { trackEvent } from '../analytics.js?v=20261205_add_blog';
-import { navigate } from '../app.js?v=20261205_add_blog';
+import { Auth } from '../api.js?v=20261205_kanji_stroke_guides';
+import { trackEvent } from '../analytics.js?v=20261205_kanji_stroke_guides';
+import { navigate } from '../app.js?v=20261205_kanji_stroke_guides';
 
 export function renderBlogScreen(container) {
   const isAuthed = Auth.isAuthenticated();

@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261205_add_blog';
-import { getI18nBaseLang } from './i18n.js?v=20261205_add_blog';
+import { CONFIG } from './config.js?v=20261205_kanji_stroke_guides';
+import { getI18nBaseLang } from './i18n.js?v=20261205_kanji_stroke_guides';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;

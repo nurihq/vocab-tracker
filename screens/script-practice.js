@@ -1,9 +1,9 @@
-import { autoTranslateUi } from '../i18n.js?v=20261205_add_blog';
-import { trackEvent } from '../analytics.js?v=20261205_add_blog';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261205_add_blog';
-import { HIRAGANA_SECTIONS, HIRAGANA_STROKE_ORDER } from '../scripts/data/hiragana-data.js?v=20261205_add_blog';
-import { KATAKANA_SECTIONS, KATAKANA_STROKE_ORDER } from '../scripts/data/katakana-data.js?v=20261205_add_blog';
-import { KHMER_SECTIONS, KHMER_STROKE_ORDER } from '../scripts/data/khmer-data.js?v=20261205_add_blog';
+import { autoTranslateUi } from '../i18n.js?v=20261205_kanji_stroke_guides';
+import { trackEvent } from '../analytics.js?v=20261205_kanji_stroke_guides';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261205_kanji_stroke_guides';
+import { HIRAGANA_SECTIONS, HIRAGANA_STROKE_ORDER } from '../scripts/data/hiragana-data.js?v=20261205_kanji_stroke_guides';
+import { KATAKANA_SECTIONS, KATAKANA_STROKE_ORDER } from '../scripts/data/katakana-data.js?v=20261205_kanji_stroke_guides';
+import { KHMER_SECTIONS, KHMER_STROKE_ORDER } from '../scripts/data/khmer-data.js?v=20261205_kanji_stroke_guides';
 
 const SCRIPT_CONFIGS = {
   hiragana: {
