@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_fix_all_lang_casing';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261205_fix_all_lang_casing';
-import { Api, getLocalStore, recordLanguageUsage } from '../api.js?v=20261205_fix_all_lang_casing';
-import { Modal } from '../components/modal.js?v=20261205_fix_all_lang_casing';
-import { trackEvent } from '../analytics.js?v=20261205_fix_all_lang_casing';
-import { navigate } from '../app.js?v=20261205_fix_all_lang_casing';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261205_fix_all_lang_casing';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_add_russian_georgian_keyboards';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261205_add_russian_georgian_keyboards';
+import { Api, getLocalStore, recordLanguageUsage } from '../api.js?v=20261205_add_russian_georgian_keyboards';
+import { Modal } from '../components/modal.js?v=20261205_add_russian_georgian_keyboards';
+import { trackEvent } from '../analytics.js?v=20261205_add_russian_georgian_keyboards';
+import { navigate } from '../app.js?v=20261205_add_russian_georgian_keyboards';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261205_add_russian_georgian_keyboards';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;

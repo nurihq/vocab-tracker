@@ -1,10 +1,12 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_fix_all_lang_casing';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261205_fix_all_lang_casing';
-import { trackEvent } from '../analytics.js?v=20261205_fix_all_lang_casing';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_add_russian_georgian_keyboards';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261205_add_russian_georgian_keyboards';
+import { trackEvent } from '../analytics.js?v=20261205_add_russian_georgian_keyboards';
 
 const SCRIPT_LANGUAGES = [
   { code: 'ja', href: '/scripts/japanese', defaultName: 'Japanese', defaultNative: '日本語', defaultFlag: '🇯🇵' },
-  { code: 'km', href: '/scripts/khmer', defaultName: 'Khmer', defaultNative: 'ភាសាខ្មែរ', defaultFlag: '🇰🇭' }
+  { code: 'km', href: '/scripts/khmer', defaultName: 'Khmer', defaultNative: 'ភាសាខ្មែរ', defaultFlag: '🇰🇭' },
+  { code: 'ru', href: '/scripts/russian', defaultName: 'Russian', defaultNative: 'Русский', defaultFlag: '🇷🇺' },
+  { code: 'ka', href: '/scripts/georgian', defaultName: 'Georgian', defaultNative: 'ქართული', defaultFlag: '🇬🇪' }
 ];
 
 export function renderScriptsScreen(container) {

@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261205_fix_all_lang_casing';
-import { Auth } from '../api.js?v=20261205_fix_all_lang_casing';
-import { trackEvent } from '../analytics.js?v=20261205_fix_all_lang_casing';
-import { navigate } from '../app.js?v=20261205_fix_all_lang_casing';
+import { t, autoTranslateUi } from '../i18n.js?v=20261205_add_russian_georgian_keyboards';
+import { Auth } from '../api.js?v=20261205_add_russian_georgian_keyboards';
+import { trackEvent } from '../analytics.js?v=20261205_add_russian_georgian_keyboards';
+import { navigate } from '../app.js?v=20261205_add_russian_georgian_keyboards';
 
 export function renderAboutScreen(container) {
   const isAuthed = Auth.isAuthenticated();

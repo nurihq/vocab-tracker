@@ -1,9 +1,9 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261205_fix_all_lang_casing';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261205_fix_all_lang_casing';
-import { Api, getLocalStore, speakText } from '../api.js?v=20261205_fix_all_lang_casing';
-import { trackEvent } from '../analytics.js?v=20261205_fix_all_lang_casing';
-import { navigate } from '../app.js?v=20261205_fix_all_lang_casing';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261205_fix_all_lang_casing';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261205_add_russian_georgian_keyboards';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261205_add_russian_georgian_keyboards';
+import { Api, getLocalStore, speakText } from '../api.js?v=20261205_add_russian_georgian_keyboards';
+import { trackEvent } from '../analytics.js?v=20261205_add_russian_georgian_keyboards';
+import { navigate } from '../app.js?v=20261205_add_russian_georgian_keyboards';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261205_add_russian_georgian_keyboards';
 
 export function renderFlashcardsScreen(container, params = {}) {
   const langCode = params.code || 'ja';

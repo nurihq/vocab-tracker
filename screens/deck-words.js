@@ -1,11 +1,11 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261205_fix_all_lang_casing';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261205_fix_all_lang_casing';
-import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261205_fix_all_lang_casing';
-import { Modal } from '../components/modal.js?v=20261205_fix_all_lang_casing';
-import { trackEvent } from '../analytics.js?v=20261205_fix_all_lang_casing';
-import { navigate } from '../app.js?v=20261205_fix_all_lang_casing';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261205_fix_all_lang_casing';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261205_fix_all_lang_casing';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261205_add_russian_georgian_keyboards';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261205_add_russian_georgian_keyboards';
+import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261205_add_russian_georgian_keyboards';
+import { Modal } from '../components/modal.js?v=20261205_add_russian_georgian_keyboards';
+import { trackEvent } from '../analytics.js?v=20261205_add_russian_georgian_keyboards';
+import { navigate } from '../app.js?v=20261205_add_russian_georgian_keyboards';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261205_add_russian_georgian_keyboards';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261205_add_russian_georgian_keyboards';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -29,6 +29,10 @@ export function renderDeckWordsScreen(container, params = {}) {
     ? { url: '/scripts/japanese/hiragana', icon: 'あ', label: 'Hiragana Keyboard' }
     : langCode === 'km'
     ? { url: '/scripts/khmer', icon: 'ក', label: 'Khmer Keyboard' }
+    : langCode === 'ru'
+    ? { url: '/scripts/russian', icon: 'Я', label: 'Russian Keyboard' }
+    : langCode === 'ka'
+    ? { url: '/scripts/georgian', icon: 'ა', label: 'Georgian Keyboard' }
     : null;
 
   let currentSort = !isAllDeck ? 'custom' : 'newest';

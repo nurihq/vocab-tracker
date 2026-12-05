@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261205_fix_all_lang_casing';
-import { getI18nBaseLang } from './i18n.js?v=20261205_fix_all_lang_casing';
+import { CONFIG } from './config.js?v=20261205_add_russian_georgian_keyboards';
+import { getI18nBaseLang } from './i18n.js?v=20261205_add_russian_georgian_keyboards';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;

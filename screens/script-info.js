@@ -1,10 +1,12 @@
-import { autoTranslateUi } from '../i18n.js?v=20261205_fix_all_lang_casing';
-import { trackEvent } from '../analytics.js?v=20261205_fix_all_lang_casing';
-import { navigate } from '../app.js?v=20261205_fix_all_lang_casing';
-import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer } from '../api.js?v=20261205_fix_all_lang_casing';
-import { HIRAGANA_SECTIONS } from '../scripts/data/hiragana-data.js?v=20261205_fix_all_lang_casing';
-import { KATAKANA_SECTIONS } from '../scripts/data/katakana-data.js?v=20261205_fix_all_lang_casing';
-import { KHMER_SECTIONS } from '../scripts/data/khmer-data.js?v=20261205_fix_all_lang_casing';
+import { autoTranslateUi } from '../i18n.js?v=20261205_add_russian_georgian_keyboards';
+import { trackEvent } from '../analytics.js?v=20261205_add_russian_georgian_keyboards';
+import { navigate } from '../app.js?v=20261205_add_russian_georgian_keyboards';
+import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261205_add_russian_georgian_keyboards';
+import { HIRAGANA_SECTIONS } from '../scripts/data/hiragana-data.js?v=20261205_add_russian_georgian_keyboards';
+import { KATAKANA_SECTIONS } from '../scripts/data/katakana-data.js?v=20261205_add_russian_georgian_keyboards';
+import { KHMER_SECTIONS } from '../scripts/data/khmer-data.js?v=20261205_add_russian_georgian_keyboards';
+import { RUSSIAN_ALPHABET, RUSSIAN_CHAR_LOOKUP, RUSSIAN_KEYBOARD_ROWS } from '../scripts/data/russian-data.js?v=20261205_add_russian_georgian_keyboards';
+import { GEORGIAN_ALPHABET, GEORGIAN_CHAR_LOOKUP, GEORGIAN_KEYBOARD_ROWS } from '../scripts/data/georgian-data.js?v=20261205_add_russian_georgian_keyboards';
 
 // ============================================================================
 // KHMER CHARACTER METADATA (Consonants + Subscripts + Dependent & Indep Vowels)
@@ -605,6 +607,8 @@ export function renderScriptInfoScreen(container, params = {}) {
   const scriptId = (params.scriptId || 'khmer').toLowerCase();
   if (scriptId === 'khmer') {
     renderKhmerKeyboardChecklistScreen(container);
+  } else if (scriptId === 'russian' || scriptId === 'georgian') {
+    renderAlphabetKeyboardChecklistScreen(container, scriptId);
   } else if (scriptId === 'katakana') {
     renderJapaneseExpandedKeyboardScreen(container, 'katakana');
   } else {
@@ -1683,4 +1687,265 @@ function renderKhmerKeyboardChecklistScreen(container) {
   if (highlightedKhmerChar) {
     startHighlightExpiryTimer();
   }
+}
+
+// ============================================================================
+// 5. `/scripts/russian` & `/scripts/georgian` — Phone Keyboard Checklists
+// ============================================================================
+
+function renderAlphabetKeyboardChecklistScreen(container, scriptId) {
+  const isRussian = scriptId === 'russian';
+  const cfg = isRussian
+    ? {
+        id: 'russian',
+        langCode: 'ru',
+        title: 'АБВ Russian',
+        alphabet: RUSSIAN_ALPHABET,
+        lookup: RUSSIAN_CHAR_LOOKUP,
+        rows: RUSSIAN_KEYBOARD_ROWS,
+        hasCaseShift: true,
+        shiftNote: 'Tap ⇧ to toggle uppercase & ъ',
+        typeLabels: { vowel: 'Vowel', consonant: 'Consonant', sign: 'Modifier Sign' }
+      }
+    : {
+        id: 'georgian',
+        langCode: 'ka',
+        title: 'ქართული Georgian',
+        alphabet: GEORGIAN_ALPHABET,
+        lookup: GEORGIAN_CHAR_LOOKUP,
+        rows: GEORGIAN_KEYBOARD_ROWS,
+        hasCaseShift: false,
+        shiftNote: 'Tap ⇧ for shifted letters (ჭ ღ თ შ ჟ ძ ჩ)',
+        typeLabels: { vowel: 'Vowel', consonant: 'Consonant' }
+      };
+
+  let learnedMap = loadLearnedMap(cfg.id);
+  let isShifted = false;
+  let selectedChar = null;
+
+  function toggleCharLearned(charStr) {
+    if (!charStr) return;
+    if (learnedMap[charStr]) {
+      delete learnedMap[charStr];
+    } else {
+      learnedMap[charStr] = true;
+    }
+    saveLearnedMap(cfg.id, learnedMap);
+    renderPage();
+  }
+
+  function renderKeyCard(keyToken) {
+    if (!keyToken) {
+      return `<div class="khmer-kb-key is-placeholder" aria-hidden="true"></div>`;
+    }
+
+    if (keyToken === 'SHIFT_KEY') {
+      return `
+        <button
+          type="button"
+          class="khmer-kb-key is-modifier-key ${isShifted ? 'is-active' : ''}"
+          data-kb-action="shift"
+          title="${cfg.shiftNote}"
+        >
+          <span class="khmer-key-mod-icon">⇧</span>
+          <span class="khmer-key-mod-label">Shift</span>
+        </button>
+      `;
+    }
+
+    const meta = cfg.lookup[keyToken];
+    if (!meta) return '';
+
+    const isRemembered = Boolean(learnedMap[keyToken]);
+    const displayGlyph = (isShifted && meta.upper) ? meta.upper : meta.char;
+
+    return `
+      <button
+        type="button"
+        class="khmer-kb-key is-${meta.type} ${isRemembered ? 'is-learned' : 'needs-practice'}"
+        data-char="${keyToken}"
+        title="${displayGlyph} (${meta.romaji})"
+      >
+        <div class="khmer-key-glyph">${displayGlyph}</div>
+        <div class="khmer-key-romaji is-neutral-romaji">${meta.romaji}</div>
+      </button>
+    `;
+  }
+
+  function renderCharActionModal() {
+    if (!selectedChar) return '';
+    const meta = cfg.lookup[selectedChar];
+    if (!meta) return '';
+
+    const isRemembered = Boolean(learnedMap[selectedChar]);
+    const displayGlyph = meta.upper ? `${meta.upper} ${meta.char}` : meta.char;
+    const typeLabel = cfg.typeLabels[meta.type] || 'Letter';
+
+    return `
+      <div class="jp-focus-overlay char-action-overlay" id="alphabet-char-action-overlay" role="dialog" aria-modal="true">
+        <div class="jp-focus-card char-action-modal-card">
+          <div class="char-action-modal-top">
+            <span class="char-action-status-pill ${isRemembered ? 'is-remembered' : 'needs-practice'}">
+              ${isRemembered ? '✓ Remembered' : 'Needs Practice'}
+            </span>
+            <button type="button" class="jp-focus-close-btn" id="alphabet-char-close-btn" aria-label="Close">✕</button>
+          </div>
+
+          <div class="char-action-hero">
+            <div class="char-action-big-glyph" style="display: inline-flex; align-items: center; gap: 0.65rem;">
+              <span>${displayGlyph}</span>
+              <button type="button"
+                      class="tile-action-btn"
+                      id="alphabet-char-speak-btn"
+                      title="Listen in ${isRussian ? 'Russian' : 'Georgian'}"
+                      aria-label="Listen"
+                      style="width: 34px; height: 34px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events: none;">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                </svg>
+              </button>
+            </div>
+            <div class="char-action-romaji">${meta.romaji}</div>
+            <div class="char-action-submeta">${typeLabel}</div>
+            ${meta.note ? `<div class="char-action-submeta" style="margin-top: 0.25rem; opacity: 0.85;">${meta.note}</div>` : ''}
+          </div>
+
+          <div class="char-action-buttons">
+            <button
+              type="button"
+              class="btn ${isRemembered ? 'btn-secondary' : 'btn-primary'} char-action-btn"
+              id="alphabet-char-toggle-remembered"
+            >
+              ${isRemembered ? '↺ Mark as Needs Practice' : '✓ Mark as Remembered'}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderPage() {
+    const activeRows = isShifted ? cfg.rows.layer2 : cfg.rows.layer1;
+    const total = cfg.alphabet.length;
+    const learnedTotal = cfg.alphabet.filter(c => learnedMap[c.char]).length;
+    const needsPracticeCount = total - learnedTotal;
+    const pct = total > 0 ? Math.round((learnedTotal / total) * 100) : 0;
+
+    container.innerHTML = `
+      <div class="script-info-page">
+        <section class="script-info-section khmer-kb-section">
+          <div class="script-info-section-header jp-kb-top-bar" style="flex-wrap: nowrap;">
+            <div class="jp-kb-title-group">
+              <h1 class="script-info-section-title">${cfg.title}</h1>
+            </div>
+            <span class="badge" style="margin-left: auto; font-size: 0.76rem; opacity: 0.85;">${cfg.shiftNote}</span>
+          </div>
+
+          <div class="khmer-kb-rows-container">
+            ${activeRows.map(row => `
+              <div class="khmer-kb-row">
+                ${row.map(token => renderKeyCard(token)).join('')}
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <section class="script-info-section script-stats-bottom-card">
+          <div class="script-info-cta-stat">
+            <span><strong>${learnedTotal}</strong> Remembered</span>
+            <span><strong>${needsPracticeCount}</strong> Need Practice (${pct}%)</span>
+          </div>
+          <div class="script-hub-progress-track">
+            <div class="script-hub-progress-fill" style="width: ${Math.max(pct, 3)}%"></div>
+          </div>
+          <div class="script-stats-bottom-footer">
+            <p class="script-info-section-hint" style="margin: 0;">
+              Tap any key on the phone keyboard to hear it and mark it as Remembered.
+            </p>
+            <div class="script-stats-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="alphabet-mark-all-btn">
+                ✓ Mark All as Remembered
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" id="alphabet-reset-progress-btn">
+                ↺ Reset Progress
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      ${renderCharActionModal()}
+    `;
+
+    container.querySelectorAll('.khmer-kb-key[data-kb-action="shift"]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        isShifted = !isShifted;
+        renderPage();
+      });
+    });
+
+    container.querySelectorAll('.khmer-kb-key[data-char]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedChar = btn.getAttribute('data-char');
+        trackEvent('open_char_modal', { scriptId: cfg.id, char: selectedChar });
+        renderPage();
+      });
+    });
+
+    const overlay = container.querySelector('#alphabet-char-action-overlay');
+    if (overlay) {
+      const closeModal = () => {
+        selectedChar = null;
+        renderPage();
+      };
+      overlay.querySelector('#alphabet-char-close-btn')?.addEventListener('click', closeModal);
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closeModal();
+      });
+      overlay.querySelector('#alphabet-char-toggle-remembered')?.addEventListener('click', () => {
+        const ch = selectedChar;
+        selectedChar = null;
+        toggleCharLearned(ch);
+      });
+      overlay.querySelector('#alphabet-char-speak-btn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const btn = e.currentTarget;
+        if (selectedChar) {
+          trackEvent('speak_script_char', { scriptId: cfg.id, char: selectedChar });
+          speakText(selectedChar, cfg.langCode, btn);
+        }
+      });
+    }
+
+    container.querySelector('#alphabet-mark-all-btn')?.addEventListener('click', () => {
+      cfg.alphabet.forEach(c => { learnedMap[c.char] = true; });
+      saveLearnedMap(cfg.id, learnedMap);
+      renderPage();
+    });
+
+    container.querySelector('#alphabet-reset-progress-btn')?.addEventListener('click', () => {
+      learnedMap = {};
+      saveLearnedMap(cfg.id, learnedMap);
+      renderPage();
+    });
+
+    autoTranslateUi(container);
+  }
+
+  const onScriptsSynced = () => {
+    learnedMap = loadLearnedMap(cfg.id);
+    renderPage();
+  };
+  window.addEventListener('vocab-scripts-synced', onScriptsSynced);
+
+  syncScriptsProgress().then((changed) => {
+    if (changed) {
+      learnedMap = loadLearnedMap(cfg.id);
+      renderPage();
+    }
+  }).catch(() => {});
+
+  renderPage();
 }

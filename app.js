@@ -1,22 +1,22 @@
-import { Navbar } from './components/navbar.js?v=20261205_fix_all_lang_casing';
-import { Modal } from './components/modal.js?v=20261205_fix_all_lang_casing';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261205_fix_all_lang_casing';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261205_fix_all_lang_casing';
-import { setI18nBaseLang } from './i18n.js?v=20261205_fix_all_lang_casing';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261205_fix_all_lang_casing';
-import { trackPageView, trackEvent } from './analytics.js?v=20261205_fix_all_lang_casing';
+import { Navbar } from './components/navbar.js?v=20261205_add_russian_georgian_keyboards';
+import { Modal } from './components/modal.js?v=20261205_add_russian_georgian_keyboards';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261205_add_russian_georgian_keyboards';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261205_add_russian_georgian_keyboards';
+import { setI18nBaseLang } from './i18n.js?v=20261205_add_russian_georgian_keyboards';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261205_add_russian_georgian_keyboards';
+import { trackPageView, trackEvent } from './analytics.js?v=20261205_add_russian_georgian_keyboards';
 
-import { renderHomeScreen } from './screens/home.js?v=20261205_fix_all_lang_casing';
-import { renderSignInScreen } from './screens/signin.js?v=20261205_fix_all_lang_casing';
-import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261205_fix_all_lang_casing';
-import { renderDecksScreen } from './screens/decks.js?v=20261205_fix_all_lang_casing';
-import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261205_fix_all_lang_casing';
-import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261205_fix_all_lang_casing';
-import { renderAboutScreen } from './screens/about.js?v=20261205_fix_all_lang_casing';
-import { renderScriptsScreen } from './screens/scripts.js?v=20261205_fix_all_lang_casing';
-import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261205_fix_all_lang_casing';
-import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261205_fix_all_lang_casing';
-import { renderSettingsScreen } from './screens/settings.js?v=20261205_fix_all_lang_casing';
+import { renderHomeScreen } from './screens/home.js?v=20261205_add_russian_georgian_keyboards';
+import { renderSignInScreen } from './screens/signin.js?v=20261205_add_russian_georgian_keyboards';
+import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261205_add_russian_georgian_keyboards';
+import { renderDecksScreen } from './screens/decks.js?v=20261205_add_russian_georgian_keyboards';
+import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261205_add_russian_georgian_keyboards';
+import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261205_add_russian_georgian_keyboards';
+import { renderAboutScreen } from './screens/about.js?v=20261205_add_russian_georgian_keyboards';
+import { renderScriptsScreen } from './screens/scripts.js?v=20261205_add_russian_georgian_keyboards';
+import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261205_add_russian_georgian_keyboards';
+import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261205_add_russian_georgian_keyboards';
+import { renderSettingsScreen } from './screens/settings.js?v=20261205_add_russian_georgian_keyboards';
 
 const routeHistory = [];
 
@@ -462,7 +462,7 @@ class App {
     }
 
     const practiceMatch = path.match(/^\/scripts\/(?:japanese\/(hiragana|katakana)|(khmer))\/practice$/);
-    const infoMatch = path.match(/^\/scripts\/(?:japanese\/(hiragana|katakana)|(khmer))$/);
+    const infoMatch = path.match(/^\/scripts\/(?:japanese\/(hiragana|katakana)|(khmer|russian|georgian))$/);
     const isJapaneseLanding = path === '/scripts/japanese';
     const isScriptsRoute = path === '/scripts' || path.startsWith('/scripts/');
 
@@ -550,7 +550,9 @@ class App {
       const infoTitles = {
         hiragana: 'Hiragana Guide, Romanisation & Phone Keyboard Layout | monogenesis',
         katakana: 'Katakana Guide, Romanisation & Phone Keyboard Layout | monogenesis',
-        khmer: 'Khmer Script Guide, Phone Keyboard Layout & A/O Series Vowels | monogenesis'
+        khmer: 'Khmer Script Guide, Phone Keyboard Layout & A/O Series Vowels | monogenesis',
+        russian: 'Russian Cyrillic Alphabet & ЙЦУКЕН Phone Keyboard Layout | monogenesis',
+        georgian: 'Georgian Mkhedruli Alphabet & Phone Keyboard Layout | monogenesis'
       };
       document.title = infoTitles[scriptId] || 'Script Guide | monogenesis';
       trackPageView(path, document.title);

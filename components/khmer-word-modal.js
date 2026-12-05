@@ -1,6 +1,6 @@
-import { escapeHtml, formatStudyTextHtml, parseKhmerWordTokens } from '../languages.js?v=20261205_fix_all_lang_casing';
-import { copyToClipboard, showCopiedTooltip, speakKhmer } from '../api.js?v=20261205_fix_all_lang_casing';
-import { trackEvent } from '../analytics.js?v=20261205_fix_all_lang_casing';
+import { escapeHtml, formatStudyTextHtml, parseKhmerWordTokens } from '../languages.js?v=20261205_add_russian_georgian_keyboards';
+import { copyToClipboard, showCopiedTooltip, speakKhmer } from '../api.js?v=20261205_add_russian_georgian_keyboards';
+import { trackEvent } from '../analytics.js?v=20261205_add_russian_georgian_keyboards';
 
 export function getKhmerTokenSpeakText(tok) {
   if (!tok) return '';
