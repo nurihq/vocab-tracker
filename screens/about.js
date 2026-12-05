@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261205_add_kanji_2136';
-import { Auth } from '../api.js?v=20261205_add_kanji_2136';
-import { trackEvent } from '../analytics.js?v=20261205_add_kanji_2136';
-import { navigate } from '../app.js?v=20261205_add_kanji_2136';
+import { t, autoTranslateUi } from '../i18n.js?v=20261205_add_blog';
+import { Auth } from '../api.js?v=20261205_add_blog';
+import { trackEvent } from '../analytics.js?v=20261205_add_blog';
+import { navigate } from '../app.js?v=20261205_add_blog';
 
 export function renderAboutScreen(container) {
   const isAuthed = Auth.isAuthenticated();
@@ -134,15 +134,29 @@ export function renderAboutScreen(container) {
         <p class="about-cta-text">
           Track your personal word collections, create custom decks, and master vocabulary at your own pace.
         </p>
-        <button class="btn btn-primary btn-lg" id="about-start-btn">
-          <span>${isAuthed ? t('studyLanguages') : t('startLearning')}</span>
-          <span>→</span>
-        </button>
+        <div class="about-cta-actions">
+          <button class="btn btn-secondary btn-lg" id="about-blog-btn">
+            <span>📖</span>
+            <span>Blog</span>
+          </button>
+          <button class="btn btn-primary btn-lg" id="about-start-btn">
+            <span>${isAuthed ? t('studyLanguages') : t('startLearning')}</span>
+            <span>→</span>
+          </button>
+        </div>
       </div>
     </div>
   `;
 
   autoTranslateUi(container);
+
+  const blogBtn = container.querySelector('#about-blog-btn');
+  if (blogBtn) {
+    blogBtn.addEventListener('click', () => {
+      trackEvent('about_blog_click');
+      navigate('/blog');
+    });
+  }
 
   const startBtn = container.querySelector('#about-start-btn');
   if (startBtn) {

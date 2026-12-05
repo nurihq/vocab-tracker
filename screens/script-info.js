@@ -1,12 +1,12 @@
-import { autoTranslateUi } from '../i18n.js?v=20261205_add_kanji_2136';
-import { trackEvent } from '../analytics.js?v=20261205_add_kanji_2136';
-import { navigate } from '../app.js?v=20261205_add_kanji_2136';
-import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261205_add_kanji_2136';
-import { HIRAGANA_SECTIONS } from '../scripts/data/hiragana-data.js?v=20261205_add_kanji_2136';
-import { KATAKANA_SECTIONS } from '../scripts/data/katakana-data.js?v=20261205_add_kanji_2136';
-import { KHMER_SECTIONS } from '../scripts/data/khmer-data.js?v=20261205_add_kanji_2136';
-import { RUSSIAN_ALPHABET, RUSSIAN_CHAR_LOOKUP, RUSSIAN_KEYBOARD_ROWS } from '../scripts/data/russian-data.js?v=20261205_add_kanji_2136';
-import { GEORGIAN_ALPHABET, GEORGIAN_CHAR_LOOKUP, GEORGIAN_KEYBOARD_ROWS } from '../scripts/data/georgian-data.js?v=20261205_add_kanji_2136';
+import { autoTranslateUi } from '../i18n.js?v=20261205_add_blog';
+import { trackEvent } from '../analytics.js?v=20261205_add_blog';
+import { navigate } from '../app.js?v=20261205_add_blog';
+import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261205_add_blog';
+import { HIRAGANA_SECTIONS } from '../scripts/data/hiragana-data.js?v=20261205_add_blog';
+import { KATAKANA_SECTIONS } from '../scripts/data/katakana-data.js?v=20261205_add_blog';
+import { KHMER_SECTIONS } from '../scripts/data/khmer-data.js?v=20261205_add_blog';
+import { RUSSIAN_ALPHABET, RUSSIAN_CHAR_LOOKUP, RUSSIAN_KEYBOARD_ROWS } from '../scripts/data/russian-data.js?v=20261205_add_blog';
+import { GEORGIAN_ALPHABET, GEORGIAN_CHAR_LOOKUP, GEORGIAN_KEYBOARD_ROWS } from '../scripts/data/georgian-data.js?v=20261205_add_blog';
 
 // ============================================================================
 // KHMER CHARACTER METADATA (Consonants + Subscripts + Dependent & Indep Vowels)

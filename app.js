@@ -1,23 +1,24 @@
-import { Navbar } from './components/navbar.js?v=20261205_add_kanji_2136';
-import { Modal } from './components/modal.js?v=20261205_add_kanji_2136';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261205_add_kanji_2136';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261205_add_kanji_2136';
-import { setI18nBaseLang } from './i18n.js?v=20261205_add_kanji_2136';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261205_add_kanji_2136';
-import { trackPageView, trackEvent } from './analytics.js?v=20261205_add_kanji_2136';
+import { Navbar } from './components/navbar.js?v=20261205_add_blog';
+import { Modal } from './components/modal.js?v=20261205_add_blog';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261205_add_blog';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261205_add_blog';
+import { setI18nBaseLang } from './i18n.js?v=20261205_add_blog';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261205_add_blog';
+import { trackPageView, trackEvent } from './analytics.js?v=20261205_add_blog';
 
-import { renderHomeScreen } from './screens/home.js?v=20261205_add_kanji_2136';
-import { renderSignInScreen } from './screens/signin.js?v=20261205_add_kanji_2136';
-import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261205_add_kanji_2136';
-import { renderDecksScreen } from './screens/decks.js?v=20261205_add_kanji_2136';
-import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261205_add_kanji_2136';
-import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261205_add_kanji_2136';
-import { renderAboutScreen } from './screens/about.js?v=20261205_add_kanji_2136';
-import { renderScriptsScreen } from './screens/scripts.js?v=20261205_add_kanji_2136';
-import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261205_add_kanji_2136';
-import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261205_add_kanji_2136';
-import { renderKanjiHubScreen, renderKanjiDeckScreen, renderKanjiFlashcardsScreen, renderKanjiPracticeScreen } from './screens/kanji.js?v=20261205_add_kanji_2136';
-import { renderSettingsScreen } from './screens/settings.js?v=20261205_add_kanji_2136';
+import { renderHomeScreen } from './screens/home.js?v=20261205_add_blog';
+import { renderSignInScreen } from './screens/signin.js?v=20261205_add_blog';
+import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261205_add_blog';
+import { renderDecksScreen } from './screens/decks.js?v=20261205_add_blog';
+import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261205_add_blog';
+import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261205_add_blog';
+import { renderAboutScreen } from './screens/about.js?v=20261205_add_blog';
+import { renderBlogScreen } from './screens/blog.js?v=20261205_add_blog';
+import { renderScriptsScreen } from './screens/scripts.js?v=20261205_add_blog';
+import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261205_add_blog';
+import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261205_add_blog';
+import { renderKanjiHubScreen, renderKanjiDeckScreen, renderKanjiFlashcardsScreen, renderKanjiPracticeScreen } from './screens/kanji.js?v=20261205_add_blog';
+import { renderSettingsScreen } from './screens/settings.js?v=20261205_add_blog';
 
 const routeHistory = [];
 
@@ -48,13 +49,16 @@ function getActiveRoutePath() {
   if (pathname === '/scripts' || pathname.startsWith('/scripts/')) {
     return normalizeScriptAlias(pathname);
   }
+  if (pathname === '/blog' || pathname.startsWith('/blog/')) {
+    return pathname;
+  }
   return '/';
 }
 
 export function navigate(to) {
   const raw = (to || '/').trim();
   const normalized = normalizeScriptAlias(raw.replace(/^#/, '').replace(/\/+$/, '') || '/');
-  const isScriptPath = normalized === '/scripts' || normalized.startsWith('/scripts/');
+  const isScriptPath = normalized === '/scripts' || normalized.startsWith('/scripts/') || normalized === '/blog' || normalized.startsWith('/blog/');
 
   if (isScriptPath) {
     if (window.location.pathname.replace(/\/+$/, '') !== normalized || window.location.hash) {
@@ -542,6 +546,10 @@ class App {
       document.title = 'About — Vocabulary Growth & CEFR Milestones | monogenesis';
       trackPageView('/about', document.title);
       renderAboutScreen(this.mainContainer);
+    } else if (path === '/blog') {
+      document.title = 'Blog — How monogenesis Works | monogenesis';
+      trackPageView('/blog', document.title);
+      renderBlogScreen(this.mainContainer);
     } else if (path === '/scripts') {
       document.title = 'Scripts & Writing Systems — Japanese & Khmer | monogenesis';
       trackPageView('/scripts', document.title);
