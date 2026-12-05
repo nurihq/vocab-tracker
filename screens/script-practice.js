@@ -1,9 +1,9 @@
-import { autoTranslateUi } from '../i18n.js?v=20261205_add_more_scripts';
-import { trackEvent } from '../analytics.js?v=20261205_add_more_scripts';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261205_add_more_scripts';
-import { HIRAGANA_SECTIONS, HIRAGANA_STROKE_ORDER } from '../scripts/data/hiragana-data.js?v=20261205_add_more_scripts';
-import { KATAKANA_SECTIONS, KATAKANA_STROKE_ORDER } from '../scripts/data/katakana-data.js?v=20261205_add_more_scripts';
-import { KHMER_SECTIONS, KHMER_STROKE_ORDER } from '../scripts/data/khmer-data.js?v=20261205_add_more_scripts';
+import { autoTranslateUi } from '../i18n.js?v=20261205_blog_index_and_post';
+import { trackEvent } from '../analytics.js?v=20261205_blog_index_and_post';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261205_blog_index_and_post';
+import { HIRAGANA_SECTIONS, HIRAGANA_STROKE_ORDER } from '../scripts/data/hiragana-data.js?v=20261205_blog_index_and_post';
+import { KATAKANA_SECTIONS, KATAKANA_STROKE_ORDER } from '../scripts/data/katakana-data.js?v=20261205_blog_index_and_post';
+import { KHMER_SECTIONS, KHMER_STROKE_ORDER } from '../scripts/data/khmer-data.js?v=20261205_blog_index_and_post';
 
 const SCRIPT_CONFIGS = {
   hiragana: {
