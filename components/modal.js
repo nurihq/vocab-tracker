@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261205_move_current_deck';
+import { t } from '../i18n.js?v=20261205_add_more_scripts';
 
 export const Modal = {
   activeOverlay: null,

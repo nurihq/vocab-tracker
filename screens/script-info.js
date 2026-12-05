@@ -1,12 +1,16 @@
-import { autoTranslateUi } from '../i18n.js?v=20261205_move_current_deck';
-import { trackEvent } from '../analytics.js?v=20261205_move_current_deck';
-import { navigate } from '../app.js?v=20261205_move_current_deck';
-import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261205_move_current_deck';
-import { HIRAGANA_SECTIONS } from '../scripts/data/hiragana-data.js?v=20261205_move_current_deck';
-import { KATAKANA_SECTIONS } from '../scripts/data/katakana-data.js?v=20261205_move_current_deck';
-import { KHMER_SECTIONS } from '../scripts/data/khmer-data.js?v=20261205_move_current_deck';
-import { RUSSIAN_ALPHABET, RUSSIAN_CHAR_LOOKUP, RUSSIAN_KEYBOARD_ROWS } from '../scripts/data/russian-data.js?v=20261205_move_current_deck';
-import { GEORGIAN_ALPHABET, GEORGIAN_CHAR_LOOKUP, GEORGIAN_KEYBOARD_ROWS } from '../scripts/data/georgian-data.js?v=20261205_move_current_deck';
+import { autoTranslateUi } from '../i18n.js?v=20261205_add_more_scripts';
+import { trackEvent } from '../analytics.js?v=20261205_add_more_scripts';
+import { navigate } from '../app.js?v=20261205_add_more_scripts';
+import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261205_add_more_scripts';
+import { HIRAGANA_SECTIONS } from '../scripts/data/hiragana-data.js?v=20261205_add_more_scripts';
+import { KATAKANA_SECTIONS } from '../scripts/data/katakana-data.js?v=20261205_add_more_scripts';
+import { KHMER_SECTIONS } from '../scripts/data/khmer-data.js?v=20261205_add_more_scripts';
+import { RUSSIAN_ALPHABET, RUSSIAN_CHAR_LOOKUP, RUSSIAN_KEYBOARD_ROWS } from '../scripts/data/russian-data.js?v=20261205_add_more_scripts';
+import { GEORGIAN_ALPHABET, GEORGIAN_CHAR_LOOKUP, GEORGIAN_KEYBOARD_ROWS } from '../scripts/data/georgian-data.js?v=20261205_add_more_scripts';
+import { THAI_ALPHABET, THAI_CHAR_LOOKUP, THAI_KEYBOARD_ROWS } from '../scripts/data/thai-data.js?v=20261205_add_more_scripts';
+import { VIETNAMESE_ALPHABET, VIETNAMESE_CHAR_LOOKUP, VIETNAMESE_KEYBOARD_ROWS } from '../scripts/data/vietnamese-data.js?v=20261205_add_more_scripts';
+import { KOREAN_ALPHABET, KOREAN_CHAR_LOOKUP, KOREAN_KEYBOARD_ROWS } from '../scripts/data/korean-data.js?v=20261205_add_more_scripts';
+import { ARABIC_ALPHABET, ARABIC_CHAR_LOOKUP, ARABIC_KEYBOARD_ROWS } from '../scripts/data/arabic-data.js?v=20261205_add_more_scripts';
 
 // ============================================================================
 // KHMER CHARACTER METADATA (Consonants + Subscripts + Dependent & Indep Vowels)
@@ -608,7 +612,7 @@ export function renderScriptInfoScreen(container, params = {}) {
   const scriptId = (params.scriptId || 'khmer').toLowerCase();
   if (scriptId === 'khmer') {
     renderKhmerKeyboardChecklistScreen(container);
-  } else if (scriptId === 'russian' || scriptId === 'georgian') {
+  } else if (ALPHABET_SCRIPT_CONFIGS[scriptId]) {
     renderAlphabetKeyboardChecklistScreen(container, scriptId);
   } else if (scriptId === 'katakana') {
     renderJapaneseExpandedKeyboardScreen(container, 'katakana');
@@ -1694,31 +1698,77 @@ function renderKhmerKeyboardChecklistScreen(container) {
 // 5. `/scripts/russian` & `/scripts/georgian` — Phone Keyboard Checklists
 // ============================================================================
 
+const ALPHABET_SCRIPT_CONFIGS = {
+  russian: {
+    id: 'russian',
+    langCode: 'ru',
+    langName: 'Russian',
+    title: 'АБВ Russian',
+    alphabet: RUSSIAN_ALPHABET,
+    lookup: RUSSIAN_CHAR_LOOKUP,
+    rows: RUSSIAN_KEYBOARD_ROWS,
+    shiftNote: 'Tap ⇧ to toggle uppercase & ъ',
+    typeLabels: { vowel: 'Vowel', consonant: 'Consonant', sign: 'Modifier Sign' }
+  },
+  georgian: {
+    id: 'georgian',
+    langCode: 'ka',
+    langName: 'Georgian',
+    title: 'ქართული Georgian',
+    alphabet: GEORGIAN_ALPHABET,
+    lookup: GEORGIAN_CHAR_LOOKUP,
+    rows: GEORGIAN_KEYBOARD_ROWS,
+    shiftNote: 'Tap ⇧ for shifted letters (ჭ ღ თ შ ჟ ძ ჩ)',
+    typeLabels: { vowel: 'Vowel', consonant: 'Consonant' }
+  },
+  thai: {
+    id: 'thai',
+    langCode: 'th',
+    langName: 'Thai',
+    title: 'อักษรไทย Thai',
+    alphabet: THAI_ALPHABET,
+    lookup: THAI_CHAR_LOOKUP,
+    rows: THAI_KEYBOARD_ROWS,
+    shiftNote: 'Tap ⇧ for shifted consonants, vowels & tone marks',
+    typeLabels: { vowel: 'Vowel', consonant: 'Consonant', sign: 'Tone / Sign' }
+  },
+  vietnamese: {
+    id: 'vietnamese',
+    langCode: 'vi',
+    langName: 'Vietnamese',
+    title: 'Chữ Quốc Ngữ Vietnamese',
+    alphabet: VIETNAMESE_ALPHABET,
+    lookup: VIETNAMESE_CHAR_LOOKUP,
+    rows: VIETNAMESE_KEYBOARD_ROWS,
+    shiftNote: 'Tap ⇧ for diacritics & 5 tone marks',
+    typeLabels: { vowel: 'Vowel', consonant: 'Consonant', sign: 'Tone Mark' }
+  },
+  korean: {
+    id: 'korean',
+    langCode: 'ko',
+    langName: 'Korean',
+    title: '한글 Korean Hangul',
+    alphabet: KOREAN_ALPHABET,
+    lookup: KOREAN_CHAR_LOOKUP,
+    rows: KOREAN_KEYBOARD_ROWS,
+    shiftNote: 'Tap ⇧ for tense consonants (ㄲ ㄸ ㅃ ㅆ ㅉ) & ㅒ ㅖ',
+    typeLabels: { vowel: 'Vowel', consonant: 'Consonant' }
+  },
+  arabic: {
+    id: 'arabic',
+    langCode: 'ar',
+    langName: 'Arabic',
+    title: 'العربية Arabic',
+    alphabet: ARABIC_ALPHABET,
+    lookup: ARABIC_CHAR_LOOKUP,
+    rows: ARABIC_KEYBOARD_ROWS,
+    shiftNote: 'Tap ⇧ for hamza forms (أ إ آ ة ى ء)',
+    typeLabels: { vowel: 'Long Vowel', consonant: 'Consonant', sign: 'Hamza / Form' }
+  }
+};
+
 function renderAlphabetKeyboardChecklistScreen(container, scriptId) {
-  const isRussian = scriptId === 'russian';
-  const cfg = isRussian
-    ? {
-        id: 'russian',
-        langCode: 'ru',
-        title: 'АБВ Russian',
-        alphabet: RUSSIAN_ALPHABET,
-        lookup: RUSSIAN_CHAR_LOOKUP,
-        rows: RUSSIAN_KEYBOARD_ROWS,
-        hasCaseShift: true,
-        shiftNote: 'Tap ⇧ to toggle uppercase & ъ',
-        typeLabels: { vowel: 'Vowel', consonant: 'Consonant', sign: 'Modifier Sign' }
-      }
-    : {
-        id: 'georgian',
-        langCode: 'ka',
-        title: 'ქართული Georgian',
-        alphabet: GEORGIAN_ALPHABET,
-        lookup: GEORGIAN_CHAR_LOOKUP,
-        rows: GEORGIAN_KEYBOARD_ROWS,
-        hasCaseShift: false,
-        shiftNote: 'Tap ⇧ for shifted letters (ჭ ღ თ შ ჟ ძ ჩ)',
-        typeLabels: { vowel: 'Vowel', consonant: 'Consonant' }
-      };
+  const cfg = ALPHABET_SCRIPT_CONFIGS[scriptId] || ALPHABET_SCRIPT_CONFIGS.russian;
 
   let learnedMap = loadLearnedMap(cfg.id);
   let isShifted = false;
@@ -1758,7 +1808,7 @@ function renderAlphabetKeyboardChecklistScreen(container, scriptId) {
     if (!meta) return '';
 
     const isRemembered = Boolean(learnedMap[keyToken]);
-    const displayGlyph = (isShifted && meta.upper) ? meta.upper : meta.char;
+    const displayGlyph = (isShifted && meta.upper) ? meta.upper : (meta.displayChar || meta.char);
 
     return `
       <button
@@ -1779,7 +1829,7 @@ function renderAlphabetKeyboardChecklistScreen(container, scriptId) {
     if (!meta) return '';
 
     const isRemembered = Boolean(learnedMap[selectedChar]);
-    const displayGlyph = meta.upper ? `${meta.upper} ${meta.char}` : meta.char;
+    const displayGlyph = meta.upper ? `${meta.upper} ${meta.char}` : (meta.displayChar || meta.char);
     const typeLabel = cfg.typeLabels[meta.type] || 'Letter';
 
     return `
@@ -1798,7 +1848,7 @@ function renderAlphabetKeyboardChecklistScreen(container, scriptId) {
               <button type="button"
                       class="tile-action-btn"
                       id="alphabet-char-speak-btn"
-                      title="Listen in ${isRussian ? 'Russian' : 'Georgian'}"
+                      title="Listen in ${cfg.langName}"
                       aria-label="Listen"
                       style="width: 34px; height: 34px;">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events: none;">

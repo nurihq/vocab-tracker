@@ -1,9 +1,9 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261205_move_current_deck';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261205_move_current_deck';
-import { Api, getLocalStore, speakText } from '../api.js?v=20261205_move_current_deck';
-import { trackEvent } from '../analytics.js?v=20261205_move_current_deck';
-import { navigate } from '../app.js?v=20261205_move_current_deck';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261205_move_current_deck';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261205_add_more_scripts';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261205_add_more_scripts';
+import { Api, getLocalStore, speakText } from '../api.js?v=20261205_add_more_scripts';
+import { trackEvent } from '../analytics.js?v=20261205_add_more_scripts';
+import { navigate } from '../app.js?v=20261205_add_more_scripts';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261205_add_more_scripts';
 
 export function renderFlashcardsScreen(container, params = {}) {
   const langCode = params.code || 'ja';

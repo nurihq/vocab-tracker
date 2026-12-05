@@ -1,12 +1,16 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_move_current_deck';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261205_move_current_deck';
-import { trackEvent } from '../analytics.js?v=20261205_move_current_deck';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_add_more_scripts';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261205_add_more_scripts';
+import { trackEvent } from '../analytics.js?v=20261205_add_more_scripts';
 
 const SCRIPT_LANGUAGES = [
   { code: 'ja', href: '/scripts/japanese', defaultName: 'Japanese', defaultNative: '日本語', defaultFlag: '🇯🇵' },
   { code: 'km', href: '/scripts/khmer', defaultName: 'Khmer', defaultNative: 'ភាសាខ្មែរ', defaultFlag: '🇰🇭' },
+  { code: 'th', href: '/scripts/thai', defaultName: 'Thai', defaultNative: 'ไทย', defaultFlag: '🇹🇭' },
+  { code: 'vi', href: '/scripts/vietnamese', defaultName: 'Vietnamese', defaultNative: 'Tiếng Việt', defaultFlag: '🇻🇳' },
+  { code: 'ko', href: '/scripts/korean', defaultName: 'Korean', defaultNative: '한국어', defaultFlag: '🇰🇷' },
   { code: 'ru', href: '/scripts/russian', defaultName: 'Russian', defaultNative: 'Русский', defaultFlag: '🇷🇺' },
-  { code: 'ka', href: '/scripts/georgian', defaultName: 'Georgian', defaultNative: 'ქართული', defaultFlag: '🇬🇪' }
+  { code: 'ka', href: '/scripts/georgian', defaultName: 'Georgian', defaultNative: 'ქართული', defaultFlag: '🇬🇪' },
+  { code: 'ar', href: '/scripts/arabic', defaultName: 'Arabic', defaultNative: 'العربية', defaultFlag: '🇸🇦' }
 ];
 
 export function renderScriptsScreen(container) {

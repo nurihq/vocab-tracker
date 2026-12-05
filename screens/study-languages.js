@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_move_current_deck';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261205_move_current_deck';
-import { Api, getLocalStore, recordLanguageUsage } from '../api.js?v=20261205_move_current_deck';
-import { Modal } from '../components/modal.js?v=20261205_move_current_deck';
-import { trackEvent } from '../analytics.js?v=20261205_move_current_deck';
-import { navigate } from '../app.js?v=20261205_move_current_deck';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261205_move_current_deck';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_add_more_scripts';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261205_add_more_scripts';
+import { Api, getLocalStore, recordLanguageUsage } from '../api.js?v=20261205_add_more_scripts';
+import { Modal } from '../components/modal.js?v=20261205_add_more_scripts';
+import { trackEvent } from '../analytics.js?v=20261205_add_more_scripts';
+import { navigate } from '../app.js?v=20261205_add_more_scripts';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261205_add_more_scripts';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;

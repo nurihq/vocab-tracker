@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261205_move_current_deck';
-import { getI18nBaseLang } from './i18n.js?v=20261205_move_current_deck';
+import { CONFIG } from './config.js?v=20261205_add_more_scripts';
+import { getI18nBaseLang } from './i18n.js?v=20261205_add_more_scripts';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;

@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261205_move_current_deck';
-import { Auth } from '../api.js?v=20261205_move_current_deck';
-import { trackEvent } from '../analytics.js?v=20261205_move_current_deck';
-import { navigate } from '../app.js?v=20261205_move_current_deck';
+import { t, autoTranslateUi } from '../i18n.js?v=20261205_add_more_scripts';
+import { Auth } from '../api.js?v=20261205_add_more_scripts';
+import { trackEvent } from '../analytics.js?v=20261205_add_more_scripts';
+import { navigate } from '../app.js?v=20261205_add_more_scripts';
 
 export function renderAboutScreen(container) {
   const isAuthed = Auth.isAuthenticated();

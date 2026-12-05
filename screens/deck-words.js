@@ -1,11 +1,11 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261205_move_current_deck';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261205_move_current_deck';
-import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261205_move_current_deck';
-import { Modal } from '../components/modal.js?v=20261205_move_current_deck';
-import { trackEvent } from '../analytics.js?v=20261205_move_current_deck';
-import { navigate } from '../app.js?v=20261205_move_current_deck';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261205_move_current_deck';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261205_move_current_deck';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261205_add_more_scripts';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261205_add_more_scripts';
+import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261205_add_more_scripts';
+import { Modal } from '../components/modal.js?v=20261205_add_more_scripts';
+import { trackEvent } from '../analytics.js?v=20261205_add_more_scripts';
+import { navigate } from '../app.js?v=20261205_add_more_scripts';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261205_add_more_scripts';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261205_add_more_scripts';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';

@@ -1,8 +1,8 @@
-import { LANGUAGES } from '../languages.js?v=20261205_move_current_deck';
-import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_move_current_deck';
-import { Auth, Api } from '../api.js?v=20261205_move_current_deck';
-import { trackEvent } from '../analytics.js?v=20261205_move_current_deck';
-import { navigate, navigateBack } from '../app.js?v=20261205_move_current_deck';
+import { LANGUAGES } from '../languages.js?v=20261205_add_more_scripts';
+import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_add_more_scripts';
+import { Auth, Api } from '../api.js?v=20261205_add_more_scripts';
+import { trackEvent } from '../analytics.js?v=20261205_add_more_scripts';
+import { navigate, navigateBack } from '../app.js?v=20261205_add_more_scripts';
 
 export class Navbar {
   constructor(onBaseLangChange, onThemeChange, onSignOut) {
