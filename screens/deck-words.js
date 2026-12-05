@@ -1,11 +1,11 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261205_kanji_stroke_guides';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261205_kanji_stroke_guides';
-import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261205_kanji_stroke_guides';
-import { Modal } from '../components/modal.js?v=20261205_kanji_stroke_guides';
-import { trackEvent } from '../analytics.js?v=20261205_kanji_stroke_guides';
-import { navigate } from '../app.js?v=20261205_kanji_stroke_guides';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261205_kanji_stroke_guides';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261205_kanji_stroke_guides';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261205_move_current_deck';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261205_move_current_deck';
+import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261205_move_current_deck';
+import { Modal } from '../components/modal.js?v=20261205_move_current_deck';
+import { trackEvent } from '../analytics.js?v=20261205_move_current_deck';
+import { navigate } from '../app.js?v=20261205_move_current_deck';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261205_move_current_deck';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261205_move_current_deck';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -296,9 +296,10 @@ export function renderDeckWordsScreen(container, params = {}) {
                 <div class="word-actions" draggable="false" ondragstart="event.preventDefault(); event.stopPropagation();">
                   <select class="move-select word-move-dropdown" data-word-id="${w.wordId}" title="${t('moveWord')}" draggable="false" onclick="event.stopPropagation();">
                     <option value="" disabled selected>${t('moveWord')}...</option>
-                    ${allDecks.filter(d => d.deckId !== 'all' && d.deckId !== w.deckId).map(d => `
-                      <option value="${d.deckId}">${getDeckDisplayName(d.deckId)}</option>
-                    `).join('')}
+                    ${allDecks.filter(d => d.deckId !== 'all').map(d => {
+                      const isCurrent = d.deckId === w.deckId;
+                      return `<option value="${d.deckId}" ${isCurrent ? 'disabled' : ''}>${isCurrent ? `✓ ${getDeckDisplayName(d.deckId)} (Current)` : getDeckDisplayName(d.deckId)}</option>`;
+                    }).join('')}
                   </select>
 
                   ${(w.studyWord || '').trim() ? `

@@ -1,12 +1,12 @@
-import { autoTranslateUi } from '../i18n.js?v=20261205_kanji_stroke_guides';
-import { trackEvent } from '../analytics.js?v=20261205_kanji_stroke_guides';
-import { navigate } from '../app.js?v=20261205_kanji_stroke_guides';
-import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261205_kanji_stroke_guides';
-import { HIRAGANA_SECTIONS } from '../scripts/data/hiragana-data.js?v=20261205_kanji_stroke_guides';
-import { KATAKANA_SECTIONS } from '../scripts/data/katakana-data.js?v=20261205_kanji_stroke_guides';
-import { KHMER_SECTIONS } from '../scripts/data/khmer-data.js?v=20261205_kanji_stroke_guides';
-import { RUSSIAN_ALPHABET, RUSSIAN_CHAR_LOOKUP, RUSSIAN_KEYBOARD_ROWS } from '../scripts/data/russian-data.js?v=20261205_kanji_stroke_guides';
-import { GEORGIAN_ALPHABET, GEORGIAN_CHAR_LOOKUP, GEORGIAN_KEYBOARD_ROWS } from '../scripts/data/georgian-data.js?v=20261205_kanji_stroke_guides';
+import { autoTranslateUi } from '../i18n.js?v=20261205_move_current_deck';
+import { trackEvent } from '../analytics.js?v=20261205_move_current_deck';
+import { navigate } from '../app.js?v=20261205_move_current_deck';
+import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261205_move_current_deck';
+import { HIRAGANA_SECTIONS } from '../scripts/data/hiragana-data.js?v=20261205_move_current_deck';
+import { KATAKANA_SECTIONS } from '../scripts/data/katakana-data.js?v=20261205_move_current_deck';
+import { KHMER_SECTIONS } from '../scripts/data/khmer-data.js?v=20261205_move_current_deck';
+import { RUSSIAN_ALPHABET, RUSSIAN_CHAR_LOOKUP, RUSSIAN_KEYBOARD_ROWS } from '../scripts/data/russian-data.js?v=20261205_move_current_deck';
+import { GEORGIAN_ALPHABET, GEORGIAN_CHAR_LOOKUP, GEORGIAN_KEYBOARD_ROWS } from '../scripts/data/georgian-data.js?v=20261205_move_current_deck';
 
 // ============================================================================
 // KHMER CHARACTER METADATA (Consonants + Subscripts + Dependent & Indep Vowels)

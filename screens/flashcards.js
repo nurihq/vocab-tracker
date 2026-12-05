@@ -1,9 +1,9 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261205_kanji_stroke_guides';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261205_kanji_stroke_guides';
-import { Api, getLocalStore, speakText } from '../api.js?v=20261205_kanji_stroke_guides';
-import { trackEvent } from '../analytics.js?v=20261205_kanji_stroke_guides';
-import { navigate } from '../app.js?v=20261205_kanji_stroke_guides';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261205_kanji_stroke_guides';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261205_move_current_deck';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261205_move_current_deck';
+import { Api, getLocalStore, speakText } from '../api.js?v=20261205_move_current_deck';
+import { trackEvent } from '../analytics.js?v=20261205_move_current_deck';
+import { navigate } from '../app.js?v=20261205_move_current_deck';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261205_move_current_deck';
 
 export function renderFlashcardsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -362,7 +362,7 @@ export function renderFlashcardsScreen(container, params = {}) {
     const backPronunciation = !isStudyFront ? studyPronHtml : '';
     const backTag = !isStudyFront ? `${langInfo.flag} ${localizedStudyName}` : localizedBaseName;
 
-    const targetDecks = allDecks.filter(d => d.deckId !== 'all' && d.deckId !== currentWord.deckId);
+    const targetDecks = allDecks.filter(d => d.deckId !== 'all');
 
     container.innerHTML = `
       <div class="flashcards-container ${showHints ? '' : 'hide-hints'}">
@@ -439,9 +439,10 @@ export function renderFlashcardsScreen(container, params = {}) {
           <div class="flashcards-utility-left">
             <select class="move-select flashcard-move-select" id="flashcard-move-select" title="${t('move') || 'Move'}" aria-label="${t('move') || 'Move'}">
               <option value="" disabled selected>${t('move') || 'Move'}...</option>
-              ${targetDecks.map(d => `
-                <option value="${d.deckId}">${getDeckDisplayName(d.deckId)}</option>
-              `).join('')}
+              ${targetDecks.map(d => {
+                const isCurrent = d.deckId === (currentWord.deckId || deckId);
+                return `<option value="${d.deckId}" ${isCurrent ? 'disabled' : ''}>${isCurrent ? `✓ ${getDeckDisplayName(d.deckId)} (Current)` : getDeckDisplayName(d.deckId)}</option>`;
+              }).join('')}
             </select>
 
             <label class="flashcard-hints-toggle" for="flashcard-hints-checkbox">

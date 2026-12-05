@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_kanji_stroke_guides';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261205_kanji_stroke_guides';
-import { Api, getLocalStore } from '../api.js?v=20261205_kanji_stroke_guides';
-import { Modal } from '../components/modal.js?v=20261205_kanji_stroke_guides';
-import { trackEvent } from '../analytics.js?v=20261205_kanji_stroke_guides';
-import { navigate } from '../app.js?v=20261205_kanji_stroke_guides';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261205_kanji_stroke_guides';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_move_current_deck';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261205_move_current_deck';
+import { Api, getLocalStore } from '../api.js?v=20261205_move_current_deck';
+import { Modal } from '../components/modal.js?v=20261205_move_current_deck';
+import { trackEvent } from '../analytics.js?v=20261205_move_current_deck';
+import { navigate } from '../app.js?v=20261205_move_current_deck';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261205_move_current_deck';
 
 export function renderDecksScreen(container, params = {}) {
   const langCode = params.code || 'ja';

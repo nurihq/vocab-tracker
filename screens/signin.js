@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261205_kanji_stroke_guides';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_kanji_stroke_guides';
-import { Auth, Api } from '../api.js?v=20261205_kanji_stroke_guides';
-import { trackEvent } from '../analytics.js?v=20261205_kanji_stroke_guides';
-import { navigate } from '../app.js?v=20261205_kanji_stroke_guides';
+import { CONFIG } from '../config.js?v=20261205_move_current_deck';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_move_current_deck';
+import { Auth, Api } from '../api.js?v=20261205_move_current_deck';
+import { trackEvent } from '../analytics.js?v=20261205_move_current_deck';
+import { navigate } from '../app.js?v=20261205_move_current_deck';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();

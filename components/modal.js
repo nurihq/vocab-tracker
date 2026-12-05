@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261205_kanji_stroke_guides';
+import { t } from '../i18n.js?v=20261205_move_current_deck';
 
 export const Modal = {
   activeOverlay: null,
