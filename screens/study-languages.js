@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_blog_stroke_img';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261205_blog_stroke_img';
-import { Api, getLocalStore, recordLanguageUsage } from '../api.js?v=20261205_blog_stroke_img';
-import { Modal } from '../components/modal.js?v=20261205_blog_stroke_img';
-import { trackEvent } from '../analytics.js?v=20261205_blog_stroke_img';
-import { navigate } from '../app.js?v=20261205_blog_stroke_img';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261205_blog_stroke_img';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_about_blog_top';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261205_about_blog_top';
+import { Api, getLocalStore, recordLanguageUsage } from '../api.js?v=20261205_about_blog_top';
+import { Modal } from '../components/modal.js?v=20261205_about_blog_top';
+import { trackEvent } from '../analytics.js?v=20261205_about_blog_top';
+import { navigate } from '../app.js?v=20261205_about_blog_top';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261205_about_blog_top';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;

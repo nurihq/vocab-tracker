@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261205_blog_stroke_img';
+import { t } from '../i18n.js?v=20261205_about_blog_top';
 
 export const Modal = {
   activeOverlay: null,

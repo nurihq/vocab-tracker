@@ -1,8 +1,8 @@
-import { LANGUAGES } from '../languages.js?v=20261205_blog_stroke_img';
-import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_blog_stroke_img';
-import { Auth, Api } from '../api.js?v=20261205_blog_stroke_img';
-import { trackEvent } from '../analytics.js?v=20261205_blog_stroke_img';
-import { navigate, navigateBack } from '../app.js?v=20261205_blog_stroke_img';
+import { LANGUAGES } from '../languages.js?v=20261205_about_blog_top';
+import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_about_blog_top';
+import { Auth, Api } from '../api.js?v=20261205_about_blog_top';
+import { trackEvent } from '../analytics.js?v=20261205_about_blog_top';
+import { navigate, navigateBack } from '../app.js?v=20261205_about_blog_top';
 
 export class Navbar {
   constructor(onBaseLangChange, onThemeChange, onSignOut) {

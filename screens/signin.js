@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261205_blog_stroke_img';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_blog_stroke_img';
-import { Auth, Api } from '../api.js?v=20261205_blog_stroke_img';
-import { trackEvent } from '../analytics.js?v=20261205_blog_stroke_img';
-import { navigate } from '../app.js?v=20261205_blog_stroke_img';
+import { CONFIG } from '../config.js?v=20261205_about_blog_top';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_about_blog_top';
+import { Auth, Api } from '../api.js?v=20261205_about_blog_top';
+import { trackEvent } from '../analytics.js?v=20261205_about_blog_top';
+import { navigate } from '../app.js?v=20261205_about_blog_top';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();

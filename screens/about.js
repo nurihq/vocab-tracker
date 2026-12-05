@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261205_blog_stroke_img';
-import { Auth } from '../api.js?v=20261205_blog_stroke_img';
-import { trackEvent } from '../analytics.js?v=20261205_blog_stroke_img';
-import { navigate } from '../app.js?v=20261205_blog_stroke_img';
+import { t, autoTranslateUi } from '../i18n.js?v=20261205_about_blog_top';
+import { Auth } from '../api.js?v=20261205_about_blog_top';
+import { trackEvent } from '../analytics.js?v=20261205_about_blog_top';
+import { navigate } from '../app.js?v=20261205_about_blog_top';
 
 export function renderAboutScreen(container) {
   const isAuthed = Auth.isAuthenticated();
@@ -92,8 +92,14 @@ export function renderAboutScreen(container) {
   container.innerHTML = `
     <div class="about-container">
       <div class="about-header">
-        <div class="about-badge">
-          <span>📚</span> <span>Vocabulary Framework</span>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; width: 100%; margin-bottom: 0.5rem;">
+          <div class="about-badge" style="margin-bottom: 0;">
+            <span>📚</span> <span>Vocabulary Framework</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="about-blog-btn">
+            <span>📖</span>
+            <span>Blog</span>
+          </button>
         </div>
         <h1 class="about-title">Vocabulary Growth is Exponential</h1>
         <p class="about-subtitle">
@@ -134,16 +140,10 @@ export function renderAboutScreen(container) {
         <p class="about-cta-text">
           Track your personal word collections, create custom decks, and master vocabulary at your own pace.
         </p>
-        <div class="about-cta-actions">
-          <button class="btn btn-secondary btn-lg" id="about-blog-btn">
-            <span>📖</span>
-            <span>Blog</span>
-          </button>
-          <button class="btn btn-primary btn-lg" id="about-start-btn">
-            <span>${isAuthed ? t('studyLanguages') : t('startLearning')}</span>
-            <span>→</span>
-          </button>
-        </div>
+        <button class="btn btn-primary btn-lg" id="about-start-btn">
+          <span>${isAuthed ? t('studyLanguages') : t('startLearning')}</span>
+          <span>→</span>
+        </button>
       </div>
     </div>
   `;

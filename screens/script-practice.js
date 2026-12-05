@@ -1,9 +1,9 @@
-import { autoTranslateUi } from '../i18n.js?v=20261205_blog_stroke_img';
-import { trackEvent } from '../analytics.js?v=20261205_blog_stroke_img';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261205_blog_stroke_img';
-import { HIRAGANA_SECTIONS, HIRAGANA_STROKE_ORDER } from '../scripts/data/hiragana-data.js?v=20261205_blog_stroke_img';
-import { KATAKANA_SECTIONS, KATAKANA_STROKE_ORDER } from '../scripts/data/katakana-data.js?v=20261205_blog_stroke_img';
-import { KHMER_SECTIONS, KHMER_STROKE_ORDER } from '../scripts/data/khmer-data.js?v=20261205_blog_stroke_img';
+import { autoTranslateUi } from '../i18n.js?v=20261205_about_blog_top';
+import { trackEvent } from '../analytics.js?v=20261205_about_blog_top';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261205_about_blog_top';
+import { HIRAGANA_SECTIONS, HIRAGANA_STROKE_ORDER } from '../scripts/data/hiragana-data.js?v=20261205_about_blog_top';
+import { KATAKANA_SECTIONS, KATAKANA_STROKE_ORDER } from '../scripts/data/katakana-data.js?v=20261205_about_blog_top';
+import { KHMER_SECTIONS, KHMER_STROKE_ORDER } from '../scripts/data/khmer-data.js?v=20261205_about_blog_top';
 
 const SCRIPT_CONFIGS = {
   hiragana: {
