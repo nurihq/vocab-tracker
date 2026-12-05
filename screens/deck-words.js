@@ -1,11 +1,11 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261205_about_blog_top';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261205_about_blog_top';
-import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261205_about_blog_top';
-import { Modal } from '../components/modal.js?v=20261205_about_blog_top';
-import { trackEvent } from '../analytics.js?v=20261205_about_blog_top';
-import { navigate } from '../app.js?v=20261205_about_blog_top';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261205_about_blog_top';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261205_about_blog_top';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261206_navbar_blog_btn';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261206_navbar_blog_btn';
+import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261206_navbar_blog_btn';
+import { Modal } from '../components/modal.js?v=20261206_navbar_blog_btn';
+import { trackEvent } from '../analytics.js?v=20261206_navbar_blog_btn';
+import { navigate } from '../app.js?v=20261206_navbar_blog_btn';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261206_navbar_blog_btn';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261206_navbar_blog_btn';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';

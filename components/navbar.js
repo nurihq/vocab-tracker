@@ -1,8 +1,8 @@
-import { LANGUAGES } from '../languages.js?v=20261205_about_blog_top';
-import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261205_about_blog_top';
-import { Auth, Api } from '../api.js?v=20261205_about_blog_top';
-import { trackEvent } from '../analytics.js?v=20261205_about_blog_top';
-import { navigate, navigateBack } from '../app.js?v=20261205_about_blog_top';
+import { LANGUAGES } from '../languages.js?v=20261206_navbar_blog_btn';
+import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_navbar_blog_btn';
+import { Auth, Api } from '../api.js?v=20261206_navbar_blog_btn';
+import { trackEvent } from '../analytics.js?v=20261206_navbar_blog_btn';
+import { navigate, navigateBack } from '../app.js?v=20261206_navbar_blog_btn';
 
 export class Navbar {
   constructor(onBaseLangChange, onThemeChange, onSignOut) {
@@ -65,6 +65,20 @@ export class Navbar {
       return {
         label: t('home'),
         target: '#/'
+      };
+    }
+
+    if (cleanRoute === '/blog') {
+      return {
+        label: t('about') || 'About',
+        target: '#/about'
+      };
+    }
+
+    if (cleanRoute.startsWith('/blog/')) {
+      return {
+        label: 'Blog',
+        target: '/blog'
       };
     }
 
@@ -151,6 +165,7 @@ export class Navbar {
     const backInfo = this.getNavBackInfo(currentRoute);
     const cleanPath = (currentRoute || '').replace(/^#/, '') || '/';
     const isHomeScreen = cleanPath === '/' || cleanPath === '';
+    const isAboutScreen = cleanPath === '/about';
     const isSignInScreen = cleanPath === '/signin';
     const isSettingsScreen = cleanPath === '/settings';
     const showUnauthBanner = !isAuthed && !isHomeScreen && !isSignInScreen && !isSettingsScreen;
@@ -199,6 +214,15 @@ export class Navbar {
                 <line x1="12" y1="8" x2="12.01" y2="8"/>
               </svg>
               <span class="nav-about-text" data-i18n="about">${t('about')}</span>
+            </a>
+          ` : ''}
+
+          ${isAboutScreen ? `
+            <a href="/blog" class="nav-about-btn" id="nav-blog-btn" title="Blog">
+              <svg class="nav-about-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+              </svg>
+              <span class="nav-about-text">Blog</span>
             </a>
           ` : ''}
 

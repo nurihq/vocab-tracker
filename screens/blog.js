@@ -1,6 +1,6 @@
-import { Auth } from '../api.js?v=20261205_about_blog_top';
-import { trackEvent } from '../analytics.js?v=20261205_about_blog_top';
-import { navigate } from '../app.js?v=20261205_about_blog_top';
+import { Auth } from '../api.js?v=20261206_navbar_blog_btn';
+import { trackEvent } from '../analytics.js?v=20261206_navbar_blog_btn';
+import { navigate } from '../app.js?v=20261206_navbar_blog_btn';
 
 export const BLOG_POSTS = [
   {

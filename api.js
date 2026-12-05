@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261205_about_blog_top';
-import { getI18nBaseLang } from './i18n.js?v=20261205_about_blog_top';
+import { CONFIG } from './config.js?v=20261206_navbar_blog_btn';
+import { getI18nBaseLang } from './i18n.js?v=20261206_navbar_blog_btn';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;

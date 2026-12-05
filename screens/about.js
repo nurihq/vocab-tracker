@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261205_about_blog_top';
-import { Auth } from '../api.js?v=20261205_about_blog_top';
-import { trackEvent } from '../analytics.js?v=20261205_about_blog_top';
-import { navigate } from '../app.js?v=20261205_about_blog_top';
+import { t, autoTranslateUi } from '../i18n.js?v=20261206_navbar_blog_btn';
+import { Auth } from '../api.js?v=20261206_navbar_blog_btn';
+import { trackEvent } from '../analytics.js?v=20261206_navbar_blog_btn';
+import { navigate } from '../app.js?v=20261206_navbar_blog_btn';
 
 export function renderAboutScreen(container) {
   const isAuthed = Auth.isAuthenticated();
@@ -92,14 +92,8 @@ export function renderAboutScreen(container) {
   container.innerHTML = `
     <div class="about-container">
       <div class="about-header">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; width: 100%; margin-bottom: 0.5rem;">
-          <div class="about-badge" style="margin-bottom: 0;">
-            <span>📚</span> <span>Vocabulary Framework</span>
-          </div>
-          <button class="btn btn-secondary btn-sm" id="about-blog-btn">
-            <span>📖</span>
-            <span>Blog</span>
-          </button>
+        <div class="about-badge">
+          <span>📚</span> <span>Vocabulary Framework</span>
         </div>
         <h1 class="about-title">Vocabulary Growth is Exponential</h1>
         <p class="about-subtitle">
@@ -149,14 +143,6 @@ export function renderAboutScreen(container) {
   `;
 
   autoTranslateUi(container);
-
-  const blogBtn = container.querySelector('#about-blog-btn');
-  if (blogBtn) {
-    blogBtn.addEventListener('click', () => {
-      trackEvent('about_blog_click');
-      navigate('/blog');
-    });
-  }
 
   const startBtn = container.querySelector('#about-start-btn');
   if (startBtn) {
