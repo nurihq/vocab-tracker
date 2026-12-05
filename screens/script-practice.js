@@ -1,15 +1,15 @@
-import { autoTranslateUi } from '../i18n.js?v=20261206_scripts_parity_all';
-import { trackEvent } from '../analytics.js?v=20261206_scripts_parity_all';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261206_scripts_parity_all';
-import { HIRAGANA_SECTIONS, HIRAGANA_STROKE_ORDER } from '../scripts/data/hiragana-data.js?v=20261206_scripts_parity_all';
-import { KATAKANA_SECTIONS, KATAKANA_STROKE_ORDER } from '../scripts/data/katakana-data.js?v=20261206_scripts_parity_all';
-import { KHMER_SECTIONS, KHMER_STROKE_ORDER } from '../scripts/data/khmer-data.js?v=20261206_scripts_parity_all';
-import { THAI_SECTIONS, THAI_STROKE_ORDER } from '../scripts/data/thai-data.js?v=20261206_scripts_parity_all';
-import { VIETNAMESE_SECTIONS, VIETNAMESE_STROKE_ORDER } from '../scripts/data/vietnamese-data.js?v=20261206_scripts_parity_all';
-import { KOREAN_SECTIONS, KOREAN_STROKE_ORDER } from '../scripts/data/korean-data.js?v=20261206_scripts_parity_all';
-import { ARABIC_SECTIONS, ARABIC_STROKE_ORDER } from '../scripts/data/arabic-data.js?v=20261206_scripts_parity_all';
-import { RUSSIAN_SECTIONS, RUSSIAN_STROKE_ORDER } from '../scripts/data/russian-data.js?v=20261206_scripts_parity_all';
-import { GEORGIAN_SECTIONS, GEORGIAN_STROKE_ORDER } from '../scripts/data/georgian-data.js?v=20261206_scripts_parity_all';
+import { autoTranslateUi } from '../i18n.js?v=20261206_blog_clean_nav';
+import { trackEvent } from '../analytics.js?v=20261206_blog_clean_nav';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261206_blog_clean_nav';
+import { HIRAGANA_SECTIONS, HIRAGANA_STROKE_ORDER } from '../scripts/data/hiragana-data.js?v=20261206_blog_clean_nav';
+import { KATAKANA_SECTIONS, KATAKANA_STROKE_ORDER } from '../scripts/data/katakana-data.js?v=20261206_blog_clean_nav';
+import { KHMER_SECTIONS, KHMER_STROKE_ORDER } from '../scripts/data/khmer-data.js?v=20261206_blog_clean_nav';
+import { THAI_SECTIONS, THAI_STROKE_ORDER } from '../scripts/data/thai-data.js?v=20261206_blog_clean_nav';
+import { VIETNAMESE_SECTIONS, VIETNAMESE_STROKE_ORDER } from '../scripts/data/vietnamese-data.js?v=20261206_blog_clean_nav';
+import { KOREAN_SECTIONS, KOREAN_STROKE_ORDER } from '../scripts/data/korean-data.js?v=20261206_blog_clean_nav';
+import { ARABIC_SECTIONS, ARABIC_STROKE_ORDER } from '../scripts/data/arabic-data.js?v=20261206_blog_clean_nav';
+import { RUSSIAN_SECTIONS, RUSSIAN_STROKE_ORDER } from '../scripts/data/russian-data.js?v=20261206_blog_clean_nav';
+import { GEORGIAN_SECTIONS, GEORGIAN_STROKE_ORDER } from '../scripts/data/georgian-data.js?v=20261206_blog_clean_nav';
 
 const SCRIPT_CONFIGS = {
   hiragana: {

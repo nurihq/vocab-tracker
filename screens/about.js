@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261206_scripts_parity_all';
-import { Auth } from '../api.js?v=20261206_scripts_parity_all';
-import { trackEvent } from '../analytics.js?v=20261206_scripts_parity_all';
-import { navigate } from '../app.js?v=20261206_scripts_parity_all';
+import { t, autoTranslateUi } from '../i18n.js?v=20261206_blog_clean_nav';
+import { Auth } from '../api.js?v=20261206_blog_clean_nav';
+import { trackEvent } from '../analytics.js?v=20261206_blog_clean_nav';
+import { navigate } from '../app.js?v=20261206_blog_clean_nav';
 
 export function renderAboutScreen(container) {
   const isAuthed = Auth.isAuthenticated();

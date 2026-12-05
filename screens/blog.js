@@ -1,6 +1,6 @@
-import { Auth } from '../api.js?v=20261206_scripts_parity_all';
-import { trackEvent } from '../analytics.js?v=20261206_scripts_parity_all';
-import { navigate } from '../app.js?v=20261206_scripts_parity_all';
+import { Auth } from '../api.js?v=20261206_blog_clean_nav';
+import { trackEvent } from '../analytics.js?v=20261206_blog_clean_nav';
+import { navigate } from '../app.js?v=20261206_blog_clean_nav';
 
 export const BLOG_POSTS = [
   {
@@ -15,10 +15,6 @@ export const BLOG_POSTS = [
 function renderBlogIndex(container) {
   container.innerHTML = `
     <div class="blog-container">
-      <div class="blog-top-nav">
-        <button class="btn btn-secondary btn-sm" id="blog-back-about-btn">← Back to About</button>
-      </div>
-
       <header class="blog-index-header">
         <div class="about-badge">
           <span>📖</span> <span>monogenesis Blog</span>
@@ -43,7 +39,6 @@ function renderBlogIndex(container) {
     </div>
   `;
 
-  container.querySelector('#blog-back-about-btn')?.addEventListener('click', () => navigate('/about'));
   container.querySelectorAll('.blog-index-card').forEach(link => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
@@ -59,10 +54,6 @@ function renderHowItWorksPost(container) {
 
   container.innerHTML = `
     <div class="blog-container">
-      <div class="blog-top-nav">
-        <button class="btn btn-secondary btn-sm" id="blog-back-index-btn">← All Blog Posts</button>
-      </div>
-
       <article class="blog-article">
         <header class="blog-header">
           <div class="about-badge">
@@ -171,7 +162,6 @@ function renderHowItWorksPost(container) {
   `;
 
   const backToIndex = () => navigate('/blog');
-  container.querySelector('#blog-back-index-btn')?.addEventListener('click', backToIndex);
   container.querySelector('#blog-about-btn')?.addEventListener('click', backToIndex);
   container.querySelector('#blog-start-btn')?.addEventListener('click', () => {
     trackEvent('blog_cta_click', { isAuthed });
