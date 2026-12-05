@@ -71,3 +71,5 @@ export const RUSSIAN_SECTIONS = [
     characters: RUSSIAN_ALPHABET.filter(c => c.type === 'sign')
   }
 ];
+
+export const RUSSIAN_STROKE_ORDER = {};

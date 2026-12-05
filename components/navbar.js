@@ -1,8 +1,8 @@
-import { LANGUAGES } from '../languages.js?v=20261206_navbar_blog_btn';
-import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_navbar_blog_btn';
-import { Auth, Api } from '../api.js?v=20261206_navbar_blog_btn';
-import { trackEvent } from '../analytics.js?v=20261206_navbar_blog_btn';
-import { navigate, navigateBack } from '../app.js?v=20261206_navbar_blog_btn';
+import { LANGUAGES } from '../languages.js?v=20261206_scripts_parity_all';
+import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_scripts_parity_all';
+import { Auth, Api } from '../api.js?v=20261206_scripts_parity_all';
+import { trackEvent } from '../analytics.js?v=20261206_scripts_parity_all';
+import { navigate, navigateBack } from '../app.js?v=20261206_scripts_parity_all';
 
 export class Navbar {
   constructor(onBaseLangChange, onThemeChange, onSignOut) {
@@ -89,11 +89,17 @@ export class Navbar {
       };
     }
 
-    if (cleanRoute === '/scripts/khmer/practice') {
-      return {
-        label: 'Khmer',
-        target: '/scripts/khmer'
-      };
+    const scriptPracticeBackMap = {
+      '/scripts/khmer/practice': { label: 'Khmer', target: '/scripts/khmer' },
+      '/scripts/thai/practice': { label: 'Thai', target: '/scripts/thai' },
+      '/scripts/vietnamese/practice': { label: 'Vietnamese', target: '/scripts/vietnamese' },
+      '/scripts/korean/practice': { label: 'Korean', target: '/scripts/korean' },
+      '/scripts/arabic/practice': { label: 'Arabic', target: '/scripts/arabic' },
+      '/scripts/russian/practice': { label: 'Russian', target: '/scripts/russian' },
+      '/scripts/georgian/practice': { label: 'Georgian', target: '/scripts/georgian' }
+    };
+    if (scriptPracticeBackMap[cleanRoute]) {
+      return scriptPracticeBackMap[cleanRoute];
     }
 
     if (cleanRoute === '/scripts/japanese/hiragana/practice') {

@@ -66,3 +66,5 @@ export const GEORGIAN_SECTIONS = [
     characters: GEORGIAN_ALPHABET.filter(c => c.type === 'consonant')
   }
 ];
+
+export const GEORGIAN_STROKE_ORDER = {};

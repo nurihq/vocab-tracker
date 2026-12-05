@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_navbar_blog_btn';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261206_navbar_blog_btn';
-import { Api, getLocalStore, recordLanguageUsage } from '../api.js?v=20261206_navbar_blog_btn';
-import { Modal } from '../components/modal.js?v=20261206_navbar_blog_btn';
-import { trackEvent } from '../analytics.js?v=20261206_navbar_blog_btn';
-import { navigate } from '../app.js?v=20261206_navbar_blog_btn';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261206_navbar_blog_btn';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_scripts_parity_all';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261206_scripts_parity_all';
+import { Api, getLocalStore, recordLanguageUsage } from '../api.js?v=20261206_scripts_parity_all';
+import { Modal } from '../components/modal.js?v=20261206_scripts_parity_all';
+import { trackEvent } from '../analytics.js?v=20261206_scripts_parity_all';
+import { navigate } from '../app.js?v=20261206_scripts_parity_all';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261206_scripts_parity_all';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;

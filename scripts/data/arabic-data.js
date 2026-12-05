@@ -56,3 +56,20 @@ export const ARABIC_KEYBOARD_ROWS = {
     ['SHIFT_KEY', 'ز', 'ر', 'و', 'ي', 'ا', 'ل', 'م', 'ن', 'ك', 'ب']
   ]
 };
+
+export const ARABIC_SECTIONS = [
+  {
+    id: 'letters',
+    name: 'Arabic Letters (28)',
+    shortName: 'Letters',
+    characters: ARABIC_ALPHABET.filter(c => c.type !== 'sign')
+  },
+  {
+    id: 'forms',
+    name: 'Hamza & Forms (6)',
+    shortName: 'Forms',
+    characters: ARABIC_ALPHABET.filter(c => c.type === 'sign')
+  }
+];
+
+export const ARABIC_STROKE_ORDER = {};

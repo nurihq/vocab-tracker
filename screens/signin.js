@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261206_navbar_blog_btn';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_navbar_blog_btn';
-import { Auth, Api } from '../api.js?v=20261206_navbar_blog_btn';
-import { trackEvent } from '../analytics.js?v=20261206_navbar_blog_btn';
-import { navigate } from '../app.js?v=20261206_navbar_blog_btn';
+import { CONFIG } from '../config.js?v=20261206_scripts_parity_all';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_scripts_parity_all';
+import { Auth, Api } from '../api.js?v=20261206_scripts_parity_all';
+import { trackEvent } from '../analytics.js?v=20261206_scripts_parity_all';
+import { navigate } from '../app.js?v=20261206_scripts_parity_all';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();

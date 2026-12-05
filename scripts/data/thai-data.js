@@ -88,3 +88,20 @@ export const THAI_KEYBOARD_ROWS = {
     ['SHIFT_KEY', 'ฮ', 'ถ', 'ข', 'ฃ', 'ึ', 'ุ', 'ู', 'ฒ', 'ฬ', '์']
   ]
 };
+
+export const THAI_SECTIONS = [
+  {
+    id: 'consonants',
+    name: 'Consonants (44)',
+    shortName: 'Cons.',
+    characters: THAI_ALPHABET.filter(c => c.type === 'consonant')
+  },
+  {
+    id: 'vowels',
+    name: 'Vowels & Tones (21)',
+    shortName: 'Vowels',
+    characters: THAI_ALPHABET.filter(c => c.type !== 'consonant')
+  }
+];
+
+export const THAI_STROKE_ORDER = {};

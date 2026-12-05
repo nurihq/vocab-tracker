@@ -1,9 +1,15 @@
-import { autoTranslateUi } from '../i18n.js?v=20261206_navbar_blog_btn';
-import { trackEvent } from '../analytics.js?v=20261206_navbar_blog_btn';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261206_navbar_blog_btn';
-import { HIRAGANA_SECTIONS, HIRAGANA_STROKE_ORDER } from '../scripts/data/hiragana-data.js?v=20261206_navbar_blog_btn';
-import { KATAKANA_SECTIONS, KATAKANA_STROKE_ORDER } from '../scripts/data/katakana-data.js?v=20261206_navbar_blog_btn';
-import { KHMER_SECTIONS, KHMER_STROKE_ORDER } from '../scripts/data/khmer-data.js?v=20261206_navbar_blog_btn';
+import { autoTranslateUi } from '../i18n.js?v=20261206_scripts_parity_all';
+import { trackEvent } from '../analytics.js?v=20261206_scripts_parity_all';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261206_scripts_parity_all';
+import { HIRAGANA_SECTIONS, HIRAGANA_STROKE_ORDER } from '../scripts/data/hiragana-data.js?v=20261206_scripts_parity_all';
+import { KATAKANA_SECTIONS, KATAKANA_STROKE_ORDER } from '../scripts/data/katakana-data.js?v=20261206_scripts_parity_all';
+import { KHMER_SECTIONS, KHMER_STROKE_ORDER } from '../scripts/data/khmer-data.js?v=20261206_scripts_parity_all';
+import { THAI_SECTIONS, THAI_STROKE_ORDER } from '../scripts/data/thai-data.js?v=20261206_scripts_parity_all';
+import { VIETNAMESE_SECTIONS, VIETNAMESE_STROKE_ORDER } from '../scripts/data/vietnamese-data.js?v=20261206_scripts_parity_all';
+import { KOREAN_SECTIONS, KOREAN_STROKE_ORDER } from '../scripts/data/korean-data.js?v=20261206_scripts_parity_all';
+import { ARABIC_SECTIONS, ARABIC_STROKE_ORDER } from '../scripts/data/arabic-data.js?v=20261206_scripts_parity_all';
+import { RUSSIAN_SECTIONS, RUSSIAN_STROKE_ORDER } from '../scripts/data/russian-data.js?v=20261206_scripts_parity_all';
+import { GEORGIAN_SECTIONS, GEORGIAN_STROKE_ORDER } from '../scripts/data/georgian-data.js?v=20261206_scripts_parity_all';
 
 const SCRIPT_CONFIGS = {
   hiragana: {
@@ -38,6 +44,72 @@ const SCRIPT_CONFIGS = {
     sections: KHMER_SECTIONS,
     strokeOrderData: KHMER_STROKE_ORDER,
     autoProgressDelay: 1200
+  },
+  thai: {
+    id: 'thai',
+    title: 'อักษรไทย Practice',
+    subtitle: 'Thai Script',
+    flag: '🇹🇭',
+    infoRoute: '/scripts/thai',
+    storagePrefix: 'thai',
+    sections: THAI_SECTIONS,
+    strokeOrderData: THAI_STROKE_ORDER,
+    autoProgressDelay: 1200
+  },
+  vietnamese: {
+    id: 'vietnamese',
+    title: 'Tiếng Việt Practice',
+    subtitle: 'Vietnamese Alphabet',
+    flag: '🇻🇳',
+    infoRoute: '/scripts/vietnamese',
+    storagePrefix: 'vietnamese',
+    sections: VIETNAMESE_SECTIONS,
+    strokeOrderData: VIETNAMESE_STROKE_ORDER,
+    autoProgressDelay: 1000
+  },
+  korean: {
+    id: 'korean',
+    title: '한글 Practice',
+    subtitle: 'Korean Hangul',
+    flag: '🇰🇷',
+    infoRoute: '/scripts/korean',
+    storagePrefix: 'korean',
+    sections: KOREAN_SECTIONS,
+    strokeOrderData: KOREAN_STROKE_ORDER,
+    autoProgressDelay: 1100
+  },
+  arabic: {
+    id: 'arabic',
+    title: 'العربية Practice',
+    subtitle: 'Arabic Script',
+    flag: '🇸🇦',
+    infoRoute: '/scripts/arabic',
+    storagePrefix: 'arabic',
+    sections: ARABIC_SECTIONS,
+    strokeOrderData: ARABIC_STROKE_ORDER,
+    autoProgressDelay: 1100
+  },
+  russian: {
+    id: 'russian',
+    title: 'АБВ Practice',
+    subtitle: 'Russian Cyrillic',
+    flag: '🇷🇺',
+    infoRoute: '/scripts/russian',
+    storagePrefix: 'russian',
+    sections: RUSSIAN_SECTIONS,
+    strokeOrderData: RUSSIAN_STROKE_ORDER,
+    autoProgressDelay: 1000
+  },
+  georgian: {
+    id: 'georgian',
+    title: 'ქართული Practice',
+    subtitle: 'Georgian Mkhedruli',
+    flag: '🇬🇪',
+    infoRoute: '/scripts/georgian',
+    storagePrefix: 'georgian',
+    sections: GEORGIAN_SECTIONS,
+    strokeOrderData: GEORGIAN_STROKE_ORDER,
+    autoProgressDelay: 1000
   }
 };
 
@@ -297,7 +369,8 @@ export function renderScriptPracticeScreen(container, params = {}) {
   function isNearStrokeStart(x, y) {
     const current = allCharacters[currentIndex];
     const strokes = strokeOrderData[current.char];
-    if (!strokes || currentStrokeIndex >= strokes.length) return false;
+    if (!strokes) return true;
+    if (currentStrokeIndex >= strokes.length) return false;
 
     const stroke = strokes[currentStrokeIndex];
     const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -312,7 +385,8 @@ export function renderScriptPracticeScreen(container, params = {}) {
     if (currentStrokePath.length < MIN_STROKE_LENGTH) return true;
     const current = allCharacters[currentIndex];
     const strokes = strokeOrderData[current.char];
-    if (!strokes || currentStrokeIndex >= strokes.length) return false;
+    if (!strokes) return true;
+    if (currentStrokeIndex >= strokes.length) return false;
 
     const stroke = strokes[currentStrokeIndex];
     const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -594,8 +668,8 @@ export function renderScriptPracticeScreen(container, params = {}) {
       svg.setAttribute('class', 'script-ref-svg');
 
       const strokes = strokeOrderData[current.char];
+      const strokeColor = isDarkMode() ? 'rgba(207, 203, 214, 0.22)' : 'rgba(33, 30, 41, 0.14)';
       if (strokes) {
-        const strokeColor = isDarkMode() ? 'rgba(207, 203, 214, 0.22)' : 'rgba(33, 30, 41, 0.14)';
         strokes.forEach(stroke => {
           const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           path.setAttribute('d', stroke.path);
@@ -606,6 +680,17 @@ export function renderScriptPracticeScreen(container, params = {}) {
           path.setAttribute('stroke-linejoin', 'round');
           svg.appendChild(path);
         });
+      } else {
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', '50');
+        text.setAttribute('y', '54');
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('dominant-baseline', 'central');
+        text.setAttribute('font-size', '62');
+        text.setAttribute('font-weight', '600');
+        text.setAttribute('fill', strokeColor);
+        text.textContent = current.displayChar || current.char;
+        svg.appendChild(text);
       }
       refChar.appendChild(svg);
     }

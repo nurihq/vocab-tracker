@@ -55,3 +55,26 @@ export const VIETNAMESE_KEYBOARD_ROWS = {
     ['SHIFT_KEY', 'q', 'r', 't', 'p', 's', 'd', 'g', 'h', 'k', 'l']
   ]
 };
+
+export const VIETNAMESE_SECTIONS = [
+  {
+    id: 'vowels',
+    name: 'Vowels (12)',
+    shortName: 'Vowels',
+    characters: VIETNAMESE_ALPHABET.filter(c => c.type === 'vowel')
+  },
+  {
+    id: 'consonants',
+    name: 'Consonants (17)',
+    shortName: 'Cons.',
+    characters: VIETNAMESE_ALPHABET.filter(c => c.type === 'consonant')
+  },
+  {
+    id: 'tones',
+    name: 'Tone Marks (5)',
+    shortName: 'Tones',
+    characters: VIETNAMESE_ALPHABET.filter(c => c.type === 'sign')
+  }
+];
+
+export const VIETNAMESE_STROKE_ORDER = {};
