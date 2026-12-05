@@ -1,6 +1,6 @@
-import { Auth } from '../api.js?v=20261206_blog_clean_nav';
-import { trackEvent } from '../analytics.js?v=20261206_blog_clean_nav';
-import { navigate } from '../app.js?v=20261206_blog_clean_nav';
+import { Auth } from '../api.js?v=20261206_blog_add_word';
+import { trackEvent } from '../analytics.js?v=20261206_blog_add_word';
+import { navigate } from '../app.js?v=20261206_blog_add_word';
 
 export const BLOG_POSTS = [
   {
@@ -89,7 +89,18 @@ function renderHowItWorksPost(container) {
         </section>
 
         <section class="blog-section">
-          <h2>3. Search, Listen, Reorder, and Move Words</h2>
+          <h2>3. Easy to Add a Word with Auto-Translate</h2>
+          <p>
+            Adding new vocabulary takes seconds. Type a word in your base language and <strong>Auto-Translate</strong> fetches translation options, plays pronunciation audio, and fills in phonetic notes automatically—or switch to <strong>Manual Entry</strong> anytime.
+          </p>
+          <figure class="blog-figure">
+            <img src="/assets/blog/add-word-modal.jpg" alt="Add Word modal showing Auto-Translate mode translating cheerful into Khmer with phonetic notes and audio button" loading="lazy" />
+            <figcaption>Auto-Translate fills in translation candidates, pronunciation audio, and phonetic notes automatically.</figcaption>
+          </figure>
+        </section>
+
+        <section class="blog-section">
+          <h2>4. Search, Listen, Reorder, and Move Words</h2>
           <p>
             Opening a deck gives you a focused list of your words alongside automatic romanised/phonetic breakdowns, instant text-to-speech playback, and a quick <strong>Move to deck</strong> dropdown so words flow naturally from <em>Practicing</em> to <em>Mastered</em>. Hit <strong>Study Deck</strong> at any time to launch flip-card review.
           </p>
@@ -100,7 +111,7 @@ function renderHowItWorksPost(container) {
         </section>
 
         <section class="blog-section">
-          <h2>4. Study Decks with Flippy Flashcards &amp; Hints</h2>
+          <h2>5. Study Decks with Flippy Flashcards &amp; Hints</h2>
           <p>
             Flashcard mode lets you study front-to-back or flip languages at the top, shuffle cards, and toggle inline romanisation hints and character breakdowns right on the card. You can also move a word to another deck without leaving your study session.
           </p>
@@ -111,7 +122,7 @@ function renderHowItWorksPost(container) {
         </section>
 
         <section class="blog-section">
-          <h2>5. Zoom In on Every Character</h2>
+          <h2>6. Zoom In on Every Character</h2>
           <p>
             For scripts like Khmer, tapping a word opens a zoomed breakdown modal. Every consonant, subscript (coeng), and dependent vowel is split into clickable tiles with color-coded series hints and individual audio, making complex clusters easy to read.
           </p>
@@ -122,7 +133,7 @@ function renderHowItWorksPost(container) {
         </section>
 
         <section class="blog-section">
-          <h2>6. Locate Keys on Interactive Script Keyboards</h2>
+          <h2>7. Locate Keys on Interactive Script Keyboards</h2>
           <p>
             When you tap a character—or open a script guide directly—monogenesis highlights the exact keys on an interactive mobile-style keyboard (including Khmer, Japanese Hiragana/Katakana/Kanji, Thai, Vietnamese, Korean, Russian, Georgian, and Arabic).
           </p>
@@ -133,7 +144,7 @@ function renderHowItWorksPost(container) {
         </section>
 
         <section class="blog-section">
-          <h2>7. Practice Writing with Guided Stroke Order</h2>
+          <h2>8. Practice Writing with Guided Stroke Order</h2>
           <p>
             Hit <strong>Practice</strong> to draw each character stroke by stroke. Numbered circles and directional arrows show where each stroke begins and which way to draw, while section progress bars track what you have learned across the entire script.
           </p>

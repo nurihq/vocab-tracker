@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261206_blog_clean_nav';
+import { t } from '../i18n.js?v=20261206_blog_add_word';
 
 export const Modal = {
   activeOverlay: null,
