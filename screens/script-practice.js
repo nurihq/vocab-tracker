@@ -1,15 +1,15 @@
-import { autoTranslateUi } from '../i18n.js?v=20261206_ptr_timeout_fix';
-import { trackEvent } from '../analytics.js?v=20261206_ptr_timeout_fix';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261206_ptr_timeout_fix';
-import { HIRAGANA_SECTIONS, HIRAGANA_STROKE_ORDER } from '../scripts/data/hiragana-data.js?v=20261206_ptr_timeout_fix';
-import { KATAKANA_SECTIONS, KATAKANA_STROKE_ORDER } from '../scripts/data/katakana-data.js?v=20261206_ptr_timeout_fix';
-import { KHMER_SECTIONS, KHMER_STROKE_ORDER } from '../scripts/data/khmer-data.js?v=20261206_ptr_timeout_fix';
-import { THAI_SECTIONS, THAI_STROKE_ORDER } from '../scripts/data/thai-data.js?v=20261206_ptr_timeout_fix';
-import { VIETNAMESE_SECTIONS, VIETNAMESE_STROKE_ORDER } from '../scripts/data/vietnamese-data.js?v=20261206_ptr_timeout_fix';
-import { KOREAN_SECTIONS, KOREAN_STROKE_ORDER } from '../scripts/data/korean-data.js?v=20261206_ptr_timeout_fix';
-import { ARABIC_SECTIONS, ARABIC_STROKE_ORDER } from '../scripts/data/arabic-data.js?v=20261206_ptr_timeout_fix';
-import { RUSSIAN_SECTIONS, RUSSIAN_STROKE_ORDER } from '../scripts/data/russian-data.js?v=20261206_ptr_timeout_fix';
-import { GEORGIAN_SECTIONS, GEORGIAN_STROKE_ORDER } from '../scripts/data/georgian-data.js?v=20261206_ptr_timeout_fix';
+import { autoTranslateUi } from '../i18n.js?v=20261206_fix_contact_form_origin';
+import { trackEvent } from '../analytics.js?v=20261206_fix_contact_form_origin';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261206_fix_contact_form_origin';
+import { HIRAGANA_SECTIONS, HIRAGANA_STROKE_ORDER } from '../scripts/data/hiragana-data.js?v=20261206_fix_contact_form_origin';
+import { KATAKANA_SECTIONS, KATAKANA_STROKE_ORDER } from '../scripts/data/katakana-data.js?v=20261206_fix_contact_form_origin';
+import { KHMER_SECTIONS, KHMER_STROKE_ORDER } from '../scripts/data/khmer-data.js?v=20261206_fix_contact_form_origin';
+import { THAI_SECTIONS, THAI_STROKE_ORDER } from '../scripts/data/thai-data.js?v=20261206_fix_contact_form_origin';
+import { VIETNAMESE_SECTIONS, VIETNAMESE_STROKE_ORDER } from '../scripts/data/vietnamese-data.js?v=20261206_fix_contact_form_origin';
+import { KOREAN_SECTIONS, KOREAN_STROKE_ORDER } from '../scripts/data/korean-data.js?v=20261206_fix_contact_form_origin';
+import { ARABIC_SECTIONS, ARABIC_STROKE_ORDER } from '../scripts/data/arabic-data.js?v=20261206_fix_contact_form_origin';
+import { RUSSIAN_SECTIONS, RUSSIAN_STROKE_ORDER } from '../scripts/data/russian-data.js?v=20261206_fix_contact_form_origin';
+import { GEORGIAN_SECTIONS, GEORGIAN_STROKE_ORDER } from '../scripts/data/georgian-data.js?v=20261206_fix_contact_form_origin';
 
 const SCRIPT_CONFIGS = {
   hiragana: {

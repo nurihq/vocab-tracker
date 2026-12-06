@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_ptr_timeout_fix';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261206_ptr_timeout_fix';
-import { Api, getLocalStore } from '../api.js?v=20261206_ptr_timeout_fix';
-import { Modal } from '../components/modal.js?v=20261206_ptr_timeout_fix';
-import { trackEvent } from '../analytics.js?v=20261206_ptr_timeout_fix';
-import { navigate } from '../app.js?v=20261206_ptr_timeout_fix';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261206_ptr_timeout_fix';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_fix_contact_form_origin';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261206_fix_contact_form_origin';
+import { Api, getLocalStore } from '../api.js?v=20261206_fix_contact_form_origin';
+import { Modal } from '../components/modal.js?v=20261206_fix_contact_form_origin';
+import { trackEvent } from '../analytics.js?v=20261206_fix_contact_form_origin';
+import { navigate } from '../app.js?v=20261206_fix_contact_form_origin';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261206_fix_contact_form_origin';
 
 export function renderDecksScreen(container, params = {}) {
   const langCode = params.code || 'ja';

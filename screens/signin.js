@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261206_ptr_timeout_fix';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_ptr_timeout_fix';
-import { Auth, Api } from '../api.js?v=20261206_ptr_timeout_fix';
-import { trackEvent } from '../analytics.js?v=20261206_ptr_timeout_fix';
-import { navigate } from '../app.js?v=20261206_ptr_timeout_fix';
+import { CONFIG } from '../config.js?v=20261206_fix_contact_form_origin';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_fix_contact_form_origin';
+import { Auth, Api } from '../api.js?v=20261206_fix_contact_form_origin';
+import { trackEvent } from '../analytics.js?v=20261206_fix_contact_form_origin';
+import { navigate } from '../app.js?v=20261206_fix_contact_form_origin';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();

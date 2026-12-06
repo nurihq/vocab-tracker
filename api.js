@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261206_ptr_timeout_fix';
-import { getI18nBaseLang } from './i18n.js?v=20261206_ptr_timeout_fix';
+import { CONFIG } from './config.js?v=20261206_fix_contact_form_origin';
+import { getI18nBaseLang } from './i18n.js?v=20261206_fix_contact_form_origin';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;

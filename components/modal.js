@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261206_ptr_timeout_fix';
+import { t } from '../i18n.js?v=20261206_fix_contact_form_origin';
 
 export const Modal = {
   activeOverlay: null,

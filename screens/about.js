@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261206_ptr_timeout_fix';
-import { Auth } from '../api.js?v=20261206_ptr_timeout_fix';
-import { trackEvent } from '../analytics.js?v=20261206_ptr_timeout_fix';
-import { navigate } from '../app.js?v=20261206_ptr_timeout_fix';
+import { t, autoTranslateUi } from '../i18n.js?v=20261206_fix_contact_form_origin';
+import { Auth } from '../api.js?v=20261206_fix_contact_form_origin';
+import { trackEvent } from '../analytics.js?v=20261206_fix_contact_form_origin';
+import { navigate } from '../app.js?v=20261206_fix_contact_form_origin';
 
 const CONTACT_ENDPOINT = 'https://5osdsd7re7htcmddembdmucjv40ikqlo.lambda-url.us-east-1.on.aws/';
 const CONTACT_DOMAIN = 'monogenesis.org';
@@ -183,6 +183,8 @@ export function renderAboutScreen(container) {
             <input type="hidden" name="_redirect" value="https://${CONTACT_DOMAIN}/?contact=success#/about" />
             <input type="hidden" name="_subject" value="New message from monogenesis" />
 
+            <p id="about-contact-error" style="display: none; color: var(--accent-red, #ef4444); font-size: 0.85rem; margin: 0 0 0.5rem;"></p>
+
             <button type="submit" class="btn btn-primary about-submit" id="submitBtn">Send message</button>
           </form>
         </div>
@@ -229,13 +231,81 @@ export function renderAboutScreen(container) {
   };
   window.addEventListener('monogenesis-open-contact', onOpenContactEvent);
 
-  contactForm?.addEventListener('submit', () => {
+  const emailInput = contactForm?.querySelector('input[name="email"]');
+  const errorEl = container.querySelector('#about-contact-error');
+  emailInput?.addEventListener('input', () => {
+    emailInput.setCustomValidity('');
+  });
+
+  contactForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (errorEl) {
+      errorEl.style.display = 'none';
+      errorEl.textContent = '';
+    }
+
+    const formData = new FormData(contactForm);
+    const name = String(formData.get('name') || '').trim();
+    const email = String(formData.get('email') || '').trim();
+    const subject = String(formData.get('subject') || 'general').trim();
+    const message = String(formData.get('message') || '').trim();
+    const websiteUrl = String(formData.get('website_url') || '');
+
+    if (emailInput && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      emailInput.setCustomValidity('Please enter a valid email address (e.g. jane@example.com).');
+      emailInput.reportValidity();
+      return;
+    }
+
     const btn = container.querySelector('#submitBtn');
     if (btn) {
       btn.textContent = 'Sending…';
       btn.disabled = true;
     }
     trackEvent('about_contact_submit');
+
+    try {
+      // Submit via CORS fetch with referrerPolicy: 'origin' so browsers send the real
+      // Origin and Referer headers despite <meta name="referrer" content="no-referrer">
+      // (which is needed for Google TTS).
+      const res = await fetch(CONTACT_ENDPOINT, {
+        method: 'POST',
+        mode: 'cors',
+        referrerPolicy: 'origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          subject,
+          message,
+          website_url: websiteUrl,
+          domain: CONTACT_DOMAIN,
+          _subject: 'New message from monogenesis'
+        })
+      });
+
+      if (!res.ok) {
+        throw new Error(`Request failed (${res.status})`);
+      }
+
+      contactForm.reset();
+      closeContact();
+      if (successBackdrop) successBackdrop.hidden = false;
+    } catch (err) {
+      console.error('Contact form submission failed:', err);
+      if (errorEl) {
+        errorEl.textContent = 'Sorry, could not send your message. Please try again.';
+        errorEl.style.display = 'block';
+      }
+    } finally {
+      if (btn) {
+        btn.textContent = 'Send message';
+        btn.disabled = false;
+      }
+    }
   });
 
   const urlParams = new URLSearchParams(window.location.search);

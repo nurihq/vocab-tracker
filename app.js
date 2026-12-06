@@ -1,24 +1,24 @@
-import { Navbar } from './components/navbar.js?v=20261206_ptr_timeout_fix';
-import { Modal } from './components/modal.js?v=20261206_ptr_timeout_fix';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261206_ptr_timeout_fix';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261206_ptr_timeout_fix';
-import { setI18nBaseLang } from './i18n.js?v=20261206_ptr_timeout_fix';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261206_ptr_timeout_fix';
-import { trackPageView, trackEvent } from './analytics.js?v=20261206_ptr_timeout_fix';
+import { Navbar } from './components/navbar.js?v=20261206_fix_contact_form_origin';
+import { Modal } from './components/modal.js?v=20261206_fix_contact_form_origin';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261206_fix_contact_form_origin';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261206_fix_contact_form_origin';
+import { setI18nBaseLang } from './i18n.js?v=20261206_fix_contact_form_origin';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261206_fix_contact_form_origin';
+import { trackPageView, trackEvent } from './analytics.js?v=20261206_fix_contact_form_origin';
 
-import { renderHomeScreen } from './screens/home.js?v=20261206_ptr_timeout_fix';
-import { renderSignInScreen } from './screens/signin.js?v=20261206_ptr_timeout_fix';
-import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261206_ptr_timeout_fix';
-import { renderDecksScreen } from './screens/decks.js?v=20261206_ptr_timeout_fix';
-import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261206_ptr_timeout_fix';
-import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261206_ptr_timeout_fix';
-import { renderAboutScreen } from './screens/about.js?v=20261206_ptr_timeout_fix';
-import { renderBlogScreen } from './screens/blog.js?v=20261206_ptr_timeout_fix';
-import { renderScriptsScreen } from './screens/scripts.js?v=20261206_ptr_timeout_fix';
-import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261206_ptr_timeout_fix';
-import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261206_ptr_timeout_fix';
-import { renderKanjiHubScreen, renderKanjiDeckScreen, renderKanjiFlashcardsScreen, renderKanjiPracticeScreen } from './screens/kanji.js?v=20261206_ptr_timeout_fix';
-import { renderSettingsScreen } from './screens/settings.js?v=20261206_ptr_timeout_fix';
+import { renderHomeScreen } from './screens/home.js?v=20261206_fix_contact_form_origin';
+import { renderSignInScreen } from './screens/signin.js?v=20261206_fix_contact_form_origin';
+import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261206_fix_contact_form_origin';
+import { renderDecksScreen } from './screens/decks.js?v=20261206_fix_contact_form_origin';
+import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261206_fix_contact_form_origin';
+import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261206_fix_contact_form_origin';
+import { renderAboutScreen } from './screens/about.js?v=20261206_fix_contact_form_origin';
+import { renderBlogScreen } from './screens/blog.js?v=20261206_fix_contact_form_origin';
+import { renderScriptsScreen } from './screens/scripts.js?v=20261206_fix_contact_form_origin';
+import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261206_fix_contact_form_origin';
+import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261206_fix_contact_form_origin';
+import { renderKanjiHubScreen, renderKanjiDeckScreen, renderKanjiFlashcardsScreen, renderKanjiPracticeScreen } from './screens/kanji.js?v=20261206_fix_contact_form_origin';
+import { renderSettingsScreen } from './screens/settings.js?v=20261206_fix_contact_form_origin';
 
 const routeHistory = [];
 

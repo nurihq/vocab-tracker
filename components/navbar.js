@@ -1,8 +1,8 @@
-import { LANGUAGES } from '../languages.js?v=20261206_ptr_timeout_fix';
-import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_ptr_timeout_fix';
-import { Auth, Api } from '../api.js?v=20261206_ptr_timeout_fix';
-import { trackEvent } from '../analytics.js?v=20261206_ptr_timeout_fix';
-import { navigate, navigateBack } from '../app.js?v=20261206_ptr_timeout_fix';
+import { LANGUAGES } from '../languages.js?v=20261206_fix_contact_form_origin';
+import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_fix_contact_form_origin';
+import { Auth, Api } from '../api.js?v=20261206_fix_contact_form_origin';
+import { trackEvent } from '../analytics.js?v=20261206_fix_contact_form_origin';
+import { navigate, navigateBack } from '../app.js?v=20261206_fix_contact_form_origin';
 
 export class Navbar {
   constructor(onBaseLangChange, onThemeChange, onSignOut) {
