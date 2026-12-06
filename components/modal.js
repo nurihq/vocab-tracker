@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261206_mobile_flag_lang';
+import { t } from '../i18n.js?v=20261206_ptr_timeout_fix';
 
 export const Modal = {
   activeOverlay: null,

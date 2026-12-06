@@ -1,6 +1,6 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_mobile_flag_lang';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261206_mobile_flag_lang';
-import { trackEvent } from '../analytics.js?v=20261206_mobile_flag_lang';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_ptr_timeout_fix';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261206_ptr_timeout_fix';
+import { trackEvent } from '../analytics.js?v=20261206_ptr_timeout_fix';
 
 const SCRIPT_LANGUAGES = [
   { code: 'ja', href: '/scripts/japanese', defaultName: 'Japanese', defaultNative: '日本語', defaultFlag: '🇯🇵' },

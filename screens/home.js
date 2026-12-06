@@ -1,8 +1,8 @@
-import { t, getI18nBaseLang, fetchLiveTranslation, autoTranslateUi } from '../i18n.js?v=20261206_mobile_flag_lang';
-import { getLanguageByCode, getLocalizedLanguageName, getLanguageGreeting, formatStudyTextHtml } from '../languages.js?v=20261206_mobile_flag_lang';
-import { Auth, Api, getRecentStudyLanguages, recordLanguageUsage } from '../api.js?v=20261206_mobile_flag_lang';
-import { trackEvent } from '../analytics.js?v=20261206_mobile_flag_lang';
-import { navigate } from '../app.js?v=20261206_mobile_flag_lang';
+import { t, getI18nBaseLang, fetchLiveTranslation, autoTranslateUi } from '../i18n.js?v=20261206_ptr_timeout_fix';
+import { getLanguageByCode, getLocalizedLanguageName, getLanguageGreeting, formatStudyTextHtml } from '../languages.js?v=20261206_ptr_timeout_fix';
+import { Auth, Api, getRecentStudyLanguages, recordLanguageUsage } from '../api.js?v=20261206_ptr_timeout_fix';
+import { trackEvent } from '../analytics.js?v=20261206_ptr_timeout_fix';
+import { navigate } from '../app.js?v=20261206_ptr_timeout_fix';
 
 export function renderHomeScreen(container) {
   const mountToken = Symbol('home-screen');

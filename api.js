@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261206_mobile_flag_lang';
-import { getI18nBaseLang } from './i18n.js?v=20261206_mobile_flag_lang';
+import { CONFIG } from './config.js?v=20261206_ptr_timeout_fix';
+import { getI18nBaseLang } from './i18n.js?v=20261206_ptr_timeout_fix';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -1011,11 +1011,20 @@ async function fetchWithAuth(url, options = {}) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const response = await fetch(url, {
-    cache: options.cache || 'no-store',
-    ...options,
-    headers
-  });
+  const controller = (!options.signal && typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timeoutId = controller ? setTimeout(() => controller.abort(), 12000) : null;
+
+  let response;
+  try {
+    response = await fetch(url, {
+      cache: options.cache || 'no-store',
+      ...options,
+      headers,
+      ...(controller ? { signal: controller.signal } : {})
+    });
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+  }
 
   if (response.status === 401) {
     Auth.signOut();

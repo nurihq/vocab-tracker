@@ -1,16 +1,16 @@
-import { autoTranslateUi } from '../i18n.js?v=20261206_mobile_flag_lang';
-import { trackEvent } from '../analytics.js?v=20261206_mobile_flag_lang';
-import { navigate } from '../app.js?v=20261206_mobile_flag_lang';
-import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261206_mobile_flag_lang';
-import { HIRAGANA_SECTIONS } from '../scripts/data/hiragana-data.js?v=20261206_mobile_flag_lang';
-import { KATAKANA_SECTIONS } from '../scripts/data/katakana-data.js?v=20261206_mobile_flag_lang';
-import { KHMER_SECTIONS } from '../scripts/data/khmer-data.js?v=20261206_mobile_flag_lang';
-import { RUSSIAN_ALPHABET, RUSSIAN_CHAR_LOOKUP, RUSSIAN_KEYBOARD_ROWS } from '../scripts/data/russian-data.js?v=20261206_mobile_flag_lang';
-import { GEORGIAN_ALPHABET, GEORGIAN_CHAR_LOOKUP, GEORGIAN_KEYBOARD_ROWS } from '../scripts/data/georgian-data.js?v=20261206_mobile_flag_lang';
-import { THAI_ALPHABET, THAI_CHAR_LOOKUP, THAI_KEYBOARD_ROWS } from '../scripts/data/thai-data.js?v=20261206_mobile_flag_lang';
-import { VIETNAMESE_ALPHABET, VIETNAMESE_CHAR_LOOKUP, VIETNAMESE_KEYBOARD_ROWS } from '../scripts/data/vietnamese-data.js?v=20261206_mobile_flag_lang';
-import { KOREAN_ALPHABET, KOREAN_CHAR_LOOKUP, KOREAN_KEYBOARD_ROWS } from '../scripts/data/korean-data.js?v=20261206_mobile_flag_lang';
-import { ARABIC_ALPHABET, ARABIC_CHAR_LOOKUP, ARABIC_KEYBOARD_ROWS } from '../scripts/data/arabic-data.js?v=20261206_mobile_flag_lang';
+import { autoTranslateUi } from '../i18n.js?v=20261206_ptr_timeout_fix';
+import { trackEvent } from '../analytics.js?v=20261206_ptr_timeout_fix';
+import { navigate } from '../app.js?v=20261206_ptr_timeout_fix';
+import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261206_ptr_timeout_fix';
+import { HIRAGANA_SECTIONS } from '../scripts/data/hiragana-data.js?v=20261206_ptr_timeout_fix';
+import { KATAKANA_SECTIONS } from '../scripts/data/katakana-data.js?v=20261206_ptr_timeout_fix';
+import { KHMER_SECTIONS } from '../scripts/data/khmer-data.js?v=20261206_ptr_timeout_fix';
+import { RUSSIAN_ALPHABET, RUSSIAN_CHAR_LOOKUP, RUSSIAN_KEYBOARD_ROWS } from '../scripts/data/russian-data.js?v=20261206_ptr_timeout_fix';
+import { GEORGIAN_ALPHABET, GEORGIAN_CHAR_LOOKUP, GEORGIAN_KEYBOARD_ROWS } from '../scripts/data/georgian-data.js?v=20261206_ptr_timeout_fix';
+import { THAI_ALPHABET, THAI_CHAR_LOOKUP, THAI_KEYBOARD_ROWS } from '../scripts/data/thai-data.js?v=20261206_ptr_timeout_fix';
+import { VIETNAMESE_ALPHABET, VIETNAMESE_CHAR_LOOKUP, VIETNAMESE_KEYBOARD_ROWS } from '../scripts/data/vietnamese-data.js?v=20261206_ptr_timeout_fix';
+import { KOREAN_ALPHABET, KOREAN_CHAR_LOOKUP, KOREAN_KEYBOARD_ROWS } from '../scripts/data/korean-data.js?v=20261206_ptr_timeout_fix';
+import { ARABIC_ALPHABET, ARABIC_CHAR_LOOKUP, ARABIC_KEYBOARD_ROWS } from '../scripts/data/arabic-data.js?v=20261206_ptr_timeout_fix';
 
 // ============================================================================
 // KHMER CHARACTER METADATA (Consonants + Subscripts + Dependent & Indep Vowels)

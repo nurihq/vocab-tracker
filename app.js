@@ -1,24 +1,24 @@
-import { Navbar } from './components/navbar.js?v=20261206_mobile_flag_lang';
-import { Modal } from './components/modal.js?v=20261206_mobile_flag_lang';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261206_mobile_flag_lang';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261206_mobile_flag_lang';
-import { setI18nBaseLang } from './i18n.js?v=20261206_mobile_flag_lang';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261206_mobile_flag_lang';
-import { trackPageView, trackEvent } from './analytics.js?v=20261206_mobile_flag_lang';
+import { Navbar } from './components/navbar.js?v=20261206_ptr_timeout_fix';
+import { Modal } from './components/modal.js?v=20261206_ptr_timeout_fix';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261206_ptr_timeout_fix';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261206_ptr_timeout_fix';
+import { setI18nBaseLang } from './i18n.js?v=20261206_ptr_timeout_fix';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261206_ptr_timeout_fix';
+import { trackPageView, trackEvent } from './analytics.js?v=20261206_ptr_timeout_fix';
 
-import { renderHomeScreen } from './screens/home.js?v=20261206_mobile_flag_lang';
-import { renderSignInScreen } from './screens/signin.js?v=20261206_mobile_flag_lang';
-import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261206_mobile_flag_lang';
-import { renderDecksScreen } from './screens/decks.js?v=20261206_mobile_flag_lang';
-import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261206_mobile_flag_lang';
-import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261206_mobile_flag_lang';
-import { renderAboutScreen } from './screens/about.js?v=20261206_mobile_flag_lang';
-import { renderBlogScreen } from './screens/blog.js?v=20261206_mobile_flag_lang';
-import { renderScriptsScreen } from './screens/scripts.js?v=20261206_mobile_flag_lang';
-import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261206_mobile_flag_lang';
-import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261206_mobile_flag_lang';
-import { renderKanjiHubScreen, renderKanjiDeckScreen, renderKanjiFlashcardsScreen, renderKanjiPracticeScreen } from './screens/kanji.js?v=20261206_mobile_flag_lang';
-import { renderSettingsScreen } from './screens/settings.js?v=20261206_mobile_flag_lang';
+import { renderHomeScreen } from './screens/home.js?v=20261206_ptr_timeout_fix';
+import { renderSignInScreen } from './screens/signin.js?v=20261206_ptr_timeout_fix';
+import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261206_ptr_timeout_fix';
+import { renderDecksScreen } from './screens/decks.js?v=20261206_ptr_timeout_fix';
+import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261206_ptr_timeout_fix';
+import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261206_ptr_timeout_fix';
+import { renderAboutScreen } from './screens/about.js?v=20261206_ptr_timeout_fix';
+import { renderBlogScreen } from './screens/blog.js?v=20261206_ptr_timeout_fix';
+import { renderScriptsScreen } from './screens/scripts.js?v=20261206_ptr_timeout_fix';
+import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261206_ptr_timeout_fix';
+import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261206_ptr_timeout_fix';
+import { renderKanjiHubScreen, renderKanjiDeckScreen, renderKanjiFlashcardsScreen, renderKanjiPracticeScreen } from './screens/kanji.js?v=20261206_ptr_timeout_fix';
+import { renderSettingsScreen } from './screens/settings.js?v=20261206_ptr_timeout_fix';
 
 const routeHistory = [];
 

@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_mobile_flag_lang';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261206_mobile_flag_lang';
-import { Api, getLocalStore } from '../api.js?v=20261206_mobile_flag_lang';
-import { Modal } from '../components/modal.js?v=20261206_mobile_flag_lang';
-import { trackEvent } from '../analytics.js?v=20261206_mobile_flag_lang';
-import { navigate } from '../app.js?v=20261206_mobile_flag_lang';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261206_mobile_flag_lang';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_ptr_timeout_fix';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261206_ptr_timeout_fix';
+import { Api, getLocalStore } from '../api.js?v=20261206_ptr_timeout_fix';
+import { Modal } from '../components/modal.js?v=20261206_ptr_timeout_fix';
+import { trackEvent } from '../analytics.js?v=20261206_ptr_timeout_fix';
+import { navigate } from '../app.js?v=20261206_ptr_timeout_fix';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261206_ptr_timeout_fix';
 
 export function renderDecksScreen(container, params = {}) {
   const langCode = params.code || 'ja';

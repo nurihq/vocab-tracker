@@ -158,38 +158,47 @@ export function setupPullToRefresh({ onRefresh }) {
       isTriggered = false;
 
       // Pin indicator during refresh
+      ptrEl.classList.remove('is-ready');
       ptrEl.classList.add('is-refreshing');
       ptrEl.style.transform = 'translate3d(-50%, 65px, 0)';
       ptrEl.style.opacity = '1';
       if (ptrText) ptrText.textContent = 'Refreshing...';
 
       const startTime = Date.now();
+      let timedOut = false;
       try {
         if (typeof onRefresh === 'function') {
-          await onRefresh();
+          await Promise.race([
+            Promise.resolve().then(() => onRefresh()),
+            new Promise((resolve) => setTimeout(() => {
+              timedOut = true;
+              resolve();
+            }, 6000))
+          ]);
         }
+
+        // Ensure minimum 500ms so animation feels natural and not a jarring flash
+        const elapsed = Date.now() - startTime;
+        if (elapsed < 500) {
+          await new Promise(r => setTimeout(r, 500 - elapsed));
+        }
+
+        // Show success
+        ptrEl.classList.remove('is-refreshing');
+        ptrEl.classList.add('is-done');
+        if (ptrText) ptrText.textContent = timedOut ? '✓ Syncing in background' : '✓ Updated!';
+        try {
+          if (navigator.vibrate) navigator.vibrate(20);
+        } catch (_) {}
       } catch (err) {
         console.warn('Pull-to-refresh error:', err);
+        ptrEl.classList.remove('is-refreshing');
+      } finally {
+        setTimeout(() => {
+          isRefreshing = false;
+          resetIndicator(true);
+        }, 450);
       }
-
-      // Ensure minimum 500ms so animation feels natural and not a jarring flash
-      const elapsed = Date.now() - startTime;
-      if (elapsed < 500) {
-        await new Promise(r => setTimeout(r, 500 - elapsed));
-      }
-
-      // Show success
-      ptrEl.classList.remove('is-refreshing');
-      ptrEl.classList.add('is-done');
-      if (ptrText) ptrText.textContent = '✓ Updated!';
-      try {
-        if (navigator.vibrate) navigator.vibrate(20);
-      } catch (_) {}
-
-      setTimeout(() => {
-        isRefreshing = false;
-        resetIndicator(true);
-      }, 450);
     } else {
       resetIndicator(true);
     }
