@@ -1,8 +1,8 @@
-import { LANGUAGES } from '../languages.js?v=20261206_about_contact_modal';
-import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_about_contact_modal';
-import { Auth, Api } from '../api.js?v=20261206_about_contact_modal';
-import { trackEvent } from '../analytics.js?v=20261206_about_contact_modal';
-import { navigate, navigateBack } from '../app.js?v=20261206_about_contact_modal';
+import { LANGUAGES } from '../languages.js?v=20261206_mobile_flag_lang';
+import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_mobile_flag_lang';
+import { Auth, Api } from '../api.js?v=20261206_mobile_flag_lang';
+import { trackEvent } from '../analytics.js?v=20261206_mobile_flag_lang';
+import { navigate, navigateBack } from '../app.js?v=20261206_mobile_flag_lang';
 
 export class Navbar {
   constructor(onBaseLangChange, onThemeChange, onSignOut) {
@@ -168,6 +168,7 @@ export class Navbar {
     const isAuthed = Auth.isAuthenticated();
     const user = isAuthed ? Auth.getUser() : null;
     const currentBase = getI18nBaseLang();
+    const currentBaseLangObj = LANGUAGES.find(l => l.code === currentBase) || LANGUAGES[0];
     const backInfo = this.getNavBackInfo(currentRoute);
     const cleanPath = (currentRoute || '').replace(/^#/, '') || '/';
     const isHomeScreen = cleanPath === '/' || cleanPath === '';
@@ -241,6 +242,7 @@ export class Navbar {
           ` : ''}
 
           <div class="base-lang-wrapper" title="${t('baseLanguage')}">
+            <span class="base-lang-flag-badge" aria-hidden="true">${currentBaseLangObj?.flag || '🌐'}</span>
             <select class="base-lang-select" id="base-lang-select">
               ${LANGUAGES.map(l => `
                 <option value="${l.code}" ${l.code === currentBase ? 'selected' : ''}>

@@ -1,6 +1,6 @@
-import { Auth } from '../api.js?v=20261206_about_contact_modal';
-import { trackEvent } from '../analytics.js?v=20261206_about_contact_modal';
-import { navigate } from '../app.js?v=20261206_about_contact_modal';
+import { Auth } from '../api.js?v=20261206_mobile_flag_lang';
+import { trackEvent } from '../analytics.js?v=20261206_mobile_flag_lang';
+import { navigate } from '../app.js?v=20261206_mobile_flag_lang';
 
 export const BLOG_POSTS = [
   {

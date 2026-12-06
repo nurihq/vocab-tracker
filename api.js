@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261206_about_contact_modal';
-import { getI18nBaseLang } from './i18n.js?v=20261206_about_contact_modal';
+import { CONFIG } from './config.js?v=20261206_mobile_flag_lang';
+import { getI18nBaseLang } from './i18n.js?v=20261206_mobile_flag_lang';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;

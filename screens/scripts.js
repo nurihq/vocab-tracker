@@ -1,6 +1,6 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_about_contact_modal';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261206_about_contact_modal';
-import { trackEvent } from '../analytics.js?v=20261206_about_contact_modal';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_mobile_flag_lang';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261206_mobile_flag_lang';
+import { trackEvent } from '../analytics.js?v=20261206_mobile_flag_lang';
 
 const SCRIPT_LANGUAGES = [
   { code: 'ja', href: '/scripts/japanese', defaultName: 'Japanese', defaultNative: '日本語', defaultFlag: '🇯🇵' },

@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261206_about_contact_modal';
+import { t } from '../i18n.js?v=20261206_mobile_flag_lang';
 
 export const Modal = {
   activeOverlay: null,
