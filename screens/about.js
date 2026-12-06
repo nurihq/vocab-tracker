@@ -1,7 +1,10 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261206_blog_add_word';
-import { Auth } from '../api.js?v=20261206_blog_add_word';
-import { trackEvent } from '../analytics.js?v=20261206_blog_add_word';
-import { navigate } from '../app.js?v=20261206_blog_add_word';
+import { t, autoTranslateUi } from '../i18n.js?v=20261206_about_contact_modal';
+import { Auth } from '../api.js?v=20261206_about_contact_modal';
+import { trackEvent } from '../analytics.js?v=20261206_about_contact_modal';
+import { navigate } from '../app.js?v=20261206_about_contact_modal';
+
+const CONTACT_ENDPOINT = 'https://5osdsd7re7htcmddembdmucjv40ikqlo.lambda-url.us-east-1.on.aws/';
+const CONTACT_DOMAIN = 'monogenesis.org';
 
 export function renderAboutScreen(container) {
   const isAuthed = Auth.isAuthenticated();
@@ -139,10 +142,107 @@ export function renderAboutScreen(container) {
           <span>→</span>
         </button>
       </div>
+
+      <!-- Contact modal (shared Lambda-backed form-mailer) -->
+      <div class="about-modal-backdrop" id="about-contact-backdrop" hidden>
+        <div class="about-modal" role="dialog" aria-modal="true" aria-labelledby="about-contact-title">
+          <div class="about-modal-header">
+            <h2 id="about-contact-title">Contact Us</h2>
+            <button type="button" class="about-modal-close" id="about-contact-close" aria-label="Close">✕</button>
+          </div>
+          <form class="about-form" id="contactForm" action="${CONTACT_ENDPOINT}" method="POST">
+            <label class="about-field">
+              <span>Your name</span>
+              <input type="text" name="name" placeholder="Jane Smith" required />
+            </label>
+            <label class="about-field">
+              <span>Email address</span>
+              <input type="email" name="email" placeholder="jane@example.com" required />
+            </label>
+            <label class="about-field">
+              <span>Topic</span>
+              <select name="subject">
+                <option value="general" selected>General question</option>
+                <option value="feedback">Feedback or idea</option>
+                <option value="bug">Something is not working</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+            <label class="about-field">
+              <span>Message</span>
+              <textarea name="message" rows="5" placeholder="Your message" required></textarea>
+            </label>
+
+            <!-- HONEYPOT (anti-spam) -->
+            <div style="display:none;" aria-hidden="true">
+              <label for="website_url">Leave this field blank</label>
+              <input type="text" name="website_url" id="website_url" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <input type="hidden" name="domain" value="${CONTACT_DOMAIN}" />
+            <input type="hidden" name="_redirect" value="https://${CONTACT_DOMAIN}/?contact=success#/about" />
+            <input type="hidden" name="_subject" value="New message from monogenesis" />
+
+            <button type="submit" class="btn btn-primary about-submit" id="submitBtn">Send message</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Contact Success modal -->
+      <div class="about-modal-backdrop" id="about-success-backdrop" hidden>
+        <div class="about-modal about-modal-small" role="dialog" aria-modal="true" aria-labelledby="about-success-title">
+          <h2 id="about-success-title">Thank you</h2>
+          <p>Your message is on its way. Thank you for reaching out.</p>
+          <button type="button" class="btn btn-primary" id="about-success-close">Close</button>
+        </div>
+      </div>
     </div>
   `;
 
   autoTranslateUi(container);
+
+  const contactBackdrop = container.querySelector('#about-contact-backdrop');
+  const successBackdrop = container.querySelector('#about-success-backdrop');
+  const contactForm = container.querySelector('#contactForm');
+
+  const openContact = () => {
+    if (!contactBackdrop) return;
+    contactBackdrop.hidden = false;
+    trackEvent('about_contact_open');
+    const first = contactForm?.querySelector('input[name="name"]');
+    if (first) first.focus();
+  };
+  const closeContact = () => { if (contactBackdrop) contactBackdrop.hidden = true; };
+  const closeSuccess = () => { if (successBackdrop) successBackdrop.hidden = true; };
+
+  container.querySelector('#about-contact-close')?.addEventListener('click', closeContact);
+  contactBackdrop?.addEventListener('click', (e) => { if (e.target === contactBackdrop) closeContact(); });
+  container.querySelector('#about-success-close')?.addEventListener('click', closeSuccess);
+  successBackdrop?.addEventListener('click', (e) => { if (e.target === successBackdrop) closeSuccess(); });
+
+  const onOpenContactEvent = () => {
+    if (!document.body.contains(contactBackdrop)) {
+      window.removeEventListener('monogenesis-open-contact', onOpenContactEvent);
+      return;
+    }
+    openContact();
+  };
+  window.addEventListener('monogenesis-open-contact', onOpenContactEvent);
+
+  contactForm?.addEventListener('submit', () => {
+    const btn = container.querySelector('#submitBtn');
+    if (btn) {
+      btn.textContent = 'Sending…';
+      btn.disabled = true;
+    }
+    trackEvent('about_contact_submit');
+  });
+
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('contact') === 'success' || window.location.hash.includes('#success')) {
+    if (successBackdrop) successBackdrop.hidden = false;
+    window.history.replaceState(null, '', '/#/about');
+  }
 
   const startBtn = container.querySelector('#about-start-btn');
   if (startBtn) {

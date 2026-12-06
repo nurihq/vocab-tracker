@@ -1,8 +1,8 @@
-import { t, getI18nBaseLang, fetchLiveTranslation, autoTranslateUi } from '../i18n.js?v=20261206_blog_add_word';
-import { getLanguageByCode, getLocalizedLanguageName, getLanguageGreeting, formatStudyTextHtml } from '../languages.js?v=20261206_blog_add_word';
-import { Auth, Api, getRecentStudyLanguages, recordLanguageUsage } from '../api.js?v=20261206_blog_add_word';
-import { trackEvent } from '../analytics.js?v=20261206_blog_add_word';
-import { navigate } from '../app.js?v=20261206_blog_add_word';
+import { t, getI18nBaseLang, fetchLiveTranslation, autoTranslateUi } from '../i18n.js?v=20261206_about_contact_modal';
+import { getLanguageByCode, getLocalizedLanguageName, getLanguageGreeting, formatStudyTextHtml } from '../languages.js?v=20261206_about_contact_modal';
+import { Auth, Api, getRecentStudyLanguages, recordLanguageUsage } from '../api.js?v=20261206_about_contact_modal';
+import { trackEvent } from '../analytics.js?v=20261206_about_contact_modal';
+import { navigate } from '../app.js?v=20261206_about_contact_modal';
 
 export function renderHomeScreen(container) {
   const mountToken = Symbol('home-screen');

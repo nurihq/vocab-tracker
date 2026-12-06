@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261206_blog_add_word';
+import { t } from '../i18n.js?v=20261206_about_contact_modal';
 
 export const Modal = {
   activeOverlay: null,

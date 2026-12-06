@@ -1,8 +1,8 @@
-import { LANGUAGES } from '../languages.js?v=20261206_blog_add_word';
-import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_blog_add_word';
-import { Auth, Api } from '../api.js?v=20261206_blog_add_word';
-import { trackEvent } from '../analytics.js?v=20261206_blog_add_word';
-import { navigate, navigateBack } from '../app.js?v=20261206_blog_add_word';
+import { LANGUAGES } from '../languages.js?v=20261206_about_contact_modal';
+import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_about_contact_modal';
+import { Auth, Api } from '../api.js?v=20261206_about_contact_modal';
+import { trackEvent } from '../analytics.js?v=20261206_about_contact_modal';
+import { navigate, navigateBack } from '../app.js?v=20261206_about_contact_modal';
 
 export class Navbar {
   constructor(onBaseLangChange, onThemeChange, onSignOut) {
@@ -230,6 +230,14 @@ export class Navbar {
               </svg>
               <span class="nav-about-text">Blog</span>
             </a>
+
+            <button type="button" class="nav-about-btn" id="nav-contact-btn" title="Contact Us">
+              <svg class="nav-about-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="16" x="2" y="4" rx="2"/>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+              <span class="nav-about-text">Contact Us</span>
+            </button>
           ` : ''}
 
           <div class="base-lang-wrapper" title="${t('baseLanguage')}">
@@ -354,6 +362,13 @@ export class Navbar {
         } else {
           window.history.back();
         }
+      });
+    }
+
+    const navContactBtn = container.querySelector('#nav-contact-btn');
+    if (navContactBtn) {
+      navContactBtn.addEventListener('click', () => {
+        window.dispatchEvent(new CustomEvent('monogenesis-open-contact'));
       });
     }
 

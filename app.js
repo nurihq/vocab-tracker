@@ -1,24 +1,24 @@
-import { Navbar } from './components/navbar.js?v=20261206_blog_add_word';
-import { Modal } from './components/modal.js?v=20261206_blog_add_word';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261206_blog_add_word';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261206_blog_add_word';
-import { setI18nBaseLang } from './i18n.js?v=20261206_blog_add_word';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261206_blog_add_word';
-import { trackPageView, trackEvent } from './analytics.js?v=20261206_blog_add_word';
+import { Navbar } from './components/navbar.js?v=20261206_about_contact_modal';
+import { Modal } from './components/modal.js?v=20261206_about_contact_modal';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261206_about_contact_modal';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261206_about_contact_modal';
+import { setI18nBaseLang } from './i18n.js?v=20261206_about_contact_modal';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261206_about_contact_modal';
+import { trackPageView, trackEvent } from './analytics.js?v=20261206_about_contact_modal';
 
-import { renderHomeScreen } from './screens/home.js?v=20261206_blog_add_word';
-import { renderSignInScreen } from './screens/signin.js?v=20261206_blog_add_word';
-import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261206_blog_add_word';
-import { renderDecksScreen } from './screens/decks.js?v=20261206_blog_add_word';
-import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261206_blog_add_word';
-import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261206_blog_add_word';
-import { renderAboutScreen } from './screens/about.js?v=20261206_blog_add_word';
-import { renderBlogScreen } from './screens/blog.js?v=20261206_blog_add_word';
-import { renderScriptsScreen } from './screens/scripts.js?v=20261206_blog_add_word';
-import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261206_blog_add_word';
-import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261206_blog_add_word';
-import { renderKanjiHubScreen, renderKanjiDeckScreen, renderKanjiFlashcardsScreen, renderKanjiPracticeScreen } from './screens/kanji.js?v=20261206_blog_add_word';
-import { renderSettingsScreen } from './screens/settings.js?v=20261206_blog_add_word';
+import { renderHomeScreen } from './screens/home.js?v=20261206_about_contact_modal';
+import { renderSignInScreen } from './screens/signin.js?v=20261206_about_contact_modal';
+import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261206_about_contact_modal';
+import { renderDecksScreen } from './screens/decks.js?v=20261206_about_contact_modal';
+import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261206_about_contact_modal';
+import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261206_about_contact_modal';
+import { renderAboutScreen } from './screens/about.js?v=20261206_about_contact_modal';
+import { renderBlogScreen } from './screens/blog.js?v=20261206_about_contact_modal';
+import { renderScriptsScreen } from './screens/scripts.js?v=20261206_about_contact_modal';
+import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261206_about_contact_modal';
+import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261206_about_contact_modal';
+import { renderKanjiHubScreen, renderKanjiDeckScreen, renderKanjiFlashcardsScreen, renderKanjiPracticeScreen } from './screens/kanji.js?v=20261206_about_contact_modal';
+import { renderSettingsScreen } from './screens/settings.js?v=20261206_about_contact_modal';
 
 const routeHistory = [];
 

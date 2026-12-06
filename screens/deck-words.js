@@ -1,11 +1,11 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261206_blog_add_word';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261206_blog_add_word';
-import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261206_blog_add_word';
-import { Modal } from '../components/modal.js?v=20261206_blog_add_word';
-import { trackEvent } from '../analytics.js?v=20261206_blog_add_word';
-import { navigate } from '../app.js?v=20261206_blog_add_word';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261206_blog_add_word';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261206_blog_add_word';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261206_about_contact_modal';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261206_about_contact_modal';
+import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261206_about_contact_modal';
+import { Modal } from '../components/modal.js?v=20261206_about_contact_modal';
+import { trackEvent } from '../analytics.js?v=20261206_about_contact_modal';
+import { navigate } from '../app.js?v=20261206_about_contact_modal';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261206_about_contact_modal';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261206_about_contact_modal';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';

@@ -6683,3 +6683,92 @@ body.is-script-practice-route .main-content {
   }
 }
 
+/* ===========================
+   About Contact Modal
+   =========================== */
+
+.about-modal-backdrop[hidden] {
+  display: none !important;
+}
+
+.about-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.about-modal {
+  width: min(94vw, 480px);
+  background: var(--card-bg, #ffffff);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color, rgba(0, 0, 0, 0.12));
+  border-radius: 18px;
+  padding: 1.5rem;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+}
+
+.about-modal-small {
+  max-width: 380px;
+  text-align: center;
+}
+
+.about-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.about-modal-header h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.about-modal-close {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 1.15rem;
+  cursor: pointer;
+  padding: 0.25rem 0.45rem;
+  border-radius: 8px;
+}
+
+.about-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.about-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.about-field input,
+.about-field select,
+.about-field textarea {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-color, rgba(148, 163, 184, 0.35));
+  background: var(--surface-subtle, rgba(255, 255, 255, 0.05));
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.about-submit {
+  width: 100%;
+  margin-top: 0.25rem;
+}
+

@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261206_blog_add_word';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_blog_add_word';
-import { Auth, Api } from '../api.js?v=20261206_blog_add_word';
-import { trackEvent } from '../analytics.js?v=20261206_blog_add_word';
-import { navigate } from '../app.js?v=20261206_blog_add_word';
+import { CONFIG } from '../config.js?v=20261206_about_contact_modal';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_about_contact_modal';
+import { Auth, Api } from '../api.js?v=20261206_about_contact_modal';
+import { trackEvent } from '../analytics.js?v=20261206_about_contact_modal';
+import { navigate } from '../app.js?v=20261206_about_contact_modal';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();
