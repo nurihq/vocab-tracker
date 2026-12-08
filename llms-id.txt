@@ -1,6 +1,6 @@
-# monogenesis — Pelacak Kosakata Multi-Bahasa & Kartu Flash 3D
+# monogenesis — Pelacak Kosakata Multi-Bahasa & Kartu Flash
 
-> monogenesis adalah platform minimalis bergaya zen untuk menguasai kosakata dalam lebih dari 100 bahasa dunia dengan dek kartu yang dapat disesuaikan dan terjemahan dinamis.
+> monogenesis adalah aplikasi kosakata, kartu flash dengan audio, dan latihan aksara untuk lebih dari 100 bahasa dengan dek yang dapat disesuaikan dan terjemahan dinamis.
 > Website: https://monogenesis.org/
 > Main LLM Manifest: https://monogenesis.org/llms.txt
 > Full Technical Specification: https://monogenesis.org/llms-full.txt

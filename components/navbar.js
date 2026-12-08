@@ -1,8 +1,8 @@
-import { LANGUAGES } from '../languages.js?v=20261206_fix_contact_form_origin';
-import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_fix_contact_form_origin';
-import { Auth, Api } from '../api.js?v=20261206_fix_contact_form_origin';
-import { trackEvent } from '../analytics.js?v=20261206_fix_contact_form_origin';
-import { navigate, navigateBack } from '../app.js?v=20261206_fix_contact_form_origin';
+import { LANGUAGES } from '../languages.js?v=20261208_seo_cleanup';
+import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261208_seo_cleanup';
+import { Auth, Api } from '../api.js?v=20261208_seo_cleanup';
+import { trackEvent } from '../analytics.js?v=20261208_seo_cleanup';
+import { navigate, navigateBack } from '../app.js?v=20261208_seo_cleanup';
 
 export class Navbar {
   constructor(onBaseLangChange, onThemeChange, onSignOut) {

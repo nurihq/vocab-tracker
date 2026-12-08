@@ -1,20 +1,21 @@
 # monogenesis
 
-> Track and improve your vocabulary in multiple languages with customizable decks and interactive 3D flash cards.
+> Build custom vocabulary decks, practice with audio flashcards, and learn writing scripts across 100+ languages.
 > Website: https://monogenesis.org/
 > Manifest: https://monogenesis.org/llms.txt
 > Full AI Documentation: https://monogenesis.org/llms-full.txt
 
 ## Overview
-monogenesis is a minimalist, zen-inspired vocabulary acquisition and flash card platform supporting 100+ world languages. Learners organize words into customizable decks (e.g. Nouns (practice), Nouns (mastered), Colours, Numbers, Verbs, or custom topics), record pronunciation notes, and study with interactive 3D flippable flash cards translated dynamically into their fluent base language.
+monogenesis is a focused vocabulary tracker, flashcard app, and writing-script learning tool supporting 100+ languages. Learners organize words into custom decks (e.g. Inbox, Nouns, Verbs, Adjectives, Fruits, Colours, Numbers, or custom topics), record pronunciation notes and phonetic breakdowns, listen to audio pronunciation, practice with flashcards translated dynamically into their fluent base language, and learn writing systems with interactive phone keyboards and stroke-order tracing.
 
 ## Core Capabilities
-- **100+ Supported Languages**: Study Japanese, Spanish, French, German, Chinese, Russian, Georgian, Korean, Arabic, Indonesian, Portuguese, Italian, and 90+ other global languages simultaneously.
-- **Dynamic Base-Language Translation**: Automatically translates vocabulary definitions and UI strings into any native or preferred base language on the fly.
-- **CEFR-Aligned Milestone Tracking**: Framework designed around the non-linear, exponential jumps of vocabulary acquisition from A1 (500 words) to C2 (16,000+ words).
-- **Customizable & Auto Decks**: Drag-and-drop custom ordering, instant search across all card fields, move words between decks, and track mastery.
-- **Offline-First Cloud Sync**: Instant optimistic UI with AWS Lambda and DynamoDB cloud synchronization via Google OAuth.
-- **Minimalist Zen Interface**: Pure, distraction-free environment for polyglots, students, and language enthusiasts.
+- **100+ Supported Languages**: Study Khmer, Japanese, Spanish, French, German, Chinese, Russian, Georgian, Korean, Thai, Vietnamese, Arabic, Indonesian, Portuguese, Italian, and 90+ other languages.
+- **Audio Flashcards & Phonetic Breakdowns**: Flip through custom decks, listen to word and character audio, and inspect character-by-character breakdowns (including Khmer A/O-series color coding and romanisation).
+- **Interactive Script Keyboards & Stroke Practice**: Reference guides, phone keyboard layouts, and stroke-order tracing for Japanese (Hiragana, Katakana, Kanji), Khmer, Thai, Vietnamese, Korean (Hangul), Arabic, Russian (Cyrillic), and Georgian.
+- **Dynamic Base-Language Translation**: Automatically translates vocabulary meanings and UI strings into your chosen base language on the fly.
+- **CEFR-Aligned Milestone Tracking**: Framework built around the non-linear jumps in vocabulary growth from A1 (500 words) to C2 (16,000+ words).
+- **Customizable Decks & Instant Search**: Drag-and-drop ordering, instant search across all words, move words between decks, and track progress.
+- **Offline-First Cloud Sync**: Instant local-first UI with AWS Lambda and DynamoDB sync via Google OAuth.
 
 ## CEFR Vocabulary Framework
 Language acquisition is non-linear. Each milestone unlocks expanding communicative capabilities:
@@ -54,6 +55,8 @@ Dedicated language documentation available for international AI crawlers:
 ## Key URLs & Application Routes
 - **Home**: `https://monogenesis.org/#/`
 - **About & CEFR Framework**: `https://monogenesis.org/#/about`
+- **Blog**: `https://monogenesis.org/blog`
+- **How monogenesis Works (Walkthrough)**: `https://monogenesis.org/blog/how-it-works`
 - **Study Languages**: `https://monogenesis.org/#/languages`
 - **Writing Scripts Hub**: `https://monogenesis.org/scripts`
 - **Japanese Scripts Overview**: `https://monogenesis.org/scripts/japanese`
@@ -61,8 +64,15 @@ Dedicated language documentation available for international AI crawlers:
 - **Hiragana Writing Practice**: `https://monogenesis.org/scripts/japanese/hiragana/practice`
 - **Katakana Guide & Phone Keyboard**: `https://monogenesis.org/scripts/japanese/katakana`
 - **Katakana Writing Practice**: `https://monogenesis.org/scripts/japanese/katakana/practice`
+- **Kanji Guide & Stroke Practice**: `https://monogenesis.org/scripts/japanese/kanji`
 - **Khmer Script Guide, Phone Keyboard & A/O Vowels**: `https://monogenesis.org/scripts/khmer`
 - **Khmer Script Writing Practice**: `https://monogenesis.org/scripts/khmer/practice`
+- **Thai Script Guide & Practice**: `https://monogenesis.org/scripts/thai` · `https://monogenesis.org/scripts/thai/practice`
+- **Vietnamese Script Guide & Practice**: `https://monogenesis.org/scripts/vietnamese` · `https://monogenesis.org/scripts/vietnamese/practice`
+- **Korean Hangul Guide & Practice**: `https://monogenesis.org/scripts/korean` · `https://monogenesis.org/scripts/korean/practice`
+- **Arabic Script Guide & Practice**: `https://monogenesis.org/scripts/arabic` · `https://monogenesis.org/scripts/arabic/practice`
+- **Russian Cyrillic Guide & Practice**: `https://monogenesis.org/scripts/russian` · `https://monogenesis.org/scripts/russian/practice`
+- **Georgian Script Guide & Practice**: `https://monogenesis.org/scripts/georgian` · `https://monogenesis.org/scripts/georgian/practice`
 - **Decks Overview**: `https://monogenesis.org/#/languages/{langCode}/decks`
 - **Word Manager & Search**: `https://monogenesis.org/#/languages/{langCode}/decks/{deckId}`
 - **Flashcard Study Mode**: `https://monogenesis.org/#/languages/{langCode}/decks/{deckId}/study`

@@ -1,4 +1,4 @@
-# monogenesis — 多语言词汇追踪与3D互动单词卡
+# monogenesis — 多语言词汇追踪与互动单词卡
 
 > monogenesis 是一个极简主义的多语言词汇学习与记忆卡片平台，支持100多种全球语言，提供自定义牌组、实时翻译与发音笔记。
 > Website: https://monogenesis.org/

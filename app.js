@@ -1,24 +1,24 @@
-import { Navbar } from './components/navbar.js?v=20261206_fix_contact_form_origin';
-import { Modal } from './components/modal.js?v=20261206_fix_contact_form_origin';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261206_fix_contact_form_origin';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261206_fix_contact_form_origin';
-import { setI18nBaseLang } from './i18n.js?v=20261206_fix_contact_form_origin';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261206_fix_contact_form_origin';
-import { trackPageView, trackEvent } from './analytics.js?v=20261206_fix_contact_form_origin';
+import { Navbar } from './components/navbar.js?v=20261208_seo_cleanup';
+import { Modal } from './components/modal.js?v=20261208_seo_cleanup';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261208_seo_cleanup';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261208_seo_cleanup';
+import { setI18nBaseLang } from './i18n.js?v=20261208_seo_cleanup';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261208_seo_cleanup';
+import { trackPageView, trackEvent } from './analytics.js?v=20261208_seo_cleanup';
 
-import { renderHomeScreen } from './screens/home.js?v=20261206_fix_contact_form_origin';
-import { renderSignInScreen } from './screens/signin.js?v=20261206_fix_contact_form_origin';
-import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261206_fix_contact_form_origin';
-import { renderDecksScreen } from './screens/decks.js?v=20261206_fix_contact_form_origin';
-import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261206_fix_contact_form_origin';
-import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261206_fix_contact_form_origin';
-import { renderAboutScreen } from './screens/about.js?v=20261206_fix_contact_form_origin';
-import { renderBlogScreen } from './screens/blog.js?v=20261206_fix_contact_form_origin';
-import { renderScriptsScreen } from './screens/scripts.js?v=20261206_fix_contact_form_origin';
-import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261206_fix_contact_form_origin';
-import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261206_fix_contact_form_origin';
-import { renderKanjiHubScreen, renderKanjiDeckScreen, renderKanjiFlashcardsScreen, renderKanjiPracticeScreen } from './screens/kanji.js?v=20261206_fix_contact_form_origin';
-import { renderSettingsScreen } from './screens/settings.js?v=20261206_fix_contact_form_origin';
+import { renderHomeScreen } from './screens/home.js?v=20261208_seo_cleanup';
+import { renderSignInScreen } from './screens/signin.js?v=20261208_seo_cleanup';
+import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261208_seo_cleanup';
+import { renderDecksScreen } from './screens/decks.js?v=20261208_seo_cleanup';
+import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261208_seo_cleanup';
+import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261208_seo_cleanup';
+import { renderAboutScreen } from './screens/about.js?v=20261208_seo_cleanup';
+import { renderBlogScreen } from './screens/blog.js?v=20261208_seo_cleanup';
+import { renderScriptsScreen } from './screens/scripts.js?v=20261208_seo_cleanup';
+import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261208_seo_cleanup';
+import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261208_seo_cleanup';
+import { renderKanjiHubScreen, renderKanjiDeckScreen, renderKanjiFlashcardsScreen, renderKanjiPracticeScreen } from './screens/kanji.js?v=20261208_seo_cleanup';
+import { renderSettingsScreen } from './screens/settings.js?v=20261208_seo_cleanup';
 
 const routeHistory = [];
 
@@ -540,7 +540,7 @@ class App {
 
     // Router Pattern Matching with Dynamic Title & GA4 Page View Tracking
     if (path === '/' || path === '') {
-      document.title = 'monogenesis — Track and improve your vocabulary in multiple languages';
+      document.title = 'monogenesis — Vocabulary Tracker, Flashcards & Writing Scripts';
       trackPageView('/', document.title);
       renderHomeScreen(this.mainContainer);
     } else if (path === '/about') {
@@ -557,7 +557,7 @@ class App {
       trackPageView(path, document.title);
       renderBlogScreen(this.mainContainer, slug);
     } else if (path === '/scripts') {
-      document.title = 'Scripts & Writing Systems — Japanese & Khmer | monogenesis';
+      document.title = 'Scripts & Writing Systems — Interactive Keyboards & Stroke Practice | monogenesis';
       trackPageView('/scripts', document.title);
       renderScriptsScreen(this.mainContainer);
     } else if (isJapaneseLanding) {
@@ -665,7 +665,7 @@ class App {
       }
 
       // Fallback
-      document.title = 'monogenesis — Track and improve your vocabulary in multiple languages';
+      document.title = 'monogenesis — Vocabulary Tracker, Flashcards & Writing Scripts';
       trackPageView('/', document.title);
       renderHomeScreen(this.mainContainer);
     }

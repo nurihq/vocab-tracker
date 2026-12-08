@@ -1,6 +1,6 @@
 # monogenesis — Comprehensive AI & Agent Documentation
 
-monogenesis (https://monogenesis.org) is an elegant, multi-language vocabulary learning system and flash card platform.
+monogenesis (https://monogenesis.org) is a multi-language vocabulary tracker, flashcard app, and interactive writing-script learning tool supporting 100+ languages.
 
 ## Architecture & Data Model
 

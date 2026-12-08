@@ -42,7 +42,7 @@ A customisable, multi-language flash card vocabulary tracking system.
    - Prominent **"Study Deck"** button taking to flash cards.
 
 6. **Flash Cards Study Screen (`#/languages/:code/decks/:deckId/study`)**
-   - 3D flippable flash card.
+   - Flippable flashcards with audio pronunciation.
    - Toggle to study front-to-back (**Study Language first** vs **Base Language first**).
    - Move word to another list mid-study (e.g. Practicing → Mastered).
    - Next / Previous card navigation, progress bar, shuffle mode.

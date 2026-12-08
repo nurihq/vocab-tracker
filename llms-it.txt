@@ -1,6 +1,6 @@
-# monogenesis — Tracker di Vocabolario Multilingue e Flashcard 3D
+# monogenesis — Tracker di Vocabolario Multilingue e Flashcard
 
-> monogenesis è una piattaforma minimalista zen per apprendere e padroneggiare il vocabolario in oltre 100 lingue con mazzi personalizzati e flashcard 3D interattive.
+> monogenesis è un'app di vocabolario, flashcard con audio e pratica di scrittura per oltre 100 lingue con mazzi personalizzati e traduzione dinamica.
 > Website: https://monogenesis.org/
 > Main LLM Manifest: https://monogenesis.org/llms.txt
 > Full Technical Specification: https://monogenesis.org/llms-full.txt

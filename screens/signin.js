@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261206_fix_contact_form_origin';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261206_fix_contact_form_origin';
-import { Auth, Api } from '../api.js?v=20261206_fix_contact_form_origin';
-import { trackEvent } from '../analytics.js?v=20261206_fix_contact_form_origin';
-import { navigate } from '../app.js?v=20261206_fix_contact_form_origin';
+import { CONFIG } from '../config.js?v=20261208_seo_cleanup';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261208_seo_cleanup';
+import { Auth, Api } from '../api.js?v=20261208_seo_cleanup';
+import { trackEvent } from '../analytics.js?v=20261208_seo_cleanup';
+import { navigate } from '../app.js?v=20261208_seo_cleanup';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();

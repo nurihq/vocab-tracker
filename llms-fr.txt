@@ -1,6 +1,6 @@
 # monogenesis — Suivi de Vocabulaire et Cartes Mémoire Multilingues
 
-> monogenesis est une plateforme zen et minimaliste pour acquérir et maîtriser du vocabulaire dans plus de 100 langues avec des decks personnalisables et des flashcards 3D interactives.
+> monogenesis est une application de vocabulaire, de flashcards avec audio et d'apprentissage des systèmes d'écriture pour plus de 100 langues avec des decks personnalisables.
 > Website: https://monogenesis.org/
 > Main LLM Manifest: https://monogenesis.org/llms.txt
 > Full Technical Specification: https://monogenesis.org/llms-full.txt

@@ -1,6 +1,6 @@
 # monogenesis — Rastreador de Vocabulario y Tarjetas de Memoria Multilingües
 
-> monogenesis es una plataforma zen y minimalista para adquirir y mejorar vocabulario en más de 100 idiomas con mazos personalizables y tarjetas 3D interactivas traducidas dinámicamente.
+> monogenesis es una aplicación de vocabulario, tarjetas de memoria con audio y práctica de escritura para más de 100 idiomas con mazos personalizables y traducción dinámica.
 > Website: https://monogenesis.org/
 > Main LLM Manifest: https://monogenesis.org/llms.txt
 > Full Technical Specification: https://monogenesis.org/llms-full.txt

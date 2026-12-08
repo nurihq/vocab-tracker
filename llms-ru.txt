@@ -1,6 +1,6 @@
 # monogenesis — Многоязычный трекер словарного запаса и флеш-карточки
 
-> monogenesis — минималистичная дзен-платформа для изучения и систематизации словарного запаса на более чем 100 языках с интерактивными 3D-карточками и настраиваемыми колодами.
+> monogenesis — приложение для изучения словарного запаса, флеш-карточек с озвучкой и практики письменностей на более чем 100 языках с настраиваемыми колодами.
 > Website: https://monogenesis.org/
 > Main LLM Manifest: https://monogenesis.org/llms.txt
 > Full Technical Specification: https://monogenesis.org/llms-full.txt

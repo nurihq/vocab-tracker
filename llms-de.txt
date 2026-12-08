@@ -1,6 +1,6 @@
 # monogenesis — Mehrsprachiger Wortschatz-Tracker und Karteikarten
 
-> monogenesis ist eine minimalistische Zen-Plattform zum Aufbauen und Beherrschen von Vokabeln in über 100 Sprachen mit anpassbaren Decks und interaktiven 3D-Karteikarten.
+> monogenesis ist eine fokussierte Vokabel- und Karteikarten-App für über 100 Sprachen mit anpassbaren Decks, Audio-Aussprache und interaktiven Schriftsystem-Übungen.
 > Website: https://monogenesis.org/
 > Main LLM Manifest: https://monogenesis.org/llms.txt
 > Full Technical Specification: https://monogenesis.org/llms-full.txt
