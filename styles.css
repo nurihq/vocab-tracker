@@ -6126,6 +6126,41 @@ body.is-script-practice-route .main-content {
   transform: translate(-50%, -100%) scale(1);
 }
 
+/* Semantic pre-hydration content for crawlers and initial paint (replaced on JS mount) */
+.seo-prerender {
+  max-width: 780px;
+  margin: 2rem auto;
+  padding: 0 1.25rem;
+  color: var(--text-primary);
+  line-height: 1.65;
+}
+
+.seo-prerender h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.6rem, 3.5vw, 2.25rem);
+  margin: 0 0 0.75rem;
+}
+
+.seo-prerender p {
+  color: var(--text-secondary);
+  margin: 0 0 1rem;
+}
+
+.seo-prerender ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+}
+
+.seo-prerender a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .copy-toast-icon {
   display: inline-flex;
   align-items: center;

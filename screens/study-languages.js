@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261208_seo_cleanup';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261208_seo_cleanup';
-import { Api, getLocalStore, recordLanguageUsage } from '../api.js?v=20261208_seo_cleanup';
-import { Modal } from '../components/modal.js?v=20261208_seo_cleanup';
-import { trackEvent } from '../analytics.js?v=20261208_seo_cleanup';
-import { navigate } from '../app.js?v=20261208_seo_cleanup';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261208_seo_cleanup';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261208_seo_real_upgrade';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261208_seo_real_upgrade';
+import { Api, getLocalStore, recordLanguageUsage } from '../api.js?v=20261208_seo_real_upgrade';
+import { Modal } from '../components/modal.js?v=20261208_seo_real_upgrade';
+import { trackEvent } from '../analytics.js?v=20261208_seo_real_upgrade';
+import { navigate } from '../app.js?v=20261208_seo_real_upgrade';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261208_seo_real_upgrade';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;

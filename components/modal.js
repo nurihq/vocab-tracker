@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261208_seo_cleanup';
+import { t } from '../i18n.js?v=20261208_seo_real_upgrade';
 
 export const Modal = {
   activeOverlay: null,

@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  
+
   <!-- Enforce HTTPS -->
   <script>
     if (location.protocol === 'http:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
@@ -18,94 +18,137 @@
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', 'G-M5WYQQQWVV', {
-      send_page_view: false
-    });
+    gtag('config', 'G-M5WYQQQWVV', { send_page_view: false });
   </script>
 
   <!-- Primary Meta Tags -->
-  <title>monogenesis — Vocabulary Tracker, Flashcards &amp; Writing Scripts</title>
-  <meta name="title" content="monogenesis — Vocabulary Tracker, Flashcards &amp; Writing Scripts">
-  <meta name="description" content="Build custom vocabulary decks, practice with audio flashcards, and learn writing scripts across 100+ languages — with interactive keyboards, stroke practice, and CEFR milestones.">
-  <meta name="keywords" content="vocabulary tracker, language learning, flashcards, writing scripts, khmer keyboard, japanese hiragana katakana kanji, stroke order practice, CEFR vocabulary, monogenesis">
+  <title>Free Vocabulary Tracker, Audio Flashcards &amp; Script Practice | monogenesis</title>
+  <meta name="title" content="Free Vocabulary Tracker, Audio Flashcards &amp; Script Practice | monogenesis">
+  <meta name="description" content="Free vocabulary tracker and flashcard app for 100+ languages. Build custom decks, listen to audio pronunciation, and practice writing Japanese, Khmer, Thai, Korean, Arabic, Russian, and Georgian scripts.">
   <meta name="author" content="monogenesis">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
   <link rel="canonical" href="https://monogenesis.org/">
-  
+
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://monogenesis.org/">
-  <meta property="og:title" content="monogenesis — Vocabulary Tracker, Flashcards &amp; Writing Scripts">
-  <meta property="og:description" content="Build custom vocabulary decks, practice with audio flashcards, and learn writing scripts across 100+ languages — with interactive keyboards, stroke practice, and CEFR milestones.">
+  <meta property="og:title" content="Free Vocabulary Tracker, Audio Flashcards &amp; Script Practice | monogenesis">
+  <meta property="og:description" content="Free vocabulary tracker and flashcard app for 100+ languages. Build custom decks, listen to audio pronunciation, and practice writing Japanese, Khmer, Thai, Korean, Arabic, Russian, and Georgian scripts.">
   <meta property="og:site_name" content="monogenesis">
-  <meta property="og:image" content="https://monogenesis.org/favicon.svg">
+  <meta property="og:image" content="https://monogenesis.org/assets/blog/study-languages.jpg">
+  <meta property="og:image:alt" content="monogenesis study languages and custom vocabulary decks">
 
   <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://monogenesis.org/">
-  <meta name="twitter:title" content="monogenesis — Vocabulary Tracker, Flashcards &amp; Writing Scripts">
-  <meta name="twitter:description" content="Build custom vocabulary decks, practice with audio flashcards, and learn writing scripts across 100+ languages — with interactive keyboards, stroke practice, and CEFR milestones.">
-  <meta name="twitter:image" content="https://monogenesis.org/favicon.svg">
+  <meta name="twitter:title" content="Free Vocabulary Tracker, Audio Flashcards &amp; Script Practice | monogenesis">
+  <meta name="twitter:description" content="Free vocabulary tracker and flashcard app for 100+ languages. Build custom decks, listen to audio pronunciation, and practice writing Japanese, Khmer, Thai, Korean, Arabic, Russian, and Georgian scripts.">
+  <meta name="twitter:image" content="https://monogenesis.org/assets/blog/study-languages.jpg">
+  <meta name="twitter:image:alt" content="monogenesis study languages and custom vocabulary decks">
 
-  <!-- Favicon & Touch Icons -->
+  <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  
   <!-- LLM & AI Agent Multilingual Manifests -->
-  <link rel="alternate" type="text/plain" href="llms.txt" title="LLM Agent Manifest">
-  <link rel="alternate" type="text/plain" href="llms-full.txt" title="Full LLM Technical Specification">
-  <link rel="alternate" type="text/plain" href="llms-es.txt" hreflang="es" title="Manifiesto LLM en Español">
-  <link rel="alternate" type="text/plain" href="llms-fr.txt" hreflang="fr" title="Manifeste LLM en Français">
-  <link rel="alternate" type="text/plain" href="llms-de.txt" hreflang="de" title="LLM Manifest auf Deutsch">
-  <link rel="alternate" type="text/plain" href="llms-ja.txt" hreflang="ja" title="日本語 LLM マニフェスト">
-  <link rel="alternate" type="text/plain" href="llms-zh.txt" hreflang="zh" title="中文 LLM 清单">
-  <link rel="alternate" type="text/plain" href="llms-ru.txt" hreflang="ru" title="Русский LLM манифест">
-
-  <!-- JSON-LD Structured Data for Search Engines -->
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM Agent Manifest">
+  <link rel="alternate" type="text/plain" href="/llms-full.txt" title="Full LLM Technical Specification">
+  <link rel="alternate" type="text/plain" href="/llms-es.txt" hreflang="es" title="Manifiesto LLM en Español">
+  <link rel="alternate" type="text/plain" href="/llms-fr.txt" hreflang="fr" title="Manifeste LLM en Français">
+  <link rel="alternate" type="text/plain" href="/llms-de.txt" hreflang="de" title="LLM Manifest auf Deutsch">
+  <link rel="alternate" type="text/plain" href="/llms-ja.txt" hreflang="ja" title="日本語 LLM マニフェスト">
+  <link rel="alternate" type="text/plain" href="/llms-zh.txt" hreflang="zh" title="中文 LLM 清单">
+  <link rel="alternate" type="text/plain" href="/llms-ru.txt" hreflang="ru" title="Русский LLM манифест">
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "monogenesis",
-    "url": "https://monogenesis.org",
-    "description": "Build custom vocabulary decks, practice with audio flashcards, and learn writing scripts across 100+ languages with interactive keyboards, stroke practice, and CEFR milestones.",
-    "applicationCategory": "EducationalApplication",
-    "operatingSystem": "All",
-    "inLanguage": ["en", "es", "fr", "de", "it", "pt", "ru", "ka", "ja", "zh", "ko", "ar", "hi", "id", "km", "th", "vi"],
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "featureList": [
-      "Custom vocabulary decks and word tracking for 100+ languages",
-      "Flashcards with audio pronunciation and phonetic breakdowns",
-      "Interactive writing script keyboards and stroke-order practice (Japanese, Khmer, Thai, Vietnamese, Korean, Arabic, Russian, Georgian)",
-      "CEFR-aligned vocabulary milestone framework (A1 to C2)",
-      "Real-time search across decks and dynamic base-language translation",
-      "Offline-first cloud sync with Google OAuth"
-    ]
-  }
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "monogenesis",
+  "url": "https://monogenesis.org/",
+  "description": "Free vocabulary tracker, audio flashcards, and interactive writing-script practice for 100+ languages."
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "monogenesis",
+  "url": "https://monogenesis.org/",
+  "description": "Free vocabulary tracker and flashcard app for 100+ languages with custom decks, audio pronunciation, interactive script keyboards, stroke-order writing practice, and CEFR milestones.",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "All",
+  "isAccessibleForFree": true,
+  "screenshot": "https://monogenesis.org/assets/blog/study-languages.jpg",
+  "inLanguage": [
+    "en",
+    "es",
+    "fr",
+    "de",
+    "it",
+    "pt",
+    "ru",
+    "ka",
+    "ja",
+    "zh",
+    "ko",
+    "ar",
+    "hi",
+    "id",
+    "km",
+    "th",
+    "vi"
+  ],
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "featureList": [
+    "Free custom vocabulary decks and word tracking for 100+ languages",
+    "Audio flashcards with pronunciation playback and phonetic breakdowns",
+    "Interactive mobile keyboard layouts and stroke-order writing practice for Japanese, Khmer, Thai, Vietnamese, Korean, Arabic, Russian, and Georgian",
+    "2,136 Jōyō Kanji study decks with stroke order and etymology",
+    "CEFR-aligned vocabulary milestones (A1 to C2)",
+    "Offline-first storage with optional Google sign-in cloud sync"
+  ]
+}
   </script>
 
   <!-- Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Serif+Khmer:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  
+
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=20261208_seo_cleanup">
+  <link rel="stylesheet" href="/styles.css?v=20261208_seo_real_upgrade">
 
   <!-- Google Identity Services -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-  <!-- Global Navigation Header -->
   <div id="nav-container"></div>
-
-  <!-- SPA Router Screen Outlet -->
-  <main id="app" class="main-content"></main>
-
-  <!-- Main JavaScript App Entry -->
-  <script type="module" src="app.js?v=20261208_seo_cleanup"></script>
+  <main id="app" class="main-content">
+    <article class="seo-prerender">
+      <h1>Free Vocabulary Tracker, Audio Flashcards &amp; Writing Script Practice</h1>
+      <p>Build custom vocabulary decks in 100+ languages, review words with audio flashcards and phonetic breakdowns, and learn non-Latin writing systems with interactive phone keyboard layouts and stroke-order tracing.</p>
+      <p>Start immediately in your browser with offline-first storage and optional Google cloud sync — no subscription or paywall.</p>
+      <nav aria-label="Explore monogenesis">
+        <ul>
+          <li><a href="/scripts/">All Writing Scripts &amp; Keyboards</a></li>
+          <li><a href="/scripts/khmer/">Khmer Keyboard &amp; A/O Series Guide</a></li>
+          <li><a href="/scripts/khmer/practice/">Khmer Stroke Practice</a></li>
+          <li><a href="/scripts/japanese/kanji/">2,136 Jōyō Kanji Decks &amp; Etymology</a></li>
+          <li><a href="/scripts/japanese/hiragana/">Hiragana Keyboard &amp; Chart</a></li>
+          <li><a href="/scripts/japanese/katakana/">Katakana Keyboard &amp; Chart</a></li>
+          <li><a href="/scripts/thai/">Thai Script &amp; Kedmanee Keyboard</a></li>
+          <li><a href="/scripts/korean/">Korean Hangul Keyboard</a></li>
+          <li><a href="/scripts/arabic/">Arabic Script Guide</a></li>
+          <li><a href="/scripts/russian/">Russian Cyrillic Keyboard</a></li>
+          <li><a href="/scripts/georgian/">Georgian Mkhedruli Alphabet</a></li>
+          <li><a href="/scripts/vietnamese/">Vietnamese Alphabet &amp; Tones</a></li>
+          <li><a href="/blog/how-it-works/">How monogenesis Works (Walkthrough)</a></li>
+        </ul>
+      </nav>
+    </article>
+  </main>
+  <script type="module" src="/app.js?v=20261208_seo_real_upgrade"></script>
 </body>
 </html>

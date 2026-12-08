@@ -7,8 +7,8 @@
 
   <!-- Enforce HTTPS -->
   <script>
-    if (location.protocol === "http:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
-      location.replace(location.href.replace("http:", "https:"));
+    if (location.protocol === 'http:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+      location.replace(location.href.replace('http:', 'https:'));
     }
   </script>
 
@@ -17,37 +17,82 @@
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
-    gtag("js", new Date());
-    gtag("config", "G-M5WYQQQWVV", {
-      send_page_view: false
-    });
+    gtag('js', new Date());
+    gtag('config', 'G-M5WYQQQWVV', { send_page_view: false });
   </script>
 
   <!-- Primary Meta Tags -->
-  <title>Russian Cyrillic Alphabet & ЙЦУКЕН Phone Keyboard Layout | monogenesis</title>
-  <meta name="title" content="Russian Cyrillic Alphabet & ЙЦУКЕН Phone Keyboard Layout | monogenesis">
-  <meta name="description" content="Interactive Russian Cyrillic phone keyboard (ЙЦУКЕН) with romanisation, audio pronunciation, and progress tracking for all 33 letters.">
+  <title>Russian Cyrillic Alphabet (33 Letters) &amp; ЙЦУКЕН Phone Keyboard | monogenesis</title>
+  <meta name="title" content="Russian Cyrillic Alphabet (33 Letters) &amp; ЙЦУКЕН Phone Keyboard | monogenesis">
+  <meta name="description" content="Free interactive Russian Cyrillic alphabet guide with ЙЦУКЕН mobile keyboard layout, all 33 letters, romanisation, pronunciation audio, and learned progress tracking.">
   <meta name="author" content="monogenesis">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
-  <link rel="canonical" href="https://monogenesis.org/scripts/russian">
+  <link rel="canonical" href="https://monogenesis.org/scripts/russian/">
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://monogenesis.org/scripts/russian">
-  <meta property="og:title" content="Russian Cyrillic Alphabet & ЙЦУКЕН Phone Keyboard Layout | monogenesis">
-  <meta property="og:description" content="Interactive Russian Cyrillic phone keyboard (ЙЦУКЕН) with romanisation, audio pronunciation, and progress tracking for all 33 letters.">
+  <meta property="og:url" content="https://monogenesis.org/scripts/russian/">
+  <meta property="og:title" content="Russian Cyrillic Alphabet (33 Letters) &amp; ЙЦУКЕН Phone Keyboard | monogenesis">
+  <meta property="og:description" content="Free interactive Russian Cyrillic alphabet guide with ЙЦУКЕН mobile keyboard layout, all 33 letters, romanisation, pronunciation audio, and learned progress tracking.">
   <meta property="og:site_name" content="monogenesis">
-  <meta property="og:image" content="https://monogenesis.org/favicon.svg">
+  <meta property="og:image" content="https://monogenesis.org/assets/blog/study-languages.jpg">
+  <meta property="og:image:alt" content="Russian Cyrillic alphabet and ЙЦУКЕН mobile keyboard guide">
 
   <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:url" content="https://monogenesis.org/scripts/russian">
-  <meta name="twitter:title" content="Russian Cyrillic Alphabet & ЙЦУКЕН Phone Keyboard Layout | monogenesis">
-  <meta name="twitter:description" content="Interactive Russian Cyrillic phone keyboard (ЙЦУКЕН) with romanisation, audio pronunciation, and progress tracking for all 33 letters.">
-  <meta name="twitter:image" content="https://monogenesis.org/favicon.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://monogenesis.org/scripts/russian/">
+  <meta name="twitter:title" content="Russian Cyrillic Alphabet (33 Letters) &amp; ЙЦУКЕН Phone Keyboard | monogenesis">
+  <meta name="twitter:description" content="Free interactive Russian Cyrillic alphabet guide with ЙЦУКЕН mobile keyboard layout, all 33 letters, romanisation, pronunciation audio, and learned progress tracking.">
+  <meta name="twitter:image" content="https://monogenesis.org/assets/blog/study-languages.jpg">
+  <meta name="twitter:image:alt" content="Russian Cyrillic alphabet and ЙЦУКЕН mobile keyboard guide">
 
-  <!-- Favicon & Touch Icons -->
+  <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Russian Cyrillic Alphabet & ЙЦУКЕН Phone Keyboard",
+  "description": "Interactive Russian Cyrillic guide with ЙЦУКЕН mobile keyboard layout, 33 letters, romanisation, and audio pronunciation.",
+  "url": "https://monogenesis.org/scripts/russian/",
+  "inLanguage": "ru",
+  "learningResourceType": "Interactive tool",
+  "educationalUse": "reference",
+  "isAccessibleForFree": true,
+  "image": "https://monogenesis.org/assets/blog/study-languages.jpg",
+  "provider": {
+    "@type": "Organization",
+    "name": "monogenesis",
+    "url": "https://monogenesis.org/"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://monogenesis.org/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Scripts",
+      "item": "https://monogenesis.org/scripts/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Russian Cyrillic",
+      "item": "https://monogenesis.org/scripts/russian/"
+    }
+  ]
+}
+  </script>
 
   <!-- Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -55,19 +100,23 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Serif+Khmer:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="/styles.css?v=20261208_seo_cleanup">
+  <link rel="stylesheet" href="/styles.css?v=20261208_seo_real_upgrade">
 
   <!-- Google Identity Services -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-  <!-- Global Navigation Header -->
   <div id="nav-container"></div>
-
-  <!-- SPA Router Screen Outlet -->
-  <main id="app" class="main-content"></main>
-
-  <!-- Main JavaScript App Entry -->
-  <script type="module" src="/app.js?v=20261208_seo_cleanup"></script>
+  <main id="app" class="main-content">
+    <article class="seo-prerender">
+      <h1>Russian Cyrillic Alphabet &amp; ЙЦУКЕН Phone Keyboard Layout</h1>
+      <p>Learn all 33 Russian Cyrillic letters with an interactive ЙЦУКЕН mobile keyboard layout, romanisation, audio pronunciation, and progress tracking.</p>
+      <ul>
+        <li><a href="/scripts/russian/practice/">Practice Writing Russian Cyrillic Letters</a></li>
+        <li><a href="/scripts/">All Writing Scripts</a></li>
+      </ul>
+    </article>
+  </main>
+  <script type="module" src="/app.js?v=20261208_seo_real_upgrade"></script>
 </body>
 </html>

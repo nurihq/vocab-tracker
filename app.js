@@ -1,24 +1,24 @@
-import { Navbar } from './components/navbar.js?v=20261208_seo_cleanup';
-import { Modal } from './components/modal.js?v=20261208_seo_cleanup';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261208_seo_cleanup';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261208_seo_cleanup';
-import { setI18nBaseLang } from './i18n.js?v=20261208_seo_cleanup';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261208_seo_cleanup';
-import { trackPageView, trackEvent } from './analytics.js?v=20261208_seo_cleanup';
+import { Navbar } from './components/navbar.js?v=20261208_seo_real_upgrade';
+import { Modal } from './components/modal.js?v=20261208_seo_real_upgrade';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261208_seo_real_upgrade';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261208_seo_real_upgrade';
+import { setI18nBaseLang } from './i18n.js?v=20261208_seo_real_upgrade';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261208_seo_real_upgrade';
+import { trackPageView, trackEvent } from './analytics.js?v=20261208_seo_real_upgrade';
 
-import { renderHomeScreen } from './screens/home.js?v=20261208_seo_cleanup';
-import { renderSignInScreen } from './screens/signin.js?v=20261208_seo_cleanup';
-import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261208_seo_cleanup';
-import { renderDecksScreen } from './screens/decks.js?v=20261208_seo_cleanup';
-import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261208_seo_cleanup';
-import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261208_seo_cleanup';
-import { renderAboutScreen } from './screens/about.js?v=20261208_seo_cleanup';
-import { renderBlogScreen } from './screens/blog.js?v=20261208_seo_cleanup';
-import { renderScriptsScreen } from './screens/scripts.js?v=20261208_seo_cleanup';
-import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261208_seo_cleanup';
-import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261208_seo_cleanup';
-import { renderKanjiHubScreen, renderKanjiDeckScreen, renderKanjiFlashcardsScreen, renderKanjiPracticeScreen } from './screens/kanji.js?v=20261208_seo_cleanup';
-import { renderSettingsScreen } from './screens/settings.js?v=20261208_seo_cleanup';
+import { renderHomeScreen } from './screens/home.js?v=20261208_seo_real_upgrade';
+import { renderSignInScreen } from './screens/signin.js?v=20261208_seo_real_upgrade';
+import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261208_seo_real_upgrade';
+import { renderDecksScreen } from './screens/decks.js?v=20261208_seo_real_upgrade';
+import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261208_seo_real_upgrade';
+import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261208_seo_real_upgrade';
+import { renderAboutScreen } from './screens/about.js?v=20261208_seo_real_upgrade';
+import { renderBlogScreen } from './screens/blog.js?v=20261208_seo_real_upgrade';
+import { renderScriptsScreen } from './screens/scripts.js?v=20261208_seo_real_upgrade';
+import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261208_seo_real_upgrade';
+import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261208_seo_real_upgrade';
+import { renderKanjiHubScreen, renderKanjiDeckScreen, renderKanjiFlashcardsScreen, renderKanjiPracticeScreen } from './screens/kanji.js?v=20261208_seo_real_upgrade';
+import { renderSettingsScreen } from './screens/settings.js?v=20261208_seo_real_upgrade';
 
 const routeHistory = [];
 
@@ -540,7 +540,7 @@ class App {
 
     // Router Pattern Matching with Dynamic Title & GA4 Page View Tracking
     if (path === '/' || path === '') {
-      document.title = 'monogenesis — Vocabulary Tracker, Flashcards & Writing Scripts';
+      document.title = 'Free Vocabulary Tracker, Audio Flashcards & Script Practice | monogenesis';
       trackPageView('/', document.title);
       renderHomeScreen(this.mainContainer);
     } else if (path === '/about') {
@@ -665,7 +665,7 @@ class App {
       }
 
       // Fallback
-      document.title = 'monogenesis — Vocabulary Tracker, Flashcards & Writing Scripts';
+      document.title = 'Free Vocabulary Tracker, Audio Flashcards & Script Practice | monogenesis';
       trackPageView('/', document.title);
       renderHomeScreen(this.mainContainer);
     }

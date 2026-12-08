@@ -5,37 +5,128 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
 
+  <!-- Enforce HTTPS -->
   <script>
-    if (location.protocol === "http:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
-      location.replace(location.href.replace("http:", "https:"));
+    if (location.protocol === 'http:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+      location.replace(location.href.replace('http:', 'https:'));
     }
   </script>
 
+  <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5WYQQQWVV"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
-    gtag("js", new Date());
-    gtag("config", "G-M5WYQQQWVV", { send_page_view: false });
+    gtag('js', new Date());
+    gtag('config', 'G-M5WYQQQWVV', { send_page_view: false });
   </script>
 
-  <title>A Visual Walkthrough of monogenesis | Blog</title>
-  <meta name="description" content="A visual walkthrough of monogenesis: study languages, custom decks, flashcards, phonetic breakdowns, character zoom modals, interactive keyboards, and stroke-order practice.">
-  <link rel="canonical" href="https://monogenesis.org/blog/how-it-works">
+  <!-- Primary Meta Tags -->
+  <title>How monogenesis Works — Custom Decks, Audio Flashcards &amp; Script Keyboards</title>
+  <meta name="title" content="How monogenesis Works — Custom Decks, Audio Flashcards &amp; Script Keyboards">
+  <meta name="description" content="A visual walkthrough of monogenesis: study languages, custom decks, auto-translate word entry, audio flashcards, Khmer phonetic breakdowns, interactive phone keyboards, and stroke-order practice.">
+  <meta name="author" content="monogenesis">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+  <link rel="canonical" href="https://monogenesis.org/blog/how-it-works/">
+
+  <!-- Open Graph / Facebook -->
   <meta property="og:type" content="article">
-  <meta property="og:url" content="https://monogenesis.org/blog/how-it-works">
-  <meta property="og:title" content="A Visual Walkthrough of monogenesis | Blog">
-  <meta property="og:image" content="https://monogenesis.org/assets/blog/study-languages.jpg">
+  <meta property="og:url" content="https://monogenesis.org/blog/how-it-works/">
+  <meta property="og:title" content="How monogenesis Works — Custom Decks, Audio Flashcards &amp; Script Keyboards">
+  <meta property="og:description" content="A visual walkthrough of monogenesis: study languages, custom decks, auto-translate word entry, audio flashcards, Khmer phonetic breakdowns, interactive phone keyboards, and stroke-order practice.">
+  <meta property="og:site_name" content="monogenesis">
+  <meta property="og:image" content="https://monogenesis.org/assets/blog/khmer-flashcards.png">
+  <meta property="og:image:alt" content="monogenesis Khmer flashcards and phonetic breakdown walkthrough">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://monogenesis.org/blog/how-it-works/">
+  <meta name="twitter:title" content="How monogenesis Works — Custom Decks, Audio Flashcards &amp; Script Keyboards">
+  <meta name="twitter:description" content="A visual walkthrough of monogenesis: study languages, custom decks, auto-translate word entry, audio flashcards, Khmer phonetic breakdowns, interactive phone keyboards, and stroke-order practice.">
+  <meta name="twitter:image" content="https://monogenesis.org/assets/blog/khmer-flashcards.png">
+  <meta name="twitter:image:alt" content="monogenesis Khmer flashcards and phonetic breakdown walkthrough">
+
+  <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "A Visual Walkthrough of monogenesis",
+  "description": "How monogenesis helps learners build custom vocabulary decks, review audio flashcards, inspect character breakdowns, and practice writing non-Latin scripts.",
+  "url": "https://monogenesis.org/blog/how-it-works/",
+  "image": [
+    "https://monogenesis.org/assets/blog/study-languages.jpg",
+    "https://monogenesis.org/assets/blog/khmer-flashcards.png",
+    "https://monogenesis.org/assets/blog/khmer-keyboard.png",
+    "https://monogenesis.org/assets/blog/khmer-stroke-practice.jpg"
+  ],
+  "author": {
+    "@type": "Organization",
+    "name": "monogenesis",
+    "url": "https://monogenesis.org/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "monogenesis",
+    "url": "https://monogenesis.org/"
+  },
+  "datePublished": "2026-12-05",
+  "dateModified": "2026-12-08"
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://monogenesis.org/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Blog",
+      "item": "https://monogenesis.org/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "How monogenesis Works",
+      "item": "https://monogenesis.org/blog/how-it-works/"
+    }
+  ]
+}
+  </script>
+
+  <!-- Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Serif+Khmer:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261208_seo_cleanup">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="/styles.css?v=20261208_seo_real_upgrade">
+
+  <!-- Google Identity Services -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <div id="nav-container"></div>
-  <main id="app" class="main-content"></main>
-  <script type="module" src="/app.js?v=20261208_seo_cleanup"></script>
+  <main id="app" class="main-content">
+    <article class="seo-prerender">
+      <h1>A Visual Walkthrough of monogenesis</h1>
+      <p>See how monogenesis brings together custom vocabulary decks, multi-source auto-translation, audio flashcards, color-coded character breakdowns, interactive phone keyboard layouts, and stroke-order writing practice in one free web app.</p>
+      <ul>
+        <li><a href="/">Start Tracking Vocabulary</a></li>
+        <li><a href="/scripts/khmer/">Try the Khmer Keyboard &amp; Guide</a></li>
+        <li><a href="/scripts/japanese/kanji/">Explore 2,136 Jōyō Kanji</a></li>
+        <li><a href="/scripts/">Browse All Writing Scripts</a></li>
+      </ul>
+    </article>
+  </main>
+  <script type="module" src="/app.js?v=20261208_seo_real_upgrade"></script>
 </body>
 </html>

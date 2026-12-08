@@ -1,9 +1,9 @@
-import { autoTranslateUi } from '../i18n.js?v=20261208_seo_cleanup';
-import { trackEvent } from '../analytics.js?v=20261208_seo_cleanup';
-import { navigate } from '../app.js?v=20261208_seo_cleanup';
-import { escapeHtml } from '../languages.js?v=20261208_seo_cleanup';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261208_seo_cleanup';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261208_seo_cleanup';
+import { autoTranslateUi } from '../i18n.js?v=20261208_seo_real_upgrade';
+import { trackEvent } from '../analytics.js?v=20261208_seo_real_upgrade';
+import { navigate } from '../app.js?v=20261208_seo_real_upgrade';
+import { escapeHtml } from '../languages.js?v=20261208_seo_real_upgrade';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261208_seo_real_upgrade';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261208_seo_real_upgrade';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
