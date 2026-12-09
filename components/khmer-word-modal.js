@@ -1,6 +1,6 @@
-import { escapeHtml, formatStudyTextHtml, parseKhmerWordTokens } from '../languages.js?v=20261208_seo_real_upgrade';
-import { copyToClipboard, showCopiedTooltip, speakKhmer } from '../api.js?v=20261208_seo_real_upgrade';
-import { trackEvent } from '../analytics.js?v=20261208_seo_real_upgrade';
+import { escapeHtml, formatStudyTextHtml, parseKhmerWordTokens } from '../languages.js?v=20261209_fix_homonym_dedup';
+import { copyToClipboard, showCopiedTooltip, speakKhmer } from '../api.js?v=20261209_fix_homonym_dedup';
+import { trackEvent } from '../analytics.js?v=20261209_fix_homonym_dedup';
 
 export function getKhmerTokenSpeakText(tok) {
   if (!tok) return '';

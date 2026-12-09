@@ -1,11 +1,11 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261208_seo_real_upgrade';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261208_seo_real_upgrade';
-import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261208_seo_real_upgrade';
-import { Modal } from '../components/modal.js?v=20261208_seo_real_upgrade';
-import { trackEvent } from '../analytics.js?v=20261208_seo_real_upgrade';
-import { navigate } from '../app.js?v=20261208_seo_real_upgrade';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261208_seo_real_upgrade';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261208_seo_real_upgrade';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261209_fix_homonym_dedup';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261209_fix_homonym_dedup';
+import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261209_fix_homonym_dedup';
+import { Modal } from '../components/modal.js?v=20261209_fix_homonym_dedup';
+import { trackEvent } from '../analytics.js?v=20261209_fix_homonym_dedup';
+import { navigate } from '../app.js?v=20261209_fix_homonym_dedup';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261209_fix_homonym_dedup';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261209_fix_homonym_dedup';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';

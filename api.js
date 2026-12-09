@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261208_seo_real_upgrade';
-import { getI18nBaseLang } from './i18n.js?v=20261208_seo_real_upgrade';
+import { CONFIG } from './config.js?v=20261209_fix_homonym_dedup';
+import { getI18nBaseLang } from './i18n.js?v=20261209_fix_homonym_dedup';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -50,19 +50,28 @@ function getActivePendingDeletes() {
   return list;
 }
 
+function getWordContentKey(word) {
+  if (!word) return '';
+  const studyKey = (word.studyWord || '').toLowerCase().trim();
+  if (!studyKey) return '';
+  const baseKey = (word.baseWord || '').toLowerCase().trim();
+  return `${studyKey}::${baseKey}`;
+}
+
 function mergeDeletedWords(existing = [], incoming = []) {
   const byKey = new Map();
   for (const item of [...existing, ...incoming]) {
     if (!item) continue;
     const wid = item.wordId || '';
-    const studyKey = (item.studyWord || '').toLowerCase().trim();
-    const key = wid || `text:${studyKey}`;
-    if (!key || key === 'text:') continue;
+    const contentKey = getWordContentKey(item);
+    const key = wid || (contentKey ? `text:${contentKey}` : '');
+    if (!key) continue;
     const prev = byKey.get(key);
     if (!prev) {
       byKey.set(key, {
         wordId: wid,
         studyWord: item.studyWord || '',
+        baseWord: item.baseWord || '',
         deckId: item.deckId || '',
         deletedAt: item.deletedAt || new Date().toISOString(),
         pendingSync: Boolean(item.pendingSync)
@@ -73,6 +82,7 @@ function mergeDeletedWords(existing = [], incoming = []) {
       byKey.set(key, {
         wordId: wid || prev.wordId,
         studyWord: item.studyWord || prev.studyWord,
+        baseWord: item.baseWord || prev.baseWord,
         deckId: item.deckId || prev.deckId,
         deletedAt: nextTime >= prevTime ? (item.deletedAt || prev.deletedAt) : prev.deletedAt,
         pendingSync: item.pendingSync !== undefined ? Boolean(item.pendingSync) : prev.pendingSync
@@ -86,16 +96,23 @@ function isWordDeleted(word, deletedList = []) {
   if (!word) return false;
   const wid = word.wordId;
   const studyKey = (word.studyWord || '').toLowerCase().trim();
+  const baseKey = (word.baseWord || '').toLowerCase().trim();
   const wordTime = new Date(word.updatedAt || word.createdAt || 0).getTime();
+  const isTempWord = !wid || wid.startsWith('w_');
 
   for (const d of deletedList) {
     if (!d) continue;
     if (wid && d.wordId && d.wordId === wid) return true;
-    const dStudyKey = (d.studyWord || '').toLowerCase().trim();
-    if (studyKey && dStudyKey && studyKey === dStudyKey) {
-      const delTime = new Date(d.deletedAt || 0).getTime();
-      if (!delTime || !wordTime || wordTime <= delTime) {
-        return true;
+    // Never match two distinct cloud words by studyWord alone (homonyms share the same studyWord).
+    // Only fall back to content matching for unsynced local temp words (w_...) or tombstones without a wordId.
+    if (isTempWord || !d.wordId) {
+      const dStudyKey = (d.studyWord || '').toLowerCase().trim();
+      const dBaseKey = (d.baseWord || '').toLowerCase().trim();
+      if (studyKey && dStudyKey && studyKey === dStudyKey && (!dBaseKey || !baseKey || dBaseKey === baseKey)) {
+        const delTime = new Date(d.deletedAt || 0).getTime();
+        if (!delTime || !wordTime || wordTime <= delTime) {
+          return true;
+        }
       }
     }
   }
@@ -152,7 +169,9 @@ export function deduplicateWords(words = []) {
     if (!w || !w.studyWord) continue;
     if (w.wordId && byId.get(w.wordId) !== w) continue;
 
-    const textKey = (w.studyWord || '').toLowerCase().trim();
+    // Key by (studyWord + baseWord) so homonyms with the same target script
+    // (e.g. "south" and "gem" both translating to ត្បូង) are preserved as distinct words.
+    const textKey = getWordContentKey(w);
     if (!byText.has(textKey)) {
       byText.set(textKey, w);
     } else {
@@ -1191,7 +1210,7 @@ export async function syncLocalToCloud() {
       cloudWords = filterOutDeletedWords(cloudWords, deletedList);
 
       const cloudIds = new Set(cloudWords.map(w => w.wordId));
-      const cloudTexts = new Set(cloudWords.map(w => (w.studyWord || '').toLowerCase().trim()));
+      const cloudTexts = new Set(cloudWords.map(w => getWordContentKey(w)));
 
       // Filter local words against tombstones & pending deletes BEFORE deciding what to upload
       const freshLocalWords = filterOutDeletedWords(
@@ -1205,8 +1224,8 @@ export async function syncLocalToCloud() {
         // Re-check pending deletes right before each upload in case deleteWord ran mid-loop
         if (isWordDeleted(lw, [...deletedList, ...getActivePendingDeletes()])) continue;
 
-        const studyKey = lw.studyWord.toLowerCase().trim();
-        if (!cloudIds.has(lw.wordId) && !cloudTexts.has(studyKey)) {
+        const contentKey = getWordContentKey(lw);
+        if (!cloudIds.has(lw.wordId) && !cloudTexts.has(contentKey)) {
           try {
             const res = await fetchWithAuth(CONFIG.API_ENDPOINTS.words, {
               method: 'POST',
@@ -1225,7 +1244,7 @@ export async function syncLocalToCloud() {
               delete lw._needsSync;
               cloudWords.push(res.word);
               cloudIds.add(res.word.wordId);
-              cloudTexts.add(studyKey);
+              cloudTexts.add(contentKey);
             }
           } catch (err) {
             console.warn('Failed to upload local word:', lw.studyWord, err);
@@ -1265,7 +1284,7 @@ export async function syncLocalToCloud() {
         applyPendingMoves(finalStore.words[l.code] || []),
         finalDeletedList
       );
-      const pendingLocal = finalLocalWords.filter(lw => lw && lw.studyWord && !cloudIds.has(lw.wordId) && !cloudTexts.has((lw.studyWord || '').toLowerCase().trim()));
+      const pendingLocal = finalLocalWords.filter(lw => lw && lw.studyWord && !cloudIds.has(lw.wordId) && !cloudTexts.has(getWordContentKey(lw)));
       const mergedWords = filterOutDeletedWords(
         applyPendingMoves([...cloudWords, ...pendingLocal]),
         finalDeletedList
@@ -1846,8 +1865,8 @@ export const Api = {
           saveLocalStore(store);
 
           const cloudIds = new Set(cloudWords.map(w => w.wordId));
-          const cloudTexts = new Set(cloudWords.map(w => (w.studyWord || '').toLowerCase().trim()));
-          const unsyncedLocal = localList.filter(w => w && w.studyWord && !cloudIds.has(w.wordId) && !cloudTexts.has((w.studyWord || '').toLowerCase().trim()) && w.wordId?.startsWith('w_'));
+          const cloudTexts = new Set(cloudWords.map(w => getWordContentKey(w)));
+          const unsyncedLocal = localList.filter(w => w && w.studyWord && !cloudIds.has(w.wordId) && !cloudTexts.has(getWordContentKey(w)) && w.wordId?.startsWith('w_'));
           const hasPendingDeletes = deletedList.some(d => d && d.pendingSync);
 
           if (unsyncedLocal.length > 0 || hasPendingDeletes) {
@@ -1899,14 +1918,13 @@ export const Api = {
     const store = getLocalStore();
     if (!store.words[langCode]) store.words[langCode] = [];
     // If user is intentionally re-adding a previously deleted word, clear matching tombstones
-    if (store.deletedWords && Array.isArray(store.deletedWords[langCode]) && finalStudy) {
-      const studyKey = finalStudy.toLowerCase().trim();
-      store.deletedWords[langCode] = store.deletedWords[langCode].filter(d => (d.studyWord || '').toLowerCase().trim() !== studyKey);
+    const addedContentKey = getWordContentKey({ studyWord: finalStudy, baseWord: finalBase });
+    if (store.deletedWords && Array.isArray(store.deletedWords[langCode]) && addedContentKey) {
+      store.deletedWords[langCode] = store.deletedWords[langCode].filter(d => getWordContentKey(d) !== addedContentKey);
     }
-    if (finalStudy) {
-      const studyKey = finalStudy.toLowerCase().trim();
+    if (addedContentKey) {
       for (const [k, info] of pendingWordDeletes.entries()) {
-        if ((info.studyWord || '').toLowerCase().trim() === studyKey) {
+        if (getWordContentKey(info) === addedContentKey) {
           pendingWordDeletes.delete(k);
         }
       }
@@ -2094,12 +2112,14 @@ export const Api = {
     const targetWord = existingList.find(w => w.wordId === wordId);
     const realDeckId = (targetWord && targetWord.deckId) || deckId;
     const studyWord = targetWord?.studyWord || '';
+    const baseWord = targetWord?.baseWord || '';
     const deletedAt = new Date().toISOString();
 
     // Record local tombstone + in-memory pending delete so concurrent sync/GET cannot resurrect it
     pendingWordDeletes.set(wordId, {
       wordId,
       studyWord,
+      baseWord,
       deletedAt,
       expiresAt: Date.now() + 20000
     });
@@ -2107,6 +2127,7 @@ export const Api = {
     store.deletedWords[langCode] = mergeDeletedWords(store.deletedWords[langCode], [{
       wordId,
       studyWord,
+      baseWord,
       deckId: realDeckId,
       deletedAt,
       pendingSync: true

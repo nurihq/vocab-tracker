@@ -1,8 +1,8 @@
-import { LANGUAGES } from '../languages.js?v=20261208_seo_real_upgrade';
-import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261208_seo_real_upgrade';
-import { Auth, Api } from '../api.js?v=20261208_seo_real_upgrade';
-import { trackEvent } from '../analytics.js?v=20261208_seo_real_upgrade';
-import { navigate, navigateBack } from '../app.js?v=20261208_seo_real_upgrade';
+import { LANGUAGES } from '../languages.js?v=20261209_fix_homonym_dedup';
+import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261209_fix_homonym_dedup';
+import { Auth, Api } from '../api.js?v=20261209_fix_homonym_dedup';
+import { trackEvent } from '../analytics.js?v=20261209_fix_homonym_dedup';
+import { navigate, navigateBack } from '../app.js?v=20261209_fix_homonym_dedup';
 
 export class Navbar {
   constructor(onBaseLangChange, onThemeChange, onSignOut) {
