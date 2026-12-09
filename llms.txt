@@ -13,12 +13,12 @@ monogenesis is a focused vocabulary tracker, flashcard app, and writing-script l
 - **Audio Flashcards & Phonetic Breakdowns**: Flip through custom decks, listen to word and character audio, and inspect character-by-character breakdowns (including Khmer A/O-series color coding and romanisation).
 - **Interactive Script Keyboards & Stroke Practice**: Reference guides, phone keyboard layouts, and stroke-order tracing for Japanese (Hiragana, Katakana, Kanji), Khmer, Thai, Vietnamese, Korean (Hangul), Arabic, Russian (Cyrillic), and Georgian.
 - **Dynamic Base-Language Translation**: Automatically translates vocabulary meanings and UI strings into your chosen base language on the fly.
-- **CEFR-Aligned Milestone Tracking**: Framework built around the non-linear jumps in vocabulary growth from A1 (500 words) to C2 (16,000+ words).
+- **CEFR-Aligned Milestone Tracking**: Practical vocabulary reference from A1 (500 word families) to C2 (16,000+ word families).
 - **Customizable Decks & Instant Search**: Drag-and-drop ordering, instant search across all words, move words between decks, and track progress.
 - **Offline-First Cloud Sync**: Instant local-first UI with AWS Lambda and DynamoDB sync via Google OAuth.
 
 ## CEFR Vocabulary Framework
-Language acquisition is non-linear. Each milestone unlocks expanding communicative capabilities:
+Rough word-family milestones across CEFR levels:
 
 | CEFR Level | Tier | Total Word Families | Words to Next Tier | What You Can Express |
 | :--- | :--- | :--- | :--- | :--- |

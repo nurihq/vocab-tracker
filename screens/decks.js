@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261209_uuidv4_ids';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261209_uuidv4_ids';
-import { Api, getLocalStore } from '../api.js?v=20261209_uuidv4_ids';
-import { Modal } from '../components/modal.js?v=20261209_uuidv4_ids';
-import { trackEvent } from '../analytics.js?v=20261209_uuidv4_ids';
-import { navigate } from '../app.js?v=20261209_uuidv4_ids';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261209_uuidv4_ids';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261209_about_copy_cleanup';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261209_about_copy_cleanup';
+import { Api, getLocalStore } from '../api.js?v=20261209_about_copy_cleanup';
+import { Modal } from '../components/modal.js?v=20261209_about_copy_cleanup';
+import { trackEvent } from '../analytics.js?v=20261209_about_copy_cleanup';
+import { navigate } from '../app.js?v=20261209_about_copy_cleanup';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261209_about_copy_cleanup';
 
 export function renderDecksScreen(container, params = {}) {
   const langCode = params.code || 'ja';

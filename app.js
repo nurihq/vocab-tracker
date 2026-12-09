@@ -1,24 +1,24 @@
-import { Navbar } from './components/navbar.js?v=20261209_uuidv4_ids';
-import { Modal } from './components/modal.js?v=20261209_uuidv4_ids';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261209_uuidv4_ids';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261209_uuidv4_ids';
-import { setI18nBaseLang } from './i18n.js?v=20261209_uuidv4_ids';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261209_uuidv4_ids';
-import { trackPageView, trackEvent } from './analytics.js?v=20261209_uuidv4_ids';
+import { Navbar } from './components/navbar.js?v=20261209_about_copy_cleanup';
+import { Modal } from './components/modal.js?v=20261209_about_copy_cleanup';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261209_about_copy_cleanup';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261209_about_copy_cleanup';
+import { setI18nBaseLang } from './i18n.js?v=20261209_about_copy_cleanup';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261209_about_copy_cleanup';
+import { trackPageView, trackEvent } from './analytics.js?v=20261209_about_copy_cleanup';
 
-import { renderHomeScreen } from './screens/home.js?v=20261209_uuidv4_ids';
-import { renderSignInScreen } from './screens/signin.js?v=20261209_uuidv4_ids';
-import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261209_uuidv4_ids';
-import { renderDecksScreen } from './screens/decks.js?v=20261209_uuidv4_ids';
-import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261209_uuidv4_ids';
-import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261209_uuidv4_ids';
-import { renderAboutScreen } from './screens/about.js?v=20261209_uuidv4_ids';
-import { renderBlogScreen } from './screens/blog.js?v=20261209_uuidv4_ids';
-import { renderScriptsScreen } from './screens/scripts.js?v=20261209_uuidv4_ids';
-import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261209_uuidv4_ids';
-import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261209_uuidv4_ids';
-import { renderKanjiHubScreen, renderKanjiDeckScreen, renderKanjiFlashcardsScreen, renderKanjiPracticeScreen } from './screens/kanji.js?v=20261209_uuidv4_ids';
-import { renderSettingsScreen } from './screens/settings.js?v=20261209_uuidv4_ids';
+import { renderHomeScreen } from './screens/home.js?v=20261209_about_copy_cleanup';
+import { renderSignInScreen } from './screens/signin.js?v=20261209_about_copy_cleanup';
+import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261209_about_copy_cleanup';
+import { renderDecksScreen } from './screens/decks.js?v=20261209_about_copy_cleanup';
+import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261209_about_copy_cleanup';
+import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261209_about_copy_cleanup';
+import { renderAboutScreen } from './screens/about.js?v=20261209_about_copy_cleanup';
+import { renderBlogScreen } from './screens/blog.js?v=20261209_about_copy_cleanup';
+import { renderScriptsScreen } from './screens/scripts.js?v=20261209_about_copy_cleanup';
+import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261209_about_copy_cleanup';
+import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261209_about_copy_cleanup';
+import { renderKanjiHubScreen, renderKanjiDeckScreen, renderKanjiFlashcardsScreen, renderKanjiPracticeScreen } from './screens/kanji.js?v=20261209_about_copy_cleanup';
+import { renderSettingsScreen } from './screens/settings.js?v=20261209_about_copy_cleanup';
 
 const routeHistory = [];
 

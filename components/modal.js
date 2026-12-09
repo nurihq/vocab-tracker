@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261209_uuidv4_ids';
+import { t } from '../i18n.js?v=20261209_about_copy_cleanup';
 
 export const Modal = {
   activeOverlay: null,

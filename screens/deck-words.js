@@ -1,11 +1,11 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261209_uuidv4_ids';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261209_uuidv4_ids';
-import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261209_uuidv4_ids';
-import { Modal } from '../components/modal.js?v=20261209_uuidv4_ids';
-import { trackEvent } from '../analytics.js?v=20261209_uuidv4_ids';
-import { navigate } from '../app.js?v=20261209_uuidv4_ids';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261209_uuidv4_ids';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261209_uuidv4_ids';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261209_about_copy_cleanup';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261209_about_copy_cleanup';
+import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261209_about_copy_cleanup';
+import { Modal } from '../components/modal.js?v=20261209_about_copy_cleanup';
+import { trackEvent } from '../analytics.js?v=20261209_about_copy_cleanup';
+import { navigate } from '../app.js?v=20261209_about_copy_cleanup';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261209_about_copy_cleanup';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261209_about_copy_cleanup';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';

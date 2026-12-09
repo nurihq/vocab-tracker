@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261209_uuidv4_ids';
-import { Auth } from '../api.js?v=20261209_uuidv4_ids';
-import { trackEvent } from '../analytics.js?v=20261209_uuidv4_ids';
-import { navigate } from '../app.js?v=20261209_uuidv4_ids';
+import { t, autoTranslateUi } from '../i18n.js?v=20261209_about_copy_cleanup';
+import { Auth } from '../api.js?v=20261209_about_copy_cleanup';
+import { trackEvent } from '../analytics.js?v=20261209_about_copy_cleanup';
+import { navigate } from '../app.js?v=20261209_about_copy_cleanup';
 
 const CONTACT_ENDPOINT = 'https://5osdsd7re7htcmddembdmucjv40ikqlo.lambda-url.us-east-1.on.aws/';
 const CONTACT_DOMAIN = 'monogenesis.org';
@@ -98,9 +98,9 @@ export function renderAboutScreen(container) {
         <div class="about-badge">
           <span>📚</span> <span>Vocabulary Framework</span>
         </div>
-        <h1 class="about-title">Vocabulary Growth is Exponential</h1>
+        <h1 class="about-title">CEFR Vocabulary Milestones</h1>
         <p class="about-subtitle">
-          Language acquisition doesn't advance in straight lines. As you progress from the basics to professional fluency, each tier demands an expanding foundation of vocabulary families.
+          A practical reference for roughly how many word families correspond to each CEFR level, from everyday basics at A1 to near-native fluency at C2.
         </p>
       </div>
 
