@@ -117,7 +117,7 @@ function createMockCloud() {
       if (method === 'POST') {
         if (body.action === 'add') {
           state.addPostCount++;
-          const wordId = `cloud_${globalWordSeq++}`;
+          const wordId = body.wordId || crypto.randomUUID();
           const now = new Date().toISOString();
           const newWord = {
             wordId,
@@ -197,7 +197,8 @@ test('1. Offline add syncs to cloud and propagates to Device B', async () => {
   setupDevice(deviceA);
   cloud.state.offline = true;
   const added = await Api.addWord('km', 'inbox', 'water', 'ទឹក');
-  assert.ok(added.word.wordId.startsWith('w_'));
+  assert.match(added.word.wordId, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+  assert.equal(added.word._isLocalOnly, true);
 
   // Device A comes back online and syncs
   cloud.state.offline = false;
@@ -426,4 +427,34 @@ test('8. Concurrent syncLocalToCloud (pull-to-refresh) awaits in-flight sync and
   assert.equal(secondResolved, true);
   assert.equal(getLocalStore().words.km.length, 1, 'Local store must be updated by the time pull-to-refresh resolves');
   assert.ok(seenCacheModes.length > 0 && seenCacheModes.every(c => c === 'no-store'), 'All API requests must bypass HTTP cache with no-store');
+});
+
+test('9. New decks and words use UUIDv4 and preserve homonyms with the same studyWord', async () => {
+  const UUID4_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  const cloud = createMockCloud();
+  globalThis.fetch = cloud.mockFetch;
+
+  const deviceA = createMemoryStorage();
+  setupDevice(deviceA);
+
+  const createdDeck = await Api.addDeck('km', 'Directions', '🧭');
+  assert.match(createdDeck.deck.deckId, UUID4_RE, 'Custom deckId must be RFC 4122 UUIDv4');
+
+  const w1 = await Api.addWord('km', createdDeck.deck.deckId, 'south', 'ត្បូង');
+  const w2 = await Api.addWord('km', createdDeck.deck.deckId, 'gem', 'ត្បូង');
+  assert.match(w1.word.wordId, UUID4_RE, 'wordId must be RFC 4122 UUIDv4');
+  assert.match(w2.word.wordId, UUID4_RE, 'wordId must be RFC 4122 UUIDv4');
+  assert.notEqual(w1.word.wordId, w2.word.wordId);
+
+  await syncLocalToCloud();
+  const res = await Api.getWords('km', createdDeck.deck.deckId);
+  assert.equal(res.words.length, 2, 'Both homonyms sharing studyWord ត្បូង must survive sync');
+  assert.deepEqual(res.words.map(w => w.baseWord).sort(), ['gem', 'south']);
+
+  // Deleting one homonym must not hide or delete the other
+  await Api.deleteWord('km', createdDeck.deck.deckId, w2.word.wordId);
+  await syncLocalToCloud();
+  const afterDelete = await Api.getWords('km', createdDeck.deck.deckId);
+  assert.equal(afterDelete.words.length, 1);
+  assert.equal(afterDelete.words[0].baseWord, 'south');
 });

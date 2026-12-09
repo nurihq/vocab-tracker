@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261209_fix_homonym_dedup';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261209_fix_homonym_dedup';
-import { Api, getLocalStore, recordLanguageUsage } from '../api.js?v=20261209_fix_homonym_dedup';
-import { Modal } from '../components/modal.js?v=20261209_fix_homonym_dedup';
-import { trackEvent } from '../analytics.js?v=20261209_fix_homonym_dedup';
-import { navigate } from '../app.js?v=20261209_fix_homonym_dedup';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261209_fix_homonym_dedup';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261209_uuidv4_ids';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261209_uuidv4_ids';
+import { Api, getLocalStore, recordLanguageUsage } from '../api.js?v=20261209_uuidv4_ids';
+import { Modal } from '../components/modal.js?v=20261209_uuidv4_ids';
+import { trackEvent } from '../analytics.js?v=20261209_uuidv4_ids';
+import { navigate } from '../app.js?v=20261209_uuidv4_ids';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261209_uuidv4_ids';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;

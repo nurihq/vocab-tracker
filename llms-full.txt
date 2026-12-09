@@ -13,7 +13,7 @@ monogenesis (https://monogenesis.org) is a multi-language vocabulary tracker, fl
    - `hidden`: Boolean visibility toggle.
 
 2. **Deck**:
-   - `deckId`: Unique identifier (Default system decks: `practicing`, `mastered`, `all`; or custom `deck_*`).
+   - `deckId`: Unique identifier (Default system decks: `inbox`, `emotions`, `verbs`, `adjectives`, `nouns`, `colors`, `fruits`, `numbers`, `all`; or custom UUIDv4).
    - `name`: Localized display name.
    - `langCode`: Associated study language code.
    - `order`: Position index.

@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261209_fix_homonym_dedup';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261209_fix_homonym_dedup';
-import { Auth, Api } from '../api.js?v=20261209_fix_homonym_dedup';
-import { trackEvent } from '../analytics.js?v=20261209_fix_homonym_dedup';
-import { navigate } from '../app.js?v=20261209_fix_homonym_dedup';
+import { CONFIG } from '../config.js?v=20261209_uuidv4_ids';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261209_uuidv4_ids';
+import { Auth, Api } from '../api.js?v=20261209_uuidv4_ids';
+import { trackEvent } from '../analytics.js?v=20261209_uuidv4_ids';
+import { navigate } from '../app.js?v=20261209_uuidv4_ids';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();
