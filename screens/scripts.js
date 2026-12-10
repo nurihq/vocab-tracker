@@ -1,6 +1,6 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261209_about_copy_cleanup';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261209_about_copy_cleanup';
-import { trackEvent } from '../analytics.js?v=20261209_about_copy_cleanup';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261210_lazy_load_screens';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261210_lazy_load_screens';
+import { trackEvent } from '../analytics.js?v=20261210_lazy_load_screens';
 
 const SCRIPT_LANGUAGES = [
   { code: 'ja', href: '/scripts/japanese', defaultName: 'Japanese', defaultNative: '日本語', defaultFlag: '🇯🇵' },

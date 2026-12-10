@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261209_about_copy_cleanup';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261209_about_copy_cleanup';
-import { Auth, Api } from '../api.js?v=20261209_about_copy_cleanup';
-import { trackEvent } from '../analytics.js?v=20261209_about_copy_cleanup';
-import { navigate } from '../app.js?v=20261209_about_copy_cleanup';
+import { CONFIG } from '../config.js?v=20261210_lazy_load_screens';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261210_lazy_load_screens';
+import { Auth, Api } from '../api.js?v=20261210_lazy_load_screens';
+import { trackEvent } from '../analytics.js?v=20261210_lazy_load_screens';
+import { navigate } from '../app.js?v=20261210_lazy_load_screens';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();

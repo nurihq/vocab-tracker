@@ -1,16 +1,28 @@
-import { autoTranslateUi } from '../i18n.js?v=20261209_about_copy_cleanup';
-import { trackEvent } from '../analytics.js?v=20261209_about_copy_cleanup';
-import { navigate } from '../app.js?v=20261209_about_copy_cleanup';
-import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261209_about_copy_cleanup';
-import { HIRAGANA_SECTIONS } from '../scripts/data/hiragana-data.js?v=20261209_about_copy_cleanup';
-import { KATAKANA_SECTIONS } from '../scripts/data/katakana-data.js?v=20261209_about_copy_cleanup';
-import { KHMER_SECTIONS } from '../scripts/data/khmer-data.js?v=20261209_about_copy_cleanup';
-import { RUSSIAN_ALPHABET, RUSSIAN_CHAR_LOOKUP, RUSSIAN_KEYBOARD_ROWS } from '../scripts/data/russian-data.js?v=20261209_about_copy_cleanup';
-import { GEORGIAN_ALPHABET, GEORGIAN_CHAR_LOOKUP, GEORGIAN_KEYBOARD_ROWS } from '../scripts/data/georgian-data.js?v=20261209_about_copy_cleanup';
-import { THAI_ALPHABET, THAI_CHAR_LOOKUP, THAI_KEYBOARD_ROWS } from '../scripts/data/thai-data.js?v=20261209_about_copy_cleanup';
-import { VIETNAMESE_ALPHABET, VIETNAMESE_CHAR_LOOKUP, VIETNAMESE_KEYBOARD_ROWS } from '../scripts/data/vietnamese-data.js?v=20261209_about_copy_cleanup';
-import { KOREAN_ALPHABET, KOREAN_CHAR_LOOKUP, KOREAN_KEYBOARD_ROWS } from '../scripts/data/korean-data.js?v=20261209_about_copy_cleanup';
-import { ARABIC_ALPHABET, ARABIC_CHAR_LOOKUP, ARABIC_KEYBOARD_ROWS } from '../scripts/data/arabic-data.js?v=20261209_about_copy_cleanup';
+import { autoTranslateUi } from '../i18n.js?v=20261210_lazy_load_screens';
+import { trackEvent } from '../analytics.js?v=20261210_lazy_load_screens';
+import { navigate } from '../app.js?v=20261210_lazy_load_screens';
+import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261210_lazy_load_screens';
+const SCRIPT_INFO_DATA_LOADERS = {
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261210_lazy_load_screens'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261210_lazy_load_screens'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261210_lazy_load_screens'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261210_lazy_load_screens'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261210_lazy_load_screens'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261210_lazy_load_screens'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261210_lazy_load_screens'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261210_lazy_load_screens'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261210_lazy_load_screens')
+};
+const loadedScriptInfoData = new Map();
+
+async function loadScriptInfoData(scriptId) {
+  if (loadedScriptInfoData.has(scriptId)) return loadedScriptInfoData.get(scriptId);
+  const loader = SCRIPT_INFO_DATA_LOADERS[scriptId];
+  if (!loader) return null;
+  const mod = await loader();
+  loadedScriptInfoData.set(scriptId, mod);
+  return mod;
+}
 
 // ============================================================================
 // KHMER CHARACTER METADATA (Consonants + Subscripts + Dependent & Indep Vowels)
@@ -608,16 +620,27 @@ export function renderJapaneseScriptsLandingScreen(container) {
 // 2. Dispatcher for `/scripts/khmer`, `/scripts/japanese/hiragana`, `/scripts/japanese/katakana`
 // ============================================================================
 
-export function renderScriptInfoScreen(container, params = {}) {
+export async function renderScriptInfoScreen(container, params = {}) {
   const scriptId = (params.scriptId || 'khmer').toLowerCase();
-  if (scriptId === 'khmer') {
-    renderKhmerKeyboardChecklistScreen(container);
-  } else if (ALPHABET_SCRIPT_CONFIGS[scriptId]) {
-    renderAlphabetKeyboardChecklistScreen(container, scriptId);
-  } else if (scriptId === 'katakana') {
-    renderJapaneseExpandedKeyboardScreen(container, 'katakana');
+  const mountToken = container.__mountToken;
+  const targetId = (scriptId === 'khmer' || ALPHABET_SCRIPT_CONFIGS[scriptId] || scriptId === 'katakana')
+    ? scriptId
+    : 'hiragana';
+
+  let dataMod = loadedScriptInfoData.get(targetId);
+  if (!dataMod) {
+    dataMod = await loadScriptInfoData(targetId);
+    if (container.__mountToken !== mountToken) return;
+  }
+
+  if (targetId === 'khmer') {
+    renderKhmerKeyboardChecklistScreen(container, dataMod.KHMER_SECTIONS);
+  } else if (ALPHABET_SCRIPT_CONFIGS[targetId]) {
+    renderAlphabetKeyboardChecklistScreen(container, targetId, dataMod);
+  } else if (targetId === 'katakana') {
+    renderJapaneseExpandedKeyboardScreen(container, 'katakana', dataMod.KATAKANA_SECTIONS);
   } else {
-    renderJapaneseExpandedKeyboardScreen(container, 'hiragana');
+    renderJapaneseExpandedKeyboardScreen(container, 'hiragana', dataMod.HIRAGANA_SECTIONS);
   }
 }
 
@@ -627,9 +650,8 @@ export function renderScriptInfoScreen(container, params = {}) {
 //    with interactive ゛ Dakuten / ゜ Handakuten modifier keys & Remembered buttons
 // ============================================================================
 
-function renderJapaneseExpandedKeyboardScreen(container, scriptId) {
+function renderJapaneseExpandedKeyboardScreen(container, scriptId, sections) {
   const isKatakana = scriptId === 'katakana';
-  const sections = isKatakana ? KATAKANA_SECTIONS : HIRAGANA_SECTIONS;
   const kbData = isKatakana ? JAPANESE_EXPANDED_KEYBOARD.katakana : JAPANESE_EXPANDED_KEYBOARD.hiragana;
   const practiceUrl = `/scripts/japanese/${scriptId}/practice`;
 
@@ -1091,9 +1113,9 @@ function renderJapaneseExpandedKeyboardScreen(container, scriptId) {
 //    - Clicking any letter opens a clean modal with Remembered & Practice Writing actions
 // ============================================================================
 
-function renderKhmerKeyboardChecklistScreen(container) {
+function renderKhmerKeyboardChecklistScreen(container, khmerSections) {
   let learnedMap = loadLearnedMap('khmer');
-  const allChars = KHMER_SECTIONS.flatMap(s => s.characters);
+  const allChars = khmerSections.flatMap(s => s.characters);
   let isShifted = false;
   let isCoeng = false;
   let selectedKhmerChar = null; // Key token currently open in the Letter Action Modal
@@ -1573,7 +1595,7 @@ function renderKhmerKeyboardChecklistScreen(container) {
           </div>
           <div class="script-stats-bottom-footer">
             <div class="script-section-mini-pills">
-              ${KHMER_SECTIONS.map(sec => {
+              ${khmerSections.map(sec => {
                 const secLearned = sec.characters.filter(c => learnedMap[c.char]).length;
                 return `<span>${sec.shortName}: <strong>${secLearned}/${sec.characters.length}</strong></span>`;
               }).join('')}
@@ -1704,9 +1726,7 @@ const ALPHABET_SCRIPT_CONFIGS = {
     langCode: 'ru',
     langName: 'Russian',
     title: 'АБВ Russian',
-    alphabet: RUSSIAN_ALPHABET,
-    lookup: RUSSIAN_CHAR_LOOKUP,
-    rows: RUSSIAN_KEYBOARD_ROWS,
+    exportPrefix: 'RUSSIAN',
     shiftNote: 'Tap ⇧ to toggle uppercase & ъ',
     typeLabels: { vowel: 'Vowel', consonant: 'Consonant', sign: 'Modifier Sign' }
   },
@@ -1715,9 +1735,7 @@ const ALPHABET_SCRIPT_CONFIGS = {
     langCode: 'ka',
     langName: 'Georgian',
     title: 'ქართული Georgian',
-    alphabet: GEORGIAN_ALPHABET,
-    lookup: GEORGIAN_CHAR_LOOKUP,
-    rows: GEORGIAN_KEYBOARD_ROWS,
+    exportPrefix: 'GEORGIAN',
     shiftNote: 'Tap ⇧ for shifted letters (ჭ ღ თ შ ჟ ძ ჩ)',
     typeLabels: { vowel: 'Vowel', consonant: 'Consonant' }
   },
@@ -1726,9 +1744,7 @@ const ALPHABET_SCRIPT_CONFIGS = {
     langCode: 'th',
     langName: 'Thai',
     title: 'อักษรไทย Thai',
-    alphabet: THAI_ALPHABET,
-    lookup: THAI_CHAR_LOOKUP,
-    rows: THAI_KEYBOARD_ROWS,
+    exportPrefix: 'THAI',
     shiftNote: 'Tap ⇧ for shifted consonants, vowels & tone marks',
     typeLabels: { vowel: 'Vowel', consonant: 'Consonant', sign: 'Tone / Sign' }
   },
@@ -1737,9 +1753,7 @@ const ALPHABET_SCRIPT_CONFIGS = {
     langCode: 'vi',
     langName: 'Vietnamese',
     title: 'Chữ Quốc Ngữ Vietnamese',
-    alphabet: VIETNAMESE_ALPHABET,
-    lookup: VIETNAMESE_CHAR_LOOKUP,
-    rows: VIETNAMESE_KEYBOARD_ROWS,
+    exportPrefix: 'VIETNAMESE',
     shiftNote: 'Tap ⇧ for diacritics & 5 tone marks',
     typeLabels: { vowel: 'Vowel', consonant: 'Consonant', sign: 'Tone Mark' }
   },
@@ -1748,9 +1762,7 @@ const ALPHABET_SCRIPT_CONFIGS = {
     langCode: 'ko',
     langName: 'Korean',
     title: '한글 Korean Hangul',
-    alphabet: KOREAN_ALPHABET,
-    lookup: KOREAN_CHAR_LOOKUP,
-    rows: KOREAN_KEYBOARD_ROWS,
+    exportPrefix: 'KOREAN',
     shiftNote: 'Tap ⇧ for tense consonants (ㄲ ㄸ ㅃ ㅆ ㅉ) & ㅒ ㅖ',
     typeLabels: { vowel: 'Vowel', consonant: 'Consonant' }
   },
@@ -1759,16 +1771,21 @@ const ALPHABET_SCRIPT_CONFIGS = {
     langCode: 'ar',
     langName: 'Arabic',
     title: 'العربية Arabic',
-    alphabet: ARABIC_ALPHABET,
-    lookup: ARABIC_CHAR_LOOKUP,
-    rows: ARABIC_KEYBOARD_ROWS,
+    exportPrefix: 'ARABIC',
     shiftNote: 'Tap ⇧ for hamza forms (أ إ آ ة ى ء)',
     typeLabels: { vowel: 'Long Vowel', consonant: 'Consonant', sign: 'Hamza / Form' }
   }
 };
 
-function renderAlphabetKeyboardChecklistScreen(container, scriptId) {
-  const cfg = ALPHABET_SCRIPT_CONFIGS[scriptId] || ALPHABET_SCRIPT_CONFIGS.russian;
+function renderAlphabetKeyboardChecklistScreen(container, scriptId, dataMod) {
+  const baseCfg = ALPHABET_SCRIPT_CONFIGS[scriptId] || ALPHABET_SCRIPT_CONFIGS.russian;
+  const p = baseCfg.exportPrefix;
+  const cfg = {
+    ...baseCfg,
+    alphabet: dataMod[`${p}_ALPHABET`],
+    lookup: dataMod[`${p}_CHAR_LOOKUP`],
+    rows: dataMod[`${p}_KEYBOARD_ROWS`]
+  };
 
   let learnedMap = loadLearnedMap(cfg.id);
   let isShifted = false;

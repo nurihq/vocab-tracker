@@ -1,15 +1,18 @@
-import { autoTranslateUi } from '../i18n.js?v=20261209_about_copy_cleanup';
-import { trackEvent } from '../analytics.js?v=20261209_about_copy_cleanup';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261209_about_copy_cleanup';
-import { HIRAGANA_SECTIONS, HIRAGANA_STROKE_ORDER } from '../scripts/data/hiragana-data.js?v=20261209_about_copy_cleanup';
-import { KATAKANA_SECTIONS, KATAKANA_STROKE_ORDER } from '../scripts/data/katakana-data.js?v=20261209_about_copy_cleanup';
-import { KHMER_SECTIONS, KHMER_STROKE_ORDER } from '../scripts/data/khmer-data.js?v=20261209_about_copy_cleanup';
-import { THAI_SECTIONS, THAI_STROKE_ORDER } from '../scripts/data/thai-data.js?v=20261209_about_copy_cleanup';
-import { VIETNAMESE_SECTIONS, VIETNAMESE_STROKE_ORDER } from '../scripts/data/vietnamese-data.js?v=20261209_about_copy_cleanup';
-import { KOREAN_SECTIONS, KOREAN_STROKE_ORDER } from '../scripts/data/korean-data.js?v=20261209_about_copy_cleanup';
-import { ARABIC_SECTIONS, ARABIC_STROKE_ORDER } from '../scripts/data/arabic-data.js?v=20261209_about_copy_cleanup';
-import { RUSSIAN_SECTIONS, RUSSIAN_STROKE_ORDER } from '../scripts/data/russian-data.js?v=20261209_about_copy_cleanup';
-import { GEORGIAN_SECTIONS, GEORGIAN_STROKE_ORDER } from '../scripts/data/georgian-data.js?v=20261209_about_copy_cleanup';
+import { autoTranslateUi } from '../i18n.js?v=20261210_lazy_load_screens';
+import { trackEvent } from '../analytics.js?v=20261210_lazy_load_screens';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261210_lazy_load_screens';
+const SCRIPT_PRACTICE_LOADERS = {
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261210_lazy_load_screens'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261210_lazy_load_screens'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261210_lazy_load_screens'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261210_lazy_load_screens'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261210_lazy_load_screens'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261210_lazy_load_screens'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261210_lazy_load_screens'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261210_lazy_load_screens'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261210_lazy_load_screens')
+};
+const loadedPracticeData = new Map();
 
 const SCRIPT_CONFIGS = {
   hiragana: {
@@ -19,8 +22,7 @@ const SCRIPT_CONFIGS = {
     flag: '🇯🇵',
     infoRoute: '/scripts/japanese/hiragana',
     storagePrefix: 'hiragana',
-    sections: HIRAGANA_SECTIONS,
-    strokeOrderData: HIRAGANA_STROKE_ORDER,
+    exportPrefix: 'HIRAGANA',
     autoProgressDelay: 1200
   },
   katakana: {
@@ -30,8 +32,7 @@ const SCRIPT_CONFIGS = {
     flag: '🇯🇵',
     infoRoute: '/scripts/japanese/katakana',
     storagePrefix: 'katakana',
-    sections: KATAKANA_SECTIONS,
-    strokeOrderData: KATAKANA_STROKE_ORDER,
+    exportPrefix: 'KATAKANA',
     autoProgressDelay: 1000
   },
   khmer: {
@@ -41,8 +42,7 @@ const SCRIPT_CONFIGS = {
     flag: '🇰🇭',
     infoRoute: '/scripts/khmer',
     storagePrefix: 'khmer',
-    sections: KHMER_SECTIONS,
-    strokeOrderData: KHMER_STROKE_ORDER,
+    exportPrefix: 'KHMER',
     autoProgressDelay: 1200
   },
   thai: {
@@ -52,8 +52,7 @@ const SCRIPT_CONFIGS = {
     flag: '🇹🇭',
     infoRoute: '/scripts/thai',
     storagePrefix: 'thai',
-    sections: THAI_SECTIONS,
-    strokeOrderData: THAI_STROKE_ORDER,
+    exportPrefix: 'THAI',
     autoProgressDelay: 1200
   },
   vietnamese: {
@@ -63,8 +62,7 @@ const SCRIPT_CONFIGS = {
     flag: '🇻🇳',
     infoRoute: '/scripts/vietnamese',
     storagePrefix: 'vietnamese',
-    sections: VIETNAMESE_SECTIONS,
-    strokeOrderData: VIETNAMESE_STROKE_ORDER,
+    exportPrefix: 'VIETNAMESE',
     autoProgressDelay: 1000
   },
   korean: {
@@ -74,8 +72,7 @@ const SCRIPT_CONFIGS = {
     flag: '🇰🇷',
     infoRoute: '/scripts/korean',
     storagePrefix: 'korean',
-    sections: KOREAN_SECTIONS,
-    strokeOrderData: KOREAN_STROKE_ORDER,
+    exportPrefix: 'KOREAN',
     autoProgressDelay: 1100
   },
   arabic: {
@@ -85,8 +82,7 @@ const SCRIPT_CONFIGS = {
     flag: '🇸🇦',
     infoRoute: '/scripts/arabic',
     storagePrefix: 'arabic',
-    sections: ARABIC_SECTIONS,
-    strokeOrderData: ARABIC_STROKE_ORDER,
+    exportPrefix: 'ARABIC',
     autoProgressDelay: 1100
   },
   russian: {
@@ -96,8 +92,7 @@ const SCRIPT_CONFIGS = {
     flag: '🇷🇺',
     infoRoute: '/scripts/russian',
     storagePrefix: 'russian',
-    sections: RUSSIAN_SECTIONS,
-    strokeOrderData: RUSSIAN_STROKE_ORDER,
+    exportPrefix: 'RUSSIAN',
     autoProgressDelay: 1000
   },
   georgian: {
@@ -107,15 +102,14 @@ const SCRIPT_CONFIGS = {
     flag: '🇬🇪',
     infoRoute: '/scripts/georgian',
     storagePrefix: 'georgian',
-    sections: GEORGIAN_SECTIONS,
-    strokeOrderData: GEORGIAN_STROKE_ORDER,
+    exportPrefix: 'GEORGIAN',
     autoProgressDelay: 1000
   }
 };
 
 let activeCleanup = null;
 
-export function renderScriptPracticeScreen(container, params = {}) {
+export async function renderScriptPracticeScreen(container, params = {}) {
   if (activeCleanup) {
     activeCleanup();
     activeCleanup = null;
@@ -123,7 +117,22 @@ export function renderScriptPracticeScreen(container, params = {}) {
   const mountToken = container.__mountToken;
 
   const scriptId = (params.scriptId || 'hiragana').toLowerCase();
-  const config = SCRIPT_CONFIGS[scriptId] || SCRIPT_CONFIGS.hiragana;
+  const baseConfig = SCRIPT_CONFIGS[scriptId] || SCRIPT_CONFIGS.hiragana;
+  const loaderId = baseConfig.id;
+
+  let dataMod = loadedPracticeData.get(loaderId);
+  if (!dataMod) {
+    dataMod = await SCRIPT_PRACTICE_LOADERS[loaderId]();
+    loadedPracticeData.set(loaderId, dataMod);
+    if (container.__mountToken !== mountToken) return;
+  }
+
+  const p = baseConfig.exportPrefix;
+  const config = {
+    ...baseConfig,
+    sections: dataMod[`${p}_SECTIONS`],
+    strokeOrderData: dataMod[`${p}_STROKE_ORDER`]
+  };
   const strokeOrderData = config.strokeOrderData;
 
   // Deep-clone character sections so learned flags are mutable per session

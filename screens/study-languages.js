@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261209_about_copy_cleanup';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261209_about_copy_cleanup';
-import { Api, getLocalStore, recordLanguageUsage } from '../api.js?v=20261209_about_copy_cleanup';
-import { Modal } from '../components/modal.js?v=20261209_about_copy_cleanup';
-import { trackEvent } from '../analytics.js?v=20261209_about_copy_cleanup';
-import { navigate } from '../app.js?v=20261209_about_copy_cleanup';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261209_about_copy_cleanup';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261210_lazy_load_screens';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261210_lazy_load_screens';
+import { Api, getLocalStore, recordLanguageUsage } from '../api.js?v=20261210_lazy_load_screens';
+import { Modal } from '../components/modal.js?v=20261210_lazy_load_screens';
+import { trackEvent } from '../analytics.js?v=20261210_lazy_load_screens';
+import { navigate } from '../app.js?v=20261210_lazy_load_screens';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261210_lazy_load_screens';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;

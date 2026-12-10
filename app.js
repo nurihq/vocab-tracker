@@ -1,24 +1,45 @@
-import { Navbar } from './components/navbar.js?v=20261209_about_copy_cleanup';
-import { Modal } from './components/modal.js?v=20261209_about_copy_cleanup';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261209_about_copy_cleanup';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261209_about_copy_cleanup';
-import { setI18nBaseLang } from './i18n.js?v=20261209_about_copy_cleanup';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261209_about_copy_cleanup';
-import { trackPageView, trackEvent } from './analytics.js?v=20261209_about_copy_cleanup';
+import { Navbar } from './components/navbar.js?v=20261210_lazy_load_screens';
+import { Modal } from './components/modal.js?v=20261210_lazy_load_screens';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261210_lazy_load_screens';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261210_lazy_load_screens';
+import { setI18nBaseLang } from './i18n.js?v=20261210_lazy_load_screens';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261210_lazy_load_screens';
+import { trackPageView, trackEvent } from './analytics.js?v=20261210_lazy_load_screens';
 
-import { renderHomeScreen } from './screens/home.js?v=20261209_about_copy_cleanup';
-import { renderSignInScreen } from './screens/signin.js?v=20261209_about_copy_cleanup';
-import { renderStudyLanguagesScreen } from './screens/study-languages.js?v=20261209_about_copy_cleanup';
-import { renderDecksScreen } from './screens/decks.js?v=20261209_about_copy_cleanup';
-import { renderDeckWordsScreen } from './screens/deck-words.js?v=20261209_about_copy_cleanup';
-import { renderFlashcardsScreen } from './screens/flashcards.js?v=20261209_about_copy_cleanup';
-import { renderAboutScreen } from './screens/about.js?v=20261209_about_copy_cleanup';
-import { renderBlogScreen } from './screens/blog.js?v=20261209_about_copy_cleanup';
-import { renderScriptsScreen } from './screens/scripts.js?v=20261209_about_copy_cleanup';
-import { renderJapaneseScriptsLandingScreen, renderScriptInfoScreen } from './screens/script-info.js?v=20261209_about_copy_cleanup';
-import { renderScriptPracticeScreen } from './screens/script-practice.js?v=20261209_about_copy_cleanup';
-import { renderKanjiHubScreen, renderKanjiDeckScreen, renderKanjiFlashcardsScreen, renderKanjiPracticeScreen } from './screens/kanji.js?v=20261209_about_copy_cleanup';
-import { renderSettingsScreen } from './screens/settings.js?v=20261209_about_copy_cleanup';
+const SCREEN_LOADERS = {
+  home: () => import('./screens/home.js?v=20261210_lazy_load_screens'),
+  signin: () => import('./screens/signin.js?v=20261210_lazy_load_screens'),
+  studyLanguages: () => import('./screens/study-languages.js?v=20261210_lazy_load_screens'),
+  decks: () => import('./screens/decks.js?v=20261210_lazy_load_screens'),
+  deckWords: () => import('./screens/deck-words.js?v=20261210_lazy_load_screens'),
+  flashcards: () => import('./screens/flashcards.js?v=20261210_lazy_load_screens'),
+  about: () => import('./screens/about.js?v=20261210_lazy_load_screens'),
+  blog: () => import('./screens/blog.js?v=20261210_lazy_load_screens'),
+  scripts: () => import('./screens/scripts.js?v=20261210_lazy_load_screens'),
+  scriptInfo: () => import('./screens/script-info.js?v=20261210_lazy_load_screens'),
+  scriptPractice: () => import('./screens/script-practice.js?v=20261210_lazy_load_screens'),
+  kanji: () => import('./screens/kanji.js?v=20261210_lazy_load_screens'),
+  settings: () => import('./screens/settings.js?v=20261210_lazy_load_screens')
+};
+const loadedScreens = new Map();
+const pendingScreens = new Map();
+
+function loadScreen(key) {
+  if (loadedScreens.has(key)) return Promise.resolve(loadedScreens.get(key));
+  if (pendingScreens.has(key)) return pendingScreens.get(key);
+  const loader = SCREEN_LOADERS[key];
+  if (!loader) return Promise.reject(new Error(`Unknown screen: ${key}`));
+  const p = loader().then((mod) => {
+    loadedScreens.set(key, mod);
+    pendingScreens.delete(key);
+    return mod;
+  }).catch((err) => {
+    pendingScreens.delete(key);
+    throw err;
+  });
+  pendingScreens.set(key, p);
+  return p;
+}
 
 const routeHistory = [];
 
@@ -419,7 +440,7 @@ class App {
       const routeToken = path === '/' ? '#/' : `#${path}`;
       this.navbar.render(this.navContainer, routeToken);
       if (path === '/' || path === '') {
-        renderHomeScreen(this.mainContainer);
+        this.mountScreen('home', (m) => m.renderHomeScreen(this.mainContainer));
       }
     });
 
@@ -448,6 +469,40 @@ class App {
 
   handleSignOut() {
     navigate('#/');
+  }
+
+  mountScreen(key, renderFn, onLoaded = null) {
+    const cached = loadedScreens.get(key);
+    if (cached) {
+      renderFn(cached);
+      if (onLoaded) onLoaded();
+      return;
+    }
+
+    const mountToken = this.mainContainer.__mountToken;
+    const spinnerTimer = setTimeout(() => {
+      if (this.mainContainer.__mountToken === mountToken) {
+        this.mainContainer.innerHTML = `<div class="empty-state" style="padding: 3rem 1rem; opacity: 0.7;"><p>Loading…</p></div>`;
+      }
+    }, 180);
+
+    loadScreen(key).then((mod) => {
+      clearTimeout(spinnerTimer);
+      if (this.mainContainer.__mountToken !== mountToken) return;
+      renderFn(mod);
+      if (onLoaded) onLoaded();
+    }).catch((err) => {
+      clearTimeout(spinnerTimer);
+      console.error(`Failed to load screen "${key}":`, err);
+      if (this.mainContainer.__mountToken !== mountToken) return;
+      this.mainContainer.innerHTML = `
+        <div class="empty-state" style="padding: 3rem 1rem;">
+          <p style="margin-bottom: 1rem;">Could not load this page. Check your connection and try again.</p>
+          <button type="button" class="btn btn-primary" id="retry-screen-load-btn">Retry</button>
+        </div>
+      `;
+      this.mainContainer.querySelector('#retry-screen-load-btn')?.addEventListener('click', () => this.handleRoute());
+    });
   }
 
   handleRoute() {
@@ -542,47 +597,47 @@ class App {
     if (path === '/' || path === '') {
       document.title = 'Free Vocabulary Tracker, Audio Flashcards & Script Practice | monogenesis';
       trackPageView('/', document.title);
-      renderHomeScreen(this.mainContainer);
+      this.mountScreen('home', (m) => m.renderHomeScreen(this.mainContainer));
     } else if (path === '/about') {
       document.title = 'About — Vocabulary Growth & CEFR Milestones | monogenesis';
       trackPageView('/about', document.title);
-      renderAboutScreen(this.mainContainer);
+      this.mountScreen('about', (m) => m.renderAboutScreen(this.mainContainer));
     } else if (path === '/blog') {
       document.title = 'Blog — Stories & Guides | monogenesis';
       trackPageView('/blog', document.title);
-      renderBlogScreen(this.mainContainer);
+      this.mountScreen('blog', (m) => m.renderBlogScreen(this.mainContainer));
     } else if (blogPostMatch) {
       const slug = decodeURIComponent(blogPostMatch[1]);
       document.title = 'Blog — How monogenesis Works | monogenesis';
       trackPageView(path, document.title);
-      renderBlogScreen(this.mainContainer, slug);
+      this.mountScreen('blog', (m) => m.renderBlogScreen(this.mainContainer, slug));
     } else if (path === '/scripts') {
       document.title = 'Scripts & Writing Systems — Interactive Keyboards & Stroke Practice | monogenesis';
       trackPageView('/scripts', document.title);
-      renderScriptsScreen(this.mainContainer);
+      this.mountScreen('scripts', (m) => m.renderScriptsScreen(this.mainContainer));
     } else if (isJapaneseLanding) {
       document.title = 'Japanese Writing Systems — Hiragana, Katakana & Kanji | monogenesis';
       trackPageView('/scripts/japanese', document.title);
-      renderJapaneseScriptsLandingScreen(this.mainContainer);
+      this.mountScreen('scriptInfo', (m) => m.renderJapaneseScriptsLandingScreen(this.mainContainer));
     } else if (isKanjiHub) {
       document.title = '2,136 Jōyō Kanji — Decks, Stroke Order & Etymology | monogenesis';
       trackPageView('/scripts/japanese/kanji', document.title);
-      renderKanjiHubScreen(this.mainContainer);
+      this.mountScreen('kanji', (m) => m.renderKanjiHubScreen(this.mainContainer));
     } else if (kanjiStudyMatch) {
       const deckId = decodeURIComponent(kanjiStudyMatch[1]);
       document.title = 'Kanji Flashcards | monogenesis';
       trackPageView(path, document.title);
-      renderKanjiFlashcardsScreen(this.mainContainer, deckId);
+      this.mountScreen('kanji', (m) => m.renderKanjiFlashcardsScreen(this.mainContainer, deckId));
     } else if (kanjiPracticeMatch) {
       const deckId = decodeURIComponent(kanjiPracticeMatch[1]);
       document.title = 'Kanji Stroke Order Practice | monogenesis';
       trackPageView(path, document.title);
-      renderKanjiPracticeScreen(this.mainContainer, deckId);
+      this.mountScreen('kanji', (m) => m.renderKanjiPracticeScreen(this.mainContainer, deckId));
     } else if (kanjiDeckMatch) {
       const deckId = decodeURIComponent(kanjiDeckMatch[1]);
       document.title = 'Kanji Deck | monogenesis';
       trackPageView(path, document.title);
-      renderKanjiDeckScreen(this.mainContainer, deckId);
+      this.mountScreen('kanji', (m) => m.renderKanjiDeckScreen(this.mainContainer, deckId));
     } else if (infoMatch) {
       const scriptId = (infoMatch[1] || infoMatch[2]).toLowerCase();
       const infoTitles = {
@@ -599,7 +654,7 @@ class App {
       document.title = infoTitles[scriptId] || 'Script Guide | monogenesis';
       trackPageView(path, document.title);
       window.scrollTo(0, 0);
-      renderScriptInfoScreen(this.mainContainer, { scriptId });
+      this.mountScreen('scriptInfo', (m) => m.renderScriptInfoScreen(this.mainContainer, { scriptId }));
     } else if (practiceMatch) {
       const scriptId = (practiceMatch[1] || practiceMatch[2]).toLowerCase();
       const practiceTitles = {
@@ -615,23 +670,23 @@ class App {
       };
       document.title = practiceTitles[scriptId] || 'Script Practice | monogenesis';
       trackPageView(path, document.title);
-      renderScriptPracticeScreen(this.mainContainer, { scriptId });
+      this.mountScreen('scriptPractice', (m) => m.renderScriptPracticeScreen(this.mainContainer, { scriptId }));
     } else if (path === '/signin') {
       if (Auth.isAuthenticated()) {
         navigate('#/languages');
       } else {
         document.title = 'Sign In | monogenesis';
         trackPageView('/signin', document.title);
-        renderSignInScreen(this.mainContainer);
+        this.mountScreen('signin', (m) => m.renderSignInScreen(this.mainContainer));
       }
     } else if (path === '/languages') {
       document.title = 'Study Languages | monogenesis';
       trackPageView('/languages', document.title);
-      renderStudyLanguagesScreen(this.mainContainer);
+      this.mountScreen('studyLanguages', (m) => m.renderStudyLanguagesScreen(this.mainContainer));
     } else if (path === '/settings') {
       document.title = 'Settings | monogenesis';
       trackPageView('/settings', document.title);
-      renderSettingsScreen(this.mainContainer);
+      this.mountScreen('settings', (m) => m.renderSettingsScreen(this.mainContainer));
     } else {
       // Regex routes
       const studyMatch = path.match(/^\/languages\/([^/]+)\/decks\/([^/]+)\/study$/);
@@ -640,7 +695,7 @@ class App {
         const lang = getLanguageByCode(studyMatch[1])?.name || studyMatch[1].toUpperCase();
         document.title = `Flashcards (${lang}) | monogenesis`;
         trackPageView(path, document.title);
-        renderFlashcardsScreen(this.mainContainer, { code: studyMatch[1], deckId: studyMatch[2] });
+        this.mountScreen('flashcards', (m) => m.renderFlashcardsScreen(this.mainContainer, { code: studyMatch[1], deckId: studyMatch[2] }));
         return;
       }
 
@@ -650,7 +705,7 @@ class App {
         const lang = getLanguageByCode(deckWordsMatch[1])?.name || deckWordsMatch[1].toUpperCase();
         document.title = `Deck Words (${lang}) | monogenesis`;
         trackPageView(path, document.title);
-        renderDeckWordsScreen(this.mainContainer, { code: deckWordsMatch[1], deckId: deckWordsMatch[2] });
+        this.mountScreen('deckWords', (m) => m.renderDeckWordsScreen(this.mainContainer, { code: deckWordsMatch[1], deckId: deckWordsMatch[2] }));
         return;
       }
 
@@ -660,14 +715,18 @@ class App {
         const lang = getLanguageByCode(decksMatch[1])?.name || decksMatch[1].toUpperCase();
         document.title = `Decks (${lang}) | monogenesis`;
         trackPageView(path, document.title);
-        renderDecksScreen(this.mainContainer, { code: decksMatch[1] });
+        this.mountScreen(
+          'decks',
+          (m) => m.renderDecksScreen(this.mainContainer, { code: decksMatch[1] }),
+          () => setTimeout(() => loadScreen('deckWords').catch(() => {}), 250)
+        );
         return;
       }
 
       // Fallback
       document.title = 'Free Vocabulary Tracker, Audio Flashcards & Script Practice | monogenesis';
       trackPageView('/', document.title);
-      renderHomeScreen(this.mainContainer);
+      this.mountScreen('home', (m) => m.renderHomeScreen(this.mainContainer));
     }
   }
 }
