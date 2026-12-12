@@ -1,16 +1,16 @@
-import { autoTranslateUi } from '../i18n.js?v=20261212_lazy_load_screens';
-import { trackEvent } from '../analytics.js?v=20261212_lazy_load_screens';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261212_lazy_load_screens';
+import { autoTranslateUi } from '../i18n.js?v=20261213_lazy_load_screens';
+import { trackEvent } from '../analytics.js?v=20261213_lazy_load_screens';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261213_lazy_load_screens';
 const SCRIPT_PRACTICE_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261212_lazy_load_screens'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261212_lazy_load_screens'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261212_lazy_load_screens'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261212_lazy_load_screens'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261212_lazy_load_screens'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261212_lazy_load_screens'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261212_lazy_load_screens'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261212_lazy_load_screens'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261212_lazy_load_screens')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261213_lazy_load_screens'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261213_lazy_load_screens'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261213_lazy_load_screens'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261213_lazy_load_screens'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261213_lazy_load_screens'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261213_lazy_load_screens'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261213_lazy_load_screens'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261213_lazy_load_screens'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261213_lazy_load_screens')
 };
 const loadedPracticeData = new Map();
 
