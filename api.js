@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261213_lazy_load_screens';
-import { getI18nBaseLang } from './i18n.js?v=20261213_lazy_load_screens';
+import { CONFIG } from './config.js?v=20261214_lazy_load_screens';
+import { getI18nBaseLang } from './i18n.js?v=20261214_lazy_load_screens';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -772,7 +772,7 @@ export function speakText(text, langCode = 'km', btnEl = null) {
   const encodedLang = encodeURIComponent(langCode);
   const encodedText = encodeURIComponent(cleanText);
   const customTtsUrl = normalizedLang === 'xh' && CONFIG.API_ENDPOINTS.tts
-    ? `${CONFIG.API_ENDPOINTS.tts}?lang=xh&v=2&q=${encodedText}`
+    ? `${CONFIG.API_ENDPOINTS.tts}?lang=xh&v=3&q=${encodedText}`
     : null;
   const urls = customTtsUrl
     ? [customTtsUrl]

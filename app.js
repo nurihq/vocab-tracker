@@ -1,25 +1,25 @@
-import { Navbar } from './components/navbar.js?v=20261213_lazy_load_screens';
-import { Modal } from './components/modal.js?v=20261213_lazy_load_screens';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261213_lazy_load_screens';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261213_lazy_load_screens';
-import { setI18nBaseLang } from './i18n.js?v=20261213_lazy_load_screens';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261213_lazy_load_screens';
-import { trackPageView, trackEvent } from './analytics.js?v=20261213_lazy_load_screens';
+import { Navbar } from './components/navbar.js?v=20261214_lazy_load_screens';
+import { Modal } from './components/modal.js?v=20261214_lazy_load_screens';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261214_lazy_load_screens';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261214_lazy_load_screens';
+import { setI18nBaseLang } from './i18n.js?v=20261214_lazy_load_screens';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261214_lazy_load_screens';
+import { trackPageView, trackEvent } from './analytics.js?v=20261214_lazy_load_screens';
 
 const SCREEN_LOADERS = {
-  home: () => import('./screens/home.js?v=20261213_lazy_load_screens'),
-  signin: () => import('./screens/signin.js?v=20261213_lazy_load_screens'),
-  studyLanguages: () => import('./screens/study-languages.js?v=20261213_lazy_load_screens'),
-  decks: () => import('./screens/decks.js?v=20261213_lazy_load_screens'),
-  deckWords: () => import('./screens/deck-words.js?v=20261213_lazy_load_screens'),
-  flashcards: () => import('./screens/flashcards.js?v=20261213_lazy_load_screens'),
-  about: () => import('./screens/about.js?v=20261213_lazy_load_screens'),
-  blog: () => import('./screens/blog.js?v=20261213_lazy_load_screens'),
-  scripts: () => import('./screens/scripts.js?v=20261213_lazy_load_screens'),
-  scriptInfo: () => import('./screens/script-info.js?v=20261213_lazy_load_screens'),
-  scriptPractice: () => import('./screens/script-practice.js?v=20261213_lazy_load_screens'),
-  kanji: () => import('./screens/kanji.js?v=20261213_lazy_load_screens'),
-  settings: () => import('./screens/settings.js?v=20261213_lazy_load_screens')
+  home: () => import('./screens/home.js?v=20261214_lazy_load_screens'),
+  signin: () => import('./screens/signin.js?v=20261214_lazy_load_screens'),
+  studyLanguages: () => import('./screens/study-languages.js?v=20261214_lazy_load_screens'),
+  decks: () => import('./screens/decks.js?v=20261214_lazy_load_screens'),
+  deckWords: () => import('./screens/deck-words.js?v=20261214_lazy_load_screens'),
+  flashcards: () => import('./screens/flashcards.js?v=20261214_lazy_load_screens'),
+  about: () => import('./screens/about.js?v=20261214_lazy_load_screens'),
+  blog: () => import('./screens/blog.js?v=20261214_lazy_load_screens'),
+  scripts: () => import('./screens/scripts.js?v=20261214_lazy_load_screens'),
+  scriptInfo: () => import('./screens/script-info.js?v=20261214_lazy_load_screens'),
+  scriptPractice: () => import('./screens/script-practice.js?v=20261214_lazy_load_screens'),
+  kanji: () => import('./screens/kanji.js?v=20261214_lazy_load_screens'),
+  settings: () => import('./screens/settings.js?v=20261214_lazy_load_screens')
 };
 const loadedScreens = new Map();
 const pendingScreens = new Map();
