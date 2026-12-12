@@ -9,6 +9,7 @@ export const CONFIG = {
     profile: 'https://u5tqayw4k5zkibq55bubr7oxuq0riljr.lambda-url.us-east-1.on.aws/',
     languages: 'https://7cz2cnzcmdzowalvrfg76b2geu0gqmre.lambda-url.us-east-1.on.aws/',
     decks: 'https://5rd6ogkgak4e6335w6sm46aw4e0gkciz.lambda-url.us-east-1.on.aws/',
-    words: 'https://q7aojvvzptfhse6ortbt2uh2ia0afszl.lambda-url.us-east-1.on.aws/'
+    words: 'https://q7aojvvzptfhse6ortbt2uh2ia0afszl.lambda-url.us-east-1.on.aws/',
+    tts: 'https://23s35mh5efwunaa4d32sblccha0lgtzy.lambda-url.us-east-1.on.aws/'
   }
 };

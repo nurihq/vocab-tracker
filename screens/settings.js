@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261210_lazy_load_screens';
-import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldAutoRomaniseKhmer, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261210_lazy_load_screens';
-import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261210_lazy_load_screens';
-import { trackEvent } from '../analytics.js?v=20261210_lazy_load_screens';
+import { t, autoTranslateUi } from '../i18n.js?v=20261212_lazy_load_screens';
+import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldAutoRomaniseKhmer, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261212_lazy_load_screens';
+import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261212_lazy_load_screens';
+import { trackEvent } from '../analytics.js?v=20261212_lazy_load_screens';
 
 function escapeHtml(str) {
   return String(str || '')

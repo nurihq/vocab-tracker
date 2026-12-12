@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261210_lazy_load_screens';
-import { getI18nBaseLang } from './i18n.js?v=20261210_lazy_load_screens';
+import { CONFIG } from './config.js?v=20261212_lazy_load_screens';
+import { getI18nBaseLang } from './i18n.js?v=20261212_lazy_load_screens';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -768,12 +768,19 @@ export function speakText(text, langCode = 'km', btnEl = null) {
     activeTtsBtn = btnEl;
   }
 
+  const normalizedLang = String(langCode || 'km').trim().toLowerCase().split('-')[0];
   const encodedLang = encodeURIComponent(langCode);
   const encodedText = encodeURIComponent(cleanText);
-  const urls = [
-    `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${encodedLang}&q=${encodedText}`,
-    `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodedLang}&q=${encodedText}&_=${Date.now()}`
-  ];
+  const customTtsUrl = normalizedLang === 'xh' && CONFIG.API_ENDPOINTS.tts
+    ? `${CONFIG.API_ENDPOINTS.tts}?lang=xh&q=${encodedText}`
+    : null;
+  const urls = customTtsUrl
+    ? [customTtsUrl]
+    : [
+        `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${encodedLang}&q=${encodedText}`,
+        `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodedLang}&q=${encodedText}&_=${Date.now()}`
+      ];
+  const stallTimeoutMs = customTtsUrl ? 15000 : 3500;
 
   // Always create a fresh HTMLAudioElement per tap and dispose the previous one.
   // Caching HTMLAudioElement instances for no-store / non-range TTS streams causes
@@ -909,7 +916,7 @@ export function speakText(text, langCode = 'km', btnEl = null) {
       if (idx === attemptIdx) {
         tryNextOrFallback();
       }
-    }, 3500);
+    }, stallTimeoutMs);
 
     try {
       const playPromise = audio.play();

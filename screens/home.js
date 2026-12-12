@@ -1,8 +1,8 @@
-import { t, getI18nBaseLang, fetchLiveTranslation, autoTranslateUi } from '../i18n.js?v=20261210_lazy_load_screens';
-import { getLanguageByCode, getLocalizedLanguageName, getLanguageGreeting, formatStudyTextHtml } from '../languages.js?v=20261210_lazy_load_screens';
-import { Auth, Api, getRecentStudyLanguages, recordLanguageUsage } from '../api.js?v=20261210_lazy_load_screens';
-import { trackEvent } from '../analytics.js?v=20261210_lazy_load_screens';
-import { navigate } from '../app.js?v=20261210_lazy_load_screens';
+import { t, getI18nBaseLang, fetchLiveTranslation, autoTranslateUi } from '../i18n.js?v=20261212_lazy_load_screens';
+import { getLanguageByCode, getLocalizedLanguageName, getLanguageGreeting, formatStudyTextHtml } from '../languages.js?v=20261212_lazy_load_screens';
+import { Auth, Api, getRecentStudyLanguages, recordLanguageUsage } from '../api.js?v=20261212_lazy_load_screens';
+import { trackEvent } from '../analytics.js?v=20261212_lazy_load_screens';
+import { navigate } from '../app.js?v=20261212_lazy_load_screens';
 
 export function renderHomeScreen(container) {
   const mountToken = Symbol('home-screen');
