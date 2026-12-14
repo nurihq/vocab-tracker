@@ -1,9 +1,9 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261216_lazy_load_screens';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261216_lazy_load_screens';
-import { Api, getLocalStore, speakText } from '../api.js?v=20261216_lazy_load_screens';
-import { trackEvent } from '../analytics.js?v=20261216_lazy_load_screens';
-import { navigate } from '../app.js?v=20261216_lazy_load_screens';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261216_lazy_load_screens';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261217_lazy_load_screens';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261217_lazy_load_screens';
+import { Api, getLocalStore, speakText } from '../api.js?v=20261217_lazy_load_screens';
+import { trackEvent } from '../analytics.js?v=20261217_lazy_load_screens';
+import { navigate } from '../app.js?v=20261217_lazy_load_screens';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261217_lazy_load_screens';
 
 export function renderFlashcardsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -77,6 +77,7 @@ export function renderFlashcardsScreen(container, params = {}) {
     const mySeq = ++refreshSeq;
     try {
       const oldDataStr = JSON.stringify(words.map(w => ({ id: w.wordId, study: w.studyWord, base: w.baseWord, deck: w.deckId, order: w.order })));
+      const oldDeckName = getDeckDisplayName(deckId);
       const [wordsRes, decksRes] = await Promise.all([
         Api.getWords(langCode, deckId),
         Api.getDecks(langCode)
@@ -86,29 +87,32 @@ export function renderFlashcardsScreen(container, params = {}) {
 
       const newWords = wordsRes.words || [];
       const newDataStr = JSON.stringify(newWords.map(w => ({ id: w.wordId, study: w.studyWord, base: w.baseWord, deck: w.deckId, order: w.order })));
+      const newDeckName = getDeckDisplayName(deckId);
 
-      // Only update and re-render if data has genuinely changed
-      if (newWords.length > 0 && oldDataStr !== newDataStr) {
-        const currentWordId = words[currentIndex]?.wordId;
-        if (!isShuffled) {
-          words = [...newWords];
-        } else {
-          // If already shuffled, preserve the user's shuffle sequence and merge updated word properties
-          const newMap = new Map(newWords.map(w => [w.wordId, w]));
-          words = words.map(w => newMap.get(w.wordId) || w);
-          const existingIds = new Set(words.map(w => w.wordId));
-          for (const nw of newWords) {
-            if (!existingIds.has(nw.wordId)) words.push(nw);
+      // Only update and re-render if words or deck title have genuinely changed
+      if ((newWords.length > 0 && oldDataStr !== newDataStr) || oldDeckName !== newDeckName) {
+        if (newWords.length > 0 && oldDataStr !== newDataStr) {
+          const currentWordId = words[currentIndex]?.wordId;
+          if (!isShuffled) {
+            words = [...newWords];
+          } else {
+            // If already shuffled, preserve the user's shuffle sequence and merge updated word properties
+            const newMap = new Map(newWords.map(w => [w.wordId, w]));
+            words = words.map(w => newMap.get(w.wordId) || w);
+            const existingIds = new Set(words.map(w => w.wordId));
+            for (const nw of newWords) {
+              if (!existingIds.has(nw.wordId)) words.push(nw);
+            }
           }
-        }
 
-        if (currentWordId) {
-          const matchIndex = words.findIndex(w => w.wordId === currentWordId);
-          if (matchIndex !== -1) {
-            currentIndex = matchIndex;
+          if (currentWordId) {
+            const matchIndex = words.findIndex(w => w.wordId === currentWordId);
+            if (matchIndex !== -1) {
+              currentIndex = matchIndex;
+            }
           }
+          if (currentIndex >= words.length) currentIndex = Math.max(0, words.length - 1);
         }
-        if (currentIndex >= words.length) currentIndex = Math.max(0, words.length - 1);
         render();
       }
     } catch (err) {
@@ -169,7 +173,11 @@ export function renderFlashcardsScreen(container, params = {}) {
       if (!dName || dName === 'Mastered') return t('mastered');
       return dName;
     }
-    return dName || dId;
+    if (dName) return dName;
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(dId) || /^deck_[a-z0-9]+$/i.test(dId)) {
+      return t('deck') || 'Deck';
+    }
+    return dId;
   }
 
   function shuffleWords() {

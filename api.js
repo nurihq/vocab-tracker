@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261216_lazy_load_screens';
-import { getI18nBaseLang } from './i18n.js?v=20261216_lazy_load_screens';
+import { CONFIG } from './config.js?v=20261217_lazy_load_screens';
+import { getI18nBaseLang } from './i18n.js?v=20261217_lazy_load_screens';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -13,6 +13,24 @@ const pendingWordMoves = new Map();
 // Tracks in-flight / recent optimistic word deletes so concurrent GET /words
 // or syncLocalToCloud() cannot resurrect a deleted word.
 const pendingWordDeletes = new Map();
+
+// Tracks in-flight / recently created decks so an earlier concurrent GET /decks
+// cannot wipe a brand-new deck out of localStorage right after creation.
+const pendingDeckAdds = new Map();
+
+function getActivePendingDeckAdds(langCode) {
+  if (pendingDeckAdds.size === 0) return [];
+  const now = Date.now();
+  const list = [];
+  for (const [key, info] of pendingDeckAdds.entries()) {
+    if (!info || info.expiresAt <= now) {
+      pendingDeckAdds.delete(key);
+    } else if (info.langCode === langCode && info.deck) {
+      list.push(info.deck);
+    }
+  }
+  return list;
+}
 
 function applyPendingMoves(wordsList = []) {
   if (pendingWordMoves.size === 0) return wordsList;
@@ -989,10 +1007,15 @@ export const Auth = {
     return exp > Date.now();
   },
   signOut() {
+    pendingWordMoves.clear();
+    pendingWordDeletes.clear();
+    pendingDeckAdds.clear();
     localStorage.removeItem(AUTH_TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
     localStorage.removeItem('vocab_auth_session_exp');
-    window.dispatchEvent(new CustomEvent('vocab-auth-changed'));
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('vocab-auth-changed'));
+    }
   }
 };
 
@@ -1199,6 +1222,12 @@ export async function syncLocalToCloud() {
           if (!deckStore.deletedDecks) deckStore.deletedDecks = {};
           const finalDeletedDecks = new Set([...(deckStore.deletedDecks[l.code] || []), ...mergedDeletedDecks]);
           deckStore.deletedDecks[l.code] = Array.from(finalDeletedDecks);
+          const pendingAdds = getActivePendingDeckAdds(l.code);
+          for (const pd of pendingAdds) {
+            if (!finalDeletedDecks.has(pd.deckId) && !cloudDecks.some(d => d.deckId === pd.deckId)) {
+              cloudDecks.push(pd);
+            }
+          }
           deckStore.decks[l.code] = cloudDecks
             .filter(d => !finalDeletedDecks.has(d.deckId))
             .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
@@ -1675,7 +1704,14 @@ export const Api = {
           );
 
           const mergedDecks = [...cloudDecks];
+          for (const pd of getActivePendingDeckAdds(langCode)) {
+            if (!deletedDeckSet.has(pd.deckId) && !cloudDeckIds.has(pd.deckId)) {
+              mergedDecks.push(pd);
+              cloudDeckIds.add(pd.deckId);
+            }
+          }
           for (const ud of unsyncedDecks) {
+            if (cloudDeckIds.has(ud.deckId)) continue;
             if (ud.deckId === 'adjectives') {
               // Insert Adjectives right after Verbs (index 3) if not yet ordered in cloud
               const verbsIdx = mergedDecks.findIndex(d => d.deckId === 'verbs');
@@ -1766,6 +1802,12 @@ export const Api = {
       isCustomOffline: true,
       createdAt: new Date().toISOString()
     };
+    const pendingKey = `${langCode}::${deckId}`;
+    pendingDeckAdds.set(pendingKey, {
+      langCode,
+      deck: newDeck,
+      expiresAt: Date.now() + 15000
+    });
     store.decks[langCode].push(newDeck);
     saveLocalStore(store);
 
@@ -1776,10 +1818,22 @@ export const Api = {
           body: JSON.stringify({ action: 'add', langCode, name, icon: icon || '📁', deckId })
         });
         if (cloudRes && cloudRes.deck) {
+          const syncedDeck = { ...newDeck, ...cloudRes.deck };
+          delete syncedDeck.isCustomOffline;
+          // Keep a short grace window so an earlier in-flight GET /decks cannot erase this new deck
+          pendingDeckAdds.set(pendingKey, {
+            langCode,
+            deck: syncedDeck,
+            expiresAt: Date.now() + 5000
+          });
           const currentStore = getLocalStore();
-          currentStore.decks[langCode] = (currentStore.decks[langCode] || []).map(d => d.deckId === deckId ? cloudRes.deck : d);
+          const existingDecks = currentStore.decks[langCode] || [];
+          const hasMatch = existingDecks.some(d => d.deckId === deckId);
+          currentStore.decks[langCode] = hasMatch
+            ? existingDecks.map(d => d.deckId === deckId ? syncedDeck : d)
+            : [...existingDecks, syncedDeck].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
           saveLocalStore(currentStore);
-          return cloudRes;
+          return { ...cloudRes, deck: syncedDeck };
         }
       } catch (e) {
         console.warn('Deck created locally, will sync when online:', e);
@@ -1876,6 +1930,7 @@ export const Api = {
     if (deckId.toLowerCase() === 'all') {
       throw new Error('The All deck cannot be deleted');
     }
+    pendingDeckAdds.delete(`${langCode}::${deckId}`);
     const store = getLocalStore();
     if (!store.deletedDecks) store.deletedDecks = {};
     if (!store.deletedDecks[langCode]) store.deletedDecks[langCode] = [];

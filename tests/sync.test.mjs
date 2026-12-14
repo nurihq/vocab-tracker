@@ -180,6 +180,7 @@ const { Api, Auth, syncLocalToCloud, getLocalStore, saveLocalStore, getRecentStu
 
 function setupDevice(storage, tokenPayload = { sub: 'user1', exp: Math.floor(Date.now() / 1000) + 3600 }) {
   activeStorage = storage;
+  Auth.signOut();
   const header = Buffer.from(JSON.stringify({ alg: 'none' })).toString('base64');
   const payload = Buffer.from(JSON.stringify(tokenPayload)).toString('base64');
   Auth.setToken(`${header}.${payload}.sig`);
@@ -551,4 +552,45 @@ test('11. Cross-device Home recency promotes languages edited on web over older 
   recordLanguageUsage('ja');
   const afterTap = getRecentStudyLanguages(3);
   assert.equal(afterTap[0].code, 'ja');
+});
+
+test('12. Race condition: stale in-flight GET /decks resolving right after addDeck must NOT erase the new deck name', async () => {
+  const cloud = createMockCloud();
+  let releaseStaleGetDecks;
+  const staleGate = new Promise(resolve => { releaseStaleGetDecks = resolve; });
+  let firstGetDecksIntercepted = false;
+
+  globalThis.fetch = async (url, options = {}) => {
+    const method = (options.method || 'GET').toUpperCase();
+    if (url.startsWith(CONFIG.API_ENDPOINTS.decks) && method === 'GET' && !firstGetDecksIntercepted) {
+      firstGetDecksIntercepted = true;
+      // Snapshot stale cloud decks BEFORE addDeck commits, then wait until AFTER addDeck finishes
+      const staleDecks = [...cloud.state.decks.km];
+      await staleGate;
+      return { ok: true, status: 200, json: async () => ({ decks: staleDecks, deletedDeckIds: [] }) };
+    }
+    return cloud.mockFetch(url, options);
+  };
+
+  const device = createMemoryStorage();
+  setupDevice(device);
+
+  // Start a stale GET /decks before the user creates a new deck
+  const staleGetPromise = Api.getDecks('km');
+
+  // User creates a brand-new deck "Animals"
+  const created = await Api.addDeck('km', 'Animals', '🐾');
+  const newDeckId = created.deck.deckId;
+  assert.equal(created.deck.name, 'Animals');
+
+  // Now the earlier stale GET /decks resolves WITHOUT the new deck
+  releaseStaleGetDecks();
+  const decksRes = await staleGetPromise;
+
+  const foundInRes = decksRes.decks.find(d => d.deckId === newDeckId);
+  const foundInStore = getLocalStore().decks.km.find(d => d.deckId === newDeckId);
+  assert.ok(foundInRes, 'Stale GET /decks must preserve newly created deck');
+  assert.equal(foundInRes.name, 'Animals');
+  assert.ok(foundInStore, 'localStorage must retain newly created deck with its name');
+  assert.equal(foundInStore.name, 'Animals');
 });

@@ -1,11 +1,11 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261216_lazy_load_screens';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261216_lazy_load_screens';
-import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261216_lazy_load_screens';
-import { Modal } from '../components/modal.js?v=20261216_lazy_load_screens';
-import { trackEvent } from '../analytics.js?v=20261216_lazy_load_screens';
-import { navigate } from '../app.js?v=20261216_lazy_load_screens';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261216_lazy_load_screens';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261216_lazy_load_screens';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261217_lazy_load_screens';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261217_lazy_load_screens';
+import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261217_lazy_load_screens';
+import { Modal } from '../components/modal.js?v=20261217_lazy_load_screens';
+import { trackEvent } from '../analytics.js?v=20261217_lazy_load_screens';
+import { navigate } from '../app.js?v=20261217_lazy_load_screens';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261217_lazy_load_screens';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261217_lazy_load_screens';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -80,6 +80,8 @@ export function renderDeckWordsScreen(container, params = {}) {
     const mySeq = ++refreshSeq;
     try {
       const oldDataStr = JSON.stringify(words.map(w => ({ id: w.wordId, order: w.order, study: w.studyWord, base: w.baseWord, deck: w.deckId })));
+      const oldDeckName = getDeckDisplayName(deckId);
+      const oldDecksSig = JSON.stringify(allDecks.map(d => ({ id: d.deckId, name: d.name, icon: d.icon, hidden: d.hidden })));
 
       const [wordsRes, decksRes] = await Promise.all([
         Api.getWords(langCode, deckId, currentSort),
@@ -90,7 +92,9 @@ export function renderDeckWordsScreen(container, params = {}) {
       allDecks = decksRes.decks || [];
 
       const newDataStr = JSON.stringify(words.map(w => ({ id: w.wordId, order: w.order, study: w.studyWord, base: w.baseWord, deck: w.deckId })));
-      if (oldDataStr !== newDataStr) {
+      const newDeckName = getDeckDisplayName(deckId);
+      const newDecksSig = JSON.stringify(allDecks.map(d => ({ id: d.deckId, name: d.name, icon: d.icon, hidden: d.hidden })));
+      if (oldDataStr !== newDataStr || oldDeckName !== newDeckName || oldDecksSig !== newDecksSig) {
         const activeEl = document.activeElement;
         const isUserInteractingWithDropdown = activeEl && activeEl.closest('.word-move-dropdown');
         const isSearchFocused = activeEl && activeEl.id === 'word-search-input';
@@ -191,7 +195,11 @@ export function renderDeckWordsScreen(container, params = {}) {
       if (!dName || dName === 'Mastered') return t('mastered');
       return dName;
     }
-    return dName || dId;
+    if (dName) return dName;
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(dId) || /^deck_[a-z0-9]+$/i.test(dId)) {
+      return t('deck') || 'Deck';
+    }
+    return dId;
   }
 
   function render() {
