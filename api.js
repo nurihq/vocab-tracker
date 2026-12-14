@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261217_lazy_load_screens';
-import { getI18nBaseLang } from './i18n.js?v=20261217_lazy_load_screens';
+import { CONFIG } from './config.js?v=20261218_lazy_load_screens';
+import { getI18nBaseLang } from './i18n.js?v=20261218_lazy_load_screens';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;

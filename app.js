@@ -1,25 +1,25 @@
-import { Navbar } from './components/navbar.js?v=20261217_lazy_load_screens';
-import { Modal } from './components/modal.js?v=20261217_lazy_load_screens';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261217_lazy_load_screens';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261217_lazy_load_screens';
-import { setI18nBaseLang } from './i18n.js?v=20261217_lazy_load_screens';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261217_lazy_load_screens';
-import { trackPageView, trackEvent } from './analytics.js?v=20261217_lazy_load_screens';
+import { Navbar } from './components/navbar.js?v=20261218_lazy_load_screens';
+import { Modal } from './components/modal.js?v=20261218_lazy_load_screens';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261218_lazy_load_screens';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261218_lazy_load_screens';
+import { setI18nBaseLang } from './i18n.js?v=20261218_lazy_load_screens';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261218_lazy_load_screens';
+import { trackPageView, trackEvent } from './analytics.js?v=20261218_lazy_load_screens';
 
 const SCREEN_LOADERS = {
-  home: () => import('./screens/home.js?v=20261217_lazy_load_screens'),
-  signin: () => import('./screens/signin.js?v=20261217_lazy_load_screens'),
-  studyLanguages: () => import('./screens/study-languages.js?v=20261217_lazy_load_screens'),
-  decks: () => import('./screens/decks.js?v=20261217_lazy_load_screens'),
-  deckWords: () => import('./screens/deck-words.js?v=20261217_lazy_load_screens'),
-  flashcards: () => import('./screens/flashcards.js?v=20261217_lazy_load_screens'),
-  about: () => import('./screens/about.js?v=20261217_lazy_load_screens'),
-  blog: () => import('./screens/blog.js?v=20261217_lazy_load_screens'),
-  scripts: () => import('./screens/scripts.js?v=20261217_lazy_load_screens'),
-  scriptInfo: () => import('./screens/script-info.js?v=20261217_lazy_load_screens'),
-  scriptPractice: () => import('./screens/script-practice.js?v=20261217_lazy_load_screens'),
-  kanji: () => import('./screens/kanji.js?v=20261217_lazy_load_screens'),
-  settings: () => import('./screens/settings.js?v=20261217_lazy_load_screens')
+  home: () => import('./screens/home.js?v=20261218_lazy_load_screens'),
+  signin: () => import('./screens/signin.js?v=20261218_lazy_load_screens'),
+  studyLanguages: () => import('./screens/study-languages.js?v=20261218_lazy_load_screens'),
+  decks: () => import('./screens/decks.js?v=20261218_lazy_load_screens'),
+  deckWords: () => import('./screens/deck-words.js?v=20261218_lazy_load_screens'),
+  flashcards: () => import('./screens/flashcards.js?v=20261218_lazy_load_screens'),
+  about: () => import('./screens/about.js?v=20261218_lazy_load_screens'),
+  blog: () => import('./screens/blog.js?v=20261218_lazy_load_screens'),
+  scripts: () => import('./screens/scripts.js?v=20261218_lazy_load_screens'),
+  scriptInfo: () => import('./screens/script-info.js?v=20261218_lazy_load_screens'),
+  scriptPractice: () => import('./screens/script-practice.js?v=20261218_lazy_load_screens'),
+  kanji: () => import('./screens/kanji.js?v=20261218_lazy_load_screens'),
+  settings: () => import('./screens/settings.js?v=20261218_lazy_load_screens')
 };
 const loadedScreens = new Map();
 const pendingScreens = new Map();
@@ -265,6 +265,13 @@ class App {
     this.navContainer = document.getElementById('nav-container');
     this.mainContainer = document.getElementById('app');
 
+    // Prevent browser history.back() from restoring a scrolled-down offset after SPA route transitions
+    if (typeof window !== 'undefined' && window.history && 'scrollRestoration' in window.history) {
+      try {
+        window.history.scrollRestoration = 'manual';
+      } catch (e) {}
+    }
+
     // Initialize Base Language
     const savedBaseLang = localStorage.getItem('vocab_base_lang');
     const detectedLang = detectBrowserLanguage();
@@ -471,6 +478,22 @@ class App {
     navigate('#/');
   }
 
+  scrollToTop() {
+    const reset = () => {
+      try {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      } catch (e) {
+        window.scrollTo(0, 0);
+      }
+      if (document.documentElement) document.documentElement.scrollTop = 0;
+      if (document.body) document.body.scrollTop = 0;
+    };
+    reset();
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(reset);
+    }
+  }
+
   mountScreen(key, renderFn, onLoaded = null) {
     const cached = loadedScreens.get(key);
     if (cached) {
@@ -490,6 +513,7 @@ class App {
       clearTimeout(spinnerTimer);
       if (this.mainContainer.__mountToken !== mountToken) return;
       renderFn(mod);
+      this.scrollToTop();
       if (onLoaded) onLoaded();
     }).catch((err) => {
       clearTimeout(spinnerTimer);
@@ -510,9 +534,10 @@ class App {
     const path = getActiveRoutePath();
     const routeToken = path === '/' ? '#/' : `#${path}`;
 
-    // Always scroll to top when changing routes so mobile taps don't leave the viewport stranded
+    // Always scroll to top when changing routes (both immediately and after render/popstate)
+    // so tapping Back never leaves the title bar / Back button scrolled out of view.
     if (prevPath !== null && prevPath !== path) {
-      window.scrollTo(0, 0);
+      this.scrollToTop();
     }
 
     if (routeHistory.length >= 2 && routeHistory[routeHistory.length - 2] === path) {
