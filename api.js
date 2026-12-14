@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261215_lazy_load_screens';
-import { getI18nBaseLang } from './i18n.js?v=20261215_lazy_load_screens';
+import { CONFIG } from './config.js?v=20261216_lazy_load_screens';
+import { getI18nBaseLang } from './i18n.js?v=20261216_lazy_load_screens';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -353,34 +353,35 @@ export function getRecentStudyLanguages(limit = 3) {
     }
   });
 
-  // Calculate recency score for every language
+  // Calculate recency score for every language using the newest timestamp across
+  // BOTH local device navigation (recentMap) AND cloud-synced word/deck/language activity
+  // so edits made on web immediately promote that language on mobile.
   const scoredLanguages = allLanguages.map(lang => {
     const code = lang.code.toLowerCase();
-    let score = 0;
-
-    if (recentMap.has(code)) {
-      score = recentMap.get(code);
-    } else {
-      // Find latest word activity for this language
-      const words = store.words?.[lang.code] || [];
-      let latestWordTime = 0;
-      for (const w of words) {
-        const time = new Date(w.updatedAt || w.createdAt || 0).getTime();
-        if (time > latestWordTime) latestWordTime = time;
-      }
-
-      if (latestWordTime > 0) {
-        score = latestWordTime;
-      } else if (lang.createdAt) {
-        score = new Date(lang.createdAt).getTime();
-      } else {
-        // Fallback to order
-        score = 1000 - (lang.order ?? 0);
-      }
-    }
+    const localLastUsed = recentMap.has(code) ? recentMap.get(code) : 0;
 
     const words = store.words?.[lang.code] || [];
+    let latestWordTime = 0;
+    for (const w of words) {
+      const time = new Date(w.updatedAt || w.createdAt || 0).getTime();
+      if (Number.isFinite(time) && time > latestWordTime) latestWordTime = time;
+    }
+
     const decks = store.decks?.[lang.code] || [];
+    let latestDeckTime = 0;
+    for (const d of decks) {
+      if (d.isDefault) continue;
+      const time = new Date(d.updatedAt || d.createdAt || 0).getTime();
+      if (Number.isFinite(time) && time > latestDeckTime) latestDeckTime = time;
+    }
+
+    const langCreatedTime = lang.createdAt ? new Date(lang.createdAt).getTime() : 0;
+    const validCreatedTime = Number.isFinite(langCreatedTime) ? langCreatedTime : 0;
+
+    let score = Math.max(localLastUsed, latestWordTime, latestDeckTime, validCreatedTime);
+    if (!score) {
+      score = 1000 - (lang.order ?? 0);
+    }
 
     return {
       ...lang,
@@ -1099,30 +1100,32 @@ async function fetchWithAuth(url, options = {}) {
 let isSyncing = false;
 let activeSyncPromise = null;
 
-// Robust Continuous Two-Way Sync Engine: Deduplicates and prevents any word loss
+// Robust Continuous Two-Way Sync Engine: Deduplicates, avoids stale-snapshot overwrites,
+// syncs all languages concurrently, and notifies mounted views when cloud state changes.
 export async function syncLocalToCloud() {
   if (!shouldUseCloud()) return;
   if (activeSyncPromise) return activeSyncPromise;
   isSyncing = true;
 
   activeSyncPromise = (async () => {
+  const beforeRaw = localStorage.getItem(LOCAL_DATA_KEY) || '';
   try {
-    // 1. Instantly sync script characters first (fast single profile request)
-    await syncScriptsProgress().catch(() => {});
+    // 1. Sync script characters in parallel with fetching cloud languages
+    const [, cloudLangsRes] = await Promise.all([
+      syncScriptsProgress().catch(() => {}),
+      fetchWithAuth(CONFIG.API_ENDPOINTS.languages, { method: 'GET' }).catch(() => null)
+    ]);
 
-    // 2. Sync languages, decks, and words
-    const store = getLocalStore();
-    const cloudLangsRes = await fetchWithAuth(CONFIG.API_ENDPOINTS.languages, { method: 'GET' }).catch(() => null);
     if (!cloudLangsRes) {
-      isSyncing = false;
       return;
     }
 
     const cloudLangs = (cloudLangsRes.languages || []).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     const cloudLangCodes = new Set(cloudLangs.map(l => l.code));
 
-    // 1. Sync Languages: Upload missing local languages to DynamoDB
-    for (const l of store.languages) {
+    // Upload missing local languages to DynamoDB
+    const initialLangs = getLocalStore().languages || [];
+    for (const l of initialLangs) {
       if (!cloudLangCodes.has(l.code)) {
         await fetchWithAuth(CONFIG.API_ENDPOINTS.languages, {
           method: 'POST',
@@ -1131,214 +1134,240 @@ export async function syncLocalToCloud() {
       }
     }
 
-    // Merge cloud languages into local store preserving cloud order
-    const unsyncedLangs = store.languages.filter(l => !cloudLangCodes.has(l.code));
-    store.languages = [...cloudLangs, ...unsyncedLangs];
+    // Atomically merge languages into the latest local store
+    const langStore = getLocalStore();
+    const unsyncedLangs = (langStore.languages || []).filter(l => !cloudLangCodes.has(l.code));
+    const mergedLanguages = [...cloudLangs, ...unsyncedLangs];
+    langStore.languages = mergedLanguages;
+    saveLocalStore(langStore);
 
-    // 2. Sync Decks and Words for each language
-    for (const l of store.languages) {
-      // Sync Decks: absorb cloud decks & deleted deck tombstones
-      const cloudDecksRes = await fetchWithAuth(`${CONFIG.API_ENDPOINTS.decks}?langCode=${encodeURIComponent(l.code)}`, { method: 'GET' }).catch(() => null);
-      const rawCloudDecks = (cloudDecksRes && Array.isArray(cloudDecksRes.decks)) ? cloudDecksRes.decks : [];
-      
-      if (!store.deletedDecks) store.deletedDecks = {};
-      if (!store.deletedDecks[l.code]) store.deletedDecks[l.code] = [];
-      if (cloudDecksRes && Array.isArray(cloudDecksRes.deletedDeckIds)) {
-        for (const dId of cloudDecksRes.deletedDeckIds) {
-          if (!store.deletedDecks[l.code].includes(dId)) {
-            store.deletedDecks[l.code].push(dId);
+    // 2. Sync Decks and Words for every language concurrently, each doing atomic per-language writes
+    // so language B can NEVER clobber language A's freshly synced words with a stale snapshot.
+    await Promise.all(mergedLanguages.map(async (l) => {
+      try {
+        // 2a. Sync Decks: absorb cloud decks & deleted deck tombstones
+        const cloudDecksRes = await fetchWithAuth(`${CONFIG.API_ENDPOINTS.decks}?langCode=${encodeURIComponent(l.code)}`, { method: 'GET' }).catch(() => null);
+        if (cloudDecksRes && Array.isArray(cloudDecksRes.decks)) {
+          const preDeckStore = getLocalStore();
+          if (!preDeckStore.deletedDecks) preDeckStore.deletedDecks = {};
+          const mergedDeletedDecks = new Set(preDeckStore.deletedDecks[l.code] || []);
+          if (Array.isArray(cloudDecksRes.deletedDeckIds)) {
+            for (const dId of cloudDecksRes.deletedDeckIds) mergedDeletedDecks.add(dId);
+          }
+
+          const cloudDecks = cloudDecksRes.decks
+            .filter(d => !mergedDeletedDecks.has(d.deckId))
+            .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+          const cloudDeckIds = new Set(cloudDecks.map(d => d.deckId));
+          const localDecks = (preDeckStore.decks[l.code] || []).filter(d => !mergedDeletedDecks.has(d.deckId));
+
+          // Upload local custom decks AND newly introduced default decks (e.g. 'adjectives') not yet in DynamoDB
+          for (const ld of localDecks) {
+            const shouldUpload = ld.deckId.toLowerCase() !== 'all'
+              && !cloudDeckIds.has(ld.deckId)
+              && !mergedDeletedDecks.has(ld.deckId)
+              && (ld.isCustomOffline === true || ld.deckId === 'adjectives');
+            if (shouldUpload) {
+              try {
+                const res = await fetchWithAuth(CONFIG.API_ENDPOINTS.decks, {
+                  method: 'POST',
+                  body: JSON.stringify({
+                    action: 'add',
+                    langCode: l.code,
+                    name: ld.name || 'Adjectives',
+                    icon: ld.icon || (ld.deckId === 'adjectives' ? '🔥' : '📁'),
+                    deckId: ld.deckId
+                  })
+                });
+                if (res && res.deck && !res.isDeleted) {
+                  cloudDecks.push(res.deck);
+                  cloudDeckIds.add(res.deck.deckId);
+                } else if (!res?.isDeleted) {
+                  cloudDecks.push(ld);
+                  cloudDeckIds.add(ld.deckId);
+                }
+              } catch (err) {
+                console.warn('Failed to sync deck to cloud:', ld.name, err);
+                cloudDecks.push(ld);
+                cloudDeckIds.add(ld.deckId);
+              }
+            }
+          }
+
+          // Re-read latest store right before saving this language's decks
+          const deckStore = getLocalStore();
+          if (!deckStore.deletedDecks) deckStore.deletedDecks = {};
+          const finalDeletedDecks = new Set([...(deckStore.deletedDecks[l.code] || []), ...mergedDeletedDecks]);
+          deckStore.deletedDecks[l.code] = Array.from(finalDeletedDecks);
+          deckStore.decks[l.code] = cloudDecks
+            .filter(d => !finalDeletedDecks.has(d.deckId))
+            .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+          // Ensure any local words in deleted decks are migrated to fallback deck
+          const remainingDecks = deckStore.decks[l.code].filter(d => d.deckId.toLowerCase() !== 'all');
+          const fallbackDeckId = remainingDecks.length > 0 ? remainingDecks[0].deckId : 'practicing';
+          const curWords = deckStore.words[l.code] || [];
+          for (const w of curWords) {
+            if (finalDeletedDecks.has(w.deckId)) {
+              w.deckId = fallbackDeckId;
+              w.updatedAt = new Date().toISOString();
+            }
+          }
+          saveLocalStore(deckStore);
+        }
+
+        // 2b. Replay any pending offline word deletions before fetching/uploading words
+        const pendingDeletesSnapshot = (getLocalStore().deletedWords?.[l.code] || [])
+          .filter(dw => dw && dw.pendingSync && dw.wordId);
+        const syncedDeleteIds = new Set();
+        for (const dw of pendingDeletesSnapshot) {
+          const isLocalOnlyTombstone = Boolean(dw.isLocalOnly || dw.wordId?.startsWith('w_'));
+          if (!isLocalOnlyTombstone) {
+            try {
+              await fetchWithAuth(`${CONFIG.API_ENDPOINTS.words}?langCode=${encodeURIComponent(l.code)}&deckId=${encodeURIComponent(dw.deckId || 'all')}&wordId=${encodeURIComponent(dw.wordId)}`, {
+                method: 'DELETE'
+              });
+              syncedDeleteIds.add(dw.wordId);
+            } catch (err) {
+              console.warn('Failed to sync pending word delete:', dw.wordId, err);
+            }
+          } else {
+            syncedDeleteIds.add(dw.wordId);
           }
         }
-      }
+        if (syncedDeleteIds.size > 0) {
+          const delStore = getLocalStore();
+          if (delStore.deletedWords && Array.isArray(delStore.deletedWords[l.code])) {
+            for (const dw of delStore.deletedWords[l.code]) {
+              if (dw && syncedDeleteIds.has(dw.wordId)) {
+                dw.pendingSync = false;
+              }
+            }
+            saveLocalStore(delStore);
+          }
+        }
 
-      const deletedDeckSet = new Set(store.deletedDecks[l.code]);
-      const cloudDecks = rawCloudDecks
-        .filter(d => !deletedDeckSet.has(d.deckId))
-        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-      const cloudDeckIds = new Set(cloudDecks.map(d => d.deckId));
-      const localDecks = (store.decks[l.code] || []).filter(d => !deletedDeckSet.has(d.deckId));
+        // 2c. Fetch cloud words & cloud deleted word tombstones
+        const cloudWordsRes = await fetchWithAuth(`${CONFIG.API_ENDPOINTS.words}?langCode=${encodeURIComponent(l.code)}&deckId=all`, { method: 'GET' }).catch(() => null);
+        if (!cloudWordsRes || !Array.isArray(cloudWordsRes.words)) {
+          return;
+        }
 
-      // Upload local custom decks AND newly introduced default decks (e.g. 'adjectives') that haven't reached DynamoDB yet and are NOT deleted
-      for (const ld of localDecks) {
-        const shouldUpload = ld.deckId.toLowerCase() !== 'all'
-          && !cloudDeckIds.has(ld.deckId)
-          && !deletedDeckSet.has(ld.deckId)
-          && (ld.isCustomOffline === true || ld.deckId === 'adjectives');
-        if (shouldUpload) {
-          try {
-            const res = await fetchWithAuth(CONFIG.API_ENDPOINTS.decks, {
-              method: 'POST',
-              body: JSON.stringify({
+        // Re-read the latest local store so any concurrent add/delete/move during await is preserved!
+        const freshStore = getLocalStore();
+        if (!freshStore.deletedWords) freshStore.deletedWords = {};
+        const cloudDeleted = Array.isArray(cloudWordsRes.deletedWords) ? cloudWordsRes.deletedWords : [];
+        const deletedList = mergeDeletedWords(freshStore.deletedWords[l.code] || [], cloudDeleted);
+
+        let cloudWords = applyPendingMoves(cloudWordsRes.words);
+        cloudWords = filterOutDeletedWords(cloudWords, deletedList);
+
+        const cloudIds = new Set(cloudWords.map(w => w.wordId));
+        const cloudTexts = new Set(cloudWords.map(w => getWordContentKey(w)));
+
+        // Filter local words against tombstones & pending deletes BEFORE deciding what to upload
+        const freshLocalWords = filterOutDeletedWords(
+          applyPendingMoves(freshStore.words[l.code] || []),
+          deletedList
+        );
+
+        // Upload ONLY genuinely unsynced local words (created offline or with pending edits),
+        // never resurrecting stale already-synced words deleted on another device.
+        for (const lw of freshLocalWords) {
+          if (!lw || !lw.studyWord) continue;
+          if (isWordDeleted(lw, [...deletedList, ...getActivePendingDeletes()])) continue;
+
+          const contentKey = getWordContentKey(lw);
+          const isUnsyncedNew = isTempWord(lw);
+          if (isUnsyncedNew && !cloudIds.has(lw.wordId) && !cloudTexts.has(contentKey)) {
+            try {
+              const payload = {
                 action: 'add',
-                langCode: l.code,
-                name: ld.name || 'Adjectives',
-                icon: ld.icon || (ld.deckId === 'adjectives' ? '🔥' : '📁'),
-                deckId: ld.deckId
-              })
-            });
-            if (res && res.deck && !res.isDeleted) {
-              cloudDecks.push(res.deck);
-              cloudDeckIds.add(res.deck.deckId);
-            } else if (!res?.isDeleted) {
-              cloudDecks.push(ld);
-              cloudDeckIds.add(ld.deckId);
-            }
-          } catch (err) {
-            console.warn('Failed to sync deck to cloud:', ld.name, err);
-            cloudDecks.push(ld);
-            cloudDeckIds.add(ld.deckId);
-          }
-        }
-      }
-
-      store.decks[l.code] = cloudDecks.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-
-      // Ensure any words in deleted decks are migrated to fallback deck
-      const remainingDecks = store.decks[l.code].filter(d => d.deckId.toLowerCase() !== 'all');
-      const fallbackDeckId = remainingDecks.length > 0 ? remainingDecks[0].deckId : 'practicing';
-      const localWords = store.words[l.code] || [];
-      for (const w of localWords) {
-        if (deletedDeckSet.has(w.deckId)) {
-          w.deckId = fallbackDeckId;
-          w.updatedAt = new Date().toISOString();
-        }
-      }
-      saveLocalStore(store);
-
-      // 2a. Replay any pending offline word deletions before fetching/uploading words
-      if (!store.deletedWords) store.deletedWords = {};
-      const initialDeletedWords = store.deletedWords[l.code] || [];
-      for (const dw of initialDeletedWords) {
-        const isLocalOnlyTombstone = Boolean(dw && (dw.isLocalOnly || dw.wordId?.startsWith('w_')));
-        if (dw && dw.pendingSync && dw.wordId && !isLocalOnlyTombstone) {
-          try {
-            await fetchWithAuth(`${CONFIG.API_ENDPOINTS.words}?langCode=${encodeURIComponent(l.code)}&deckId=${encodeURIComponent(dw.deckId || 'all')}&wordId=${encodeURIComponent(dw.wordId)}`, {
-              method: 'DELETE'
-            });
-            dw.pendingSync = false;
-          } catch (err) {
-            console.warn('Failed to sync pending word delete:', dw.wordId, err);
-          }
-        } else if (dw && dw.pendingSync && dw.wordId && isLocalOnlyTombstone) {
-          // Local-only temp word was never uploaded to cloud
-          dw.pendingSync = false;
-        }
-      }
-      saveLocalStore(store);
-
-      // 2b. Check cloud words & cloud deleted word tombstones
-      const cloudWordsRes = await fetchWithAuth(`${CONFIG.API_ENDPOINTS.words}?langCode=${encodeURIComponent(l.code)}&deckId=all`, { method: 'GET' }).catch(() => null);
-      if (!cloudWordsRes || !Array.isArray(cloudWordsRes.words)) {
-        continue;
-      }
-
-      // Re-read the latest local store so any concurrent add/delete/move during await is preserved!
-      const freshStore = getLocalStore();
-      if (!freshStore.deletedWords) freshStore.deletedWords = {};
-      const cloudDeleted = Array.isArray(cloudWordsRes.deletedWords) ? cloudWordsRes.deletedWords : [];
-      freshStore.deletedWords[l.code] = mergeDeletedWords(freshStore.deletedWords[l.code] || [], cloudDeleted);
-      const deletedList = freshStore.deletedWords[l.code];
-
-      let cloudWords = applyPendingMoves(cloudWordsRes.words);
-      cloudWords = filterOutDeletedWords(cloudWords, deletedList);
-
-      const cloudIds = new Set(cloudWords.map(w => w.wordId));
-      const cloudTexts = new Set(cloudWords.map(w => getWordContentKey(w)));
-
-      // Filter local words against tombstones & pending deletes BEFORE deciding what to upload
-      const freshLocalWords = filterOutDeletedWords(
-        applyPendingMoves(freshStore.words[l.code] || []),
-        deletedList
-      );
-
-      // Upload ONLY local words that are missing from DynamoDB AND not deleted
-      for (const lw of freshLocalWords) {
-        if (!lw || !lw.studyWord) continue;
-        // Re-check pending deletes right before each upload in case deleteWord ran mid-loop
-        if (isWordDeleted(lw, [...deletedList, ...getActivePendingDeletes()])) continue;
-
-        const contentKey = getWordContentKey(lw);
-        if (!cloudIds.has(lw.wordId) && !cloudTexts.has(contentKey)) {
-          try {
-            const payload = {
-              action: 'add',
-              langCode: l.code,
-              deckId: lw.deckId || 'inbox',
-              baseWord: lw.baseWord,
-              studyWord: lw.studyWord,
-              pronunciation: lw.pronunciation || '',
-              createdAt: lw.createdAt || new Date().toISOString()
-            };
-            // Preserve client-generated UUIDv4; let backend assign a fresh UUIDv4 for legacy w_ temp IDs
-            if (lw.wordId && !lw.wordId.startsWith('w_')) {
-              payload.wordId = lw.wordId;
-            }
-            const res = await fetchWithAuth(CONFIG.API_ENDPOINTS.words, {
-              method: 'POST',
-              body: JSON.stringify(payload)
-            });
-
-            if (res && res.word) {
-              delete lw._needsSync;
-              delete lw._isLocalOnly;
-              cloudWords.push(res.word);
-              cloudIds.add(res.word.wordId);
-              cloudTexts.add(contentKey);
-            }
-          } catch (err) {
-            console.warn('Failed to upload local word:', lw.studyWord, err);
-            cloudWords.push(lw);
-          }
-        } else if (lw._needsSync && lw.wordId && !isTempWord(lw)) {
-          try {
-            const res = await fetchWithAuth(CONFIG.API_ENDPOINTS.words, {
-              method: 'POST',
-              body: JSON.stringify({
-                action: 'update',
-                wordId: lw.wordId,
                 langCode: l.code,
                 deckId: lw.deckId || 'inbox',
                 baseWord: lw.baseWord,
                 studyWord: lw.studyWord,
                 pronunciation: lw.pronunciation || '',
-                createdAt: lw.createdAt
-              })
-            });
-            if (res && res.word) {
-              delete lw._needsSync;
+                createdAt: lw.createdAt || new Date().toISOString()
+              };
+              if (lw.wordId && !lw.wordId.startsWith('w_')) {
+                payload.wordId = lw.wordId;
+              }
+              const res = await fetchWithAuth(CONFIG.API_ENDPOINTS.words, {
+                method: 'POST',
+                body: JSON.stringify(payload)
+              });
+
+              if (res && res.word) {
+                delete lw._needsSync;
+                delete lw._isLocalOnly;
+                cloudWords.push(res.word);
+                cloudIds.add(res.word.wordId);
+                cloudTexts.add(contentKey);
+              }
+            } catch (err) {
+              console.warn('Failed to upload local word:', lw.studyWord, err);
+              cloudWords.push(lw);
             }
-          } catch (err) {
-            console.warn('Failed to upload word update:', lw.studyWord, err);
+          } else if (lw._needsSync && lw.wordId && !isTempWord(lw)) {
+            try {
+              const res = await fetchWithAuth(CONFIG.API_ENDPOINTS.words, {
+                method: 'POST',
+                body: JSON.stringify({
+                  action: 'update',
+                  wordId: lw.wordId,
+                  langCode: l.code,
+                  deckId: lw.deckId || 'inbox',
+                  baseWord: lw.baseWord,
+                  studyWord: lw.studyWord,
+                  pronunciation: lw.pronunciation || '',
+                  createdAt: lw.createdAt
+                })
+              });
+              if (res && res.word) {
+                delete lw._needsSync;
+                cloudWords = cloudWords.map(cw => cw.wordId === res.word.wordId ? res.word : cw);
+              }
+            } catch (err) {
+              console.warn('Failed to upload word update:', lw.studyWord, err);
+            }
           }
         }
+
+        // Final atomic per-language write: ONLY touch this language's words & deletedWords
+        const finalStore = getLocalStore();
+        if (!finalStore.deletedWords) finalStore.deletedWords = {};
+        const finalDeletedList = mergeDeletedWords(finalStore.deletedWords[l.code] || [], deletedList);
+        finalStore.deletedWords[l.code] = finalDeletedList;
+
+        const finalLocalWords = filterOutDeletedWords(
+          applyPendingMoves(finalStore.words[l.code] || []),
+          finalDeletedList
+        );
+        // Preserve any new offline words added during the in-flight sync
+        const pendingLocal = finalLocalWords.filter(lw =>
+          lw && lw.studyWord && (isTempWord(lw) || lw._needsSync) &&
+          !cloudIds.has(lw.wordId) && !cloudTexts.has(getWordContentKey(lw))
+        );
+        const mergedWords = filterOutDeletedWords(
+          applyPendingMoves([...cloudWords, ...pendingLocal]),
+          finalDeletedList
+        );
+        finalStore.words[l.code] = deduplicateWords(mergedWords);
+        saveLocalStore(finalStore);
+      } catch (langErr) {
+        console.warn(`Sync failed for language ${l.code}:`, langErr);
       }
-
-      // Final re-read of deletedWords & pending deletes before writing back
-      const finalStore = getLocalStore();
-      if (!finalStore.deletedWords) finalStore.deletedWords = {};
-      const finalDeletedList = mergeDeletedWords(finalStore.deletedWords[l.code] || [], deletedList);
-      finalStore.deletedWords[l.code] = finalDeletedList;
-
-      const finalLocalWords = filterOutDeletedWords(
-        applyPendingMoves(finalStore.words[l.code] || []),
-        finalDeletedList
-      );
-      const pendingLocal = finalLocalWords.filter(lw => lw && lw.studyWord && !cloudIds.has(lw.wordId) && !cloudTexts.has(getWordContentKey(lw)));
-      const mergedWords = filterOutDeletedWords(
-        applyPendingMoves([...cloudWords, ...pendingLocal]),
-        finalDeletedList
-      );
-      finalStore.words[l.code] = deduplicateWords(mergedWords);
-      finalStore.languages = store.languages;
-      finalStore.decks = store.decks;
-      finalStore.deletedDecks = store.deletedDecks;
-      saveLocalStore(finalStore);
-    }
+    }));
   } catch (err) {
     console.warn('Sync background check:', err);
   } finally {
     isSyncing = false;
     activeSyncPromise = null;
+    const afterRaw = localStorage.getItem(LOCAL_DATA_KEY) || '';
+    if (afterRaw !== beforeRaw && typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('vocab-data-synced'));
+    }
   }
   })();
 
@@ -1898,13 +1927,31 @@ export const Api = {
 
           const cloudWords = filterOutDeletedWords(applyPendingMoves(res.words), deletedList);
           const localList = filterOutDeletedWords(applyPendingMoves(store.words[langCode] || []), deletedList);
-          
-          // Reconcile: merge local and cloud words with newer updatedAt timestamps prevailing
-          store.words[langCode] = deduplicateWords([...localList, ...cloudWords]);
-          saveLocalStore(store);
 
           const cloudIds = new Set(cloudWords.map(w => w.wordId));
           const cloudTexts = new Set(cloudWords.map(w => getWordContentKey(w)));
+
+          // Reconcile authoritatively: on a full ('all') fetch, cloud is authoritative for synced words
+          // so words deleted/replaced on another device never linger and inflate counts; only retain
+          // genuinely unsynced local additions/edits. On a single-deck fetch, retain other decks + unsynced local words.
+          let retainedLocal;
+          if (deckId === 'all') {
+            retainedLocal = localList.filter(w =>
+              w && w.studyWord && (isTempWord(w) || w._needsSync) &&
+              !cloudIds.has(w.wordId) && !cloudTexts.has(getWordContentKey(w))
+            );
+            // Also keep local pending edits (_needsSync) for matching wordIds so deduplicateWords picks newer timestamp
+            const pendingEdits = localList.filter(w => w && w._needsSync && cloudIds.has(w.wordId));
+            retainedLocal = [...retainedLocal, ...pendingEdits];
+          } else {
+            retainedLocal = localList.filter(w =>
+              w && w.studyWord && (w.deckId !== deckId || isTempWord(w) || w._needsSync)
+            );
+          }
+
+          store.words[langCode] = deduplicateWords([...retainedLocal, ...cloudWords]);
+          saveLocalStore(store);
+
           const unsyncedLocal = localList.filter(w => w && w.studyWord && !cloudIds.has(w.wordId) && !cloudTexts.has(getWordContentKey(w)) && isTempWord(w));
           const hasPendingDeletes = deletedList.some(d => d && d.pendingSync);
 
@@ -2010,11 +2057,15 @@ export const Api = {
           })
         });
         if (cloudRes.word) {
-          newWord.wordId = cloudRes.word.wordId;
-          delete newWord._isLocalOnly;
-          delete newWord._needsSync;
-          store.words[langCode] = deduplicateWords(store.words[langCode]);
-          saveLocalStore(store);
+          const freshStore = getLocalStore();
+          if (!freshStore.words[langCode]) freshStore.words[langCode] = [];
+          const syncedWord = { ...newWord, ...cloudRes.word };
+          delete syncedWord._isLocalOnly;
+          delete syncedWord._needsSync;
+          freshStore.words[langCode] = deduplicateWords(
+            freshStore.words[langCode].map(w => w.wordId === wordId ? syncedWord : w)
+          );
+          saveLocalStore(freshStore);
           return cloudRes;
         }
       } catch (e) {
@@ -2069,10 +2120,15 @@ export const Api = {
           })
         });
         if (cloudRes.word && target) {
-          delete target._needsSync;
-          target.createdAt = originalCreatedAt;
+          const freshStore = getLocalStore();
+          const freshTarget = (freshStore.words[langCode] || []).find(w => w.wordId === wordId);
+          if (freshTarget) {
+            delete freshTarget._needsSync;
+            freshTarget.createdAt = originalCreatedAt;
+            freshTarget.updatedAt = cloudRes.word.updatedAt || freshTarget.updatedAt;
+          }
           cloudRes.word.createdAt = originalCreatedAt;
-          saveLocalStore(store);
+          saveLocalStore(freshStore);
           return cloudRes;
         }
       } catch (e) {
@@ -2111,8 +2167,12 @@ export const Api = {
           body: JSON.stringify({ action: 'move', langCode, wordId, fromDeckId: realFromDeckId, toDeckId })
         });
         if (res && res.word && target) {
-          target.updatedAt = res.word.updatedAt || target.updatedAt;
-          saveLocalStore(store);
+          const freshStore = getLocalStore();
+          const freshTarget = (freshStore.words[langCode] || []).find(w => w.wordId === wordId);
+          if (freshTarget) {
+            freshTarget.updatedAt = res.word.updatedAt || freshTarget.updatedAt;
+            saveLocalStore(freshStore);
+          }
         }
         // Keep a short grace window after POST succeeds in case an earlier GET is still settling
         if (pendingWordMoves.has(wordId)) {

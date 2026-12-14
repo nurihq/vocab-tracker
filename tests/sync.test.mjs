@@ -176,7 +176,7 @@ function createMockCloud() {
 }
 
 const { CONFIG } = await import('../config.js');
-const { Api, Auth, syncLocalToCloud, getLocalStore, saveLocalStore } = await import('../api.js');
+const { Api, Auth, syncLocalToCloud, getLocalStore, saveLocalStore, getRecentStudyLanguages, recordLanguageUsage } = await import('../api.js');
 
 function setupDevice(storage, tokenPayload = { sub: 'user1', exp: Math.floor(Date.now() / 1000) + 3600 }) {
   activeStorage = storage;
@@ -457,4 +457,98 @@ test('9. New decks and words use UUIDv4 and preserve homonyms with the same stud
   const afterDelete = await Api.getWords('km', createdDeck.deck.deckId);
   assert.equal(afterDelete.words.length, 1);
   assert.equal(afterDelete.words[0].baseWord, 'south');
+});
+
+test('10. Multi-language syncLocalToCloud never clobbers earlier languages with stale snapshots', async () => {
+  const cloud = createMockCloud();
+  cloud.state.languages = [
+    { code: 'km', name: 'Khmer', flag: '🇰🇭', order: 0 },
+    { code: 'ja', name: 'Japanese', flag: '🇯🇵', order: 1 },
+    { code: 'xh', name: 'Xhosa', flag: '🇿🇦', order: 2 }
+  ];
+  cloud.state.decks.ja = [{ deckId: 'inbox', name: 'Inbox', icon: '📥', langCode: 'ja', order: 0 }, { deckId: 'all', name: 'All', icon: '📚', langCode: 'ja', order: 1 }];
+  cloud.state.decks.xh = [{ deckId: 'inbox', name: 'Inbox', icon: '📥', langCode: 'xh', order: 0 }, { deckId: 'all', name: 'All', icon: '📚', langCode: 'xh', order: 1 }];
+  cloud.state.words.km = [
+    { wordId: 'km-1', studyWord: 'ទឹក', baseWord: 'water', langCode: 'km', deckId: 'inbox', createdAt: '2026-12-14T10:00:00.000Z', updatedAt: '2026-12-14T10:00:00.000Z' },
+    { wordId: 'km-2', studyWord: 'លឿង', baseWord: 'yellow', langCode: 'km', deckId: 'inbox', createdAt: '2026-12-14T10:05:00.000Z', updatedAt: '2026-12-14T10:05:00.000Z' }
+  ];
+  cloud.state.words.ja = [
+    { wordId: 'ja-1', studyWord: '水', baseWord: 'water', langCode: 'ja', deckId: 'inbox', createdAt: '2026-12-10T10:00:00.000Z', updatedAt: '2026-12-10T10:00:00.000Z' }
+  ];
+  cloud.state.words.xh = [
+    { wordId: 'xh-1', studyWord: 'mholo', baseWord: 'hello', langCode: 'xh', deckId: 'inbox', createdAt: '2026-12-14T11:00:00.000Z', updatedAt: '2026-12-14T11:00:00.000Z' }
+  ];
+
+  // Stagger network timings so km finishes first, then xh, then ja
+  globalThis.fetch = async (url, options = {}) => {
+    if (url.includes('langCode=ja')) await new Promise(r => setTimeout(r, 25));
+    else if (url.includes('langCode=xh')) await new Promise(r => setTimeout(r, 12));
+    return cloud.mockFetch(url, options);
+  };
+
+  // Mobile device starts with old stale counts (0 words in km/xh, 1 old word in ja)
+  const mobile = createMemoryStorage();
+  setupDevice(mobile);
+  saveLocalStore({
+    languages: cloud.state.languages,
+    decks: { km: [], ja: [], xh: [] },
+    words: {
+      km: [{ wordId: 'km-old-deleted', studyWord: 'ចាស់', baseWord: 'old', langCode: 'km', deckId: 'inbox', createdAt: '2026-11-01T00:00:00.000Z' }],
+      ja: [{ wordId: 'ja-1', studyWord: '水', baseWord: 'water', langCode: 'ja', deckId: 'inbox', createdAt: '2026-12-10T10:00:00.000Z' }],
+      xh: []
+    },
+    deletedDecks: {},
+    deletedWords: {}
+  });
+
+  await syncLocalToCloud();
+
+  const store = getLocalStore();
+  assert.deepEqual(store.words.km.map(w => w.wordId).sort(), ['km-1', 'km-2'], 'km must retain freshly synced cloud words and drop deleted stale word');
+  assert.deepEqual(store.words.ja.map(w => w.wordId), ['ja-1']);
+  assert.deepEqual(store.words.xh.map(w => w.wordId), ['xh-1']);
+});
+
+test('11. Cross-device Home recency promotes languages edited on web over older local mobile taps', async () => {
+  const cloud = createMockCloud();
+  const tOld = Date.now() - 86400_000 * 5; // 5 days ago on mobile
+  const tWebKm = new Date(Date.now() - 60_000).toISOString(); // 1 min ago on web
+  const tWebXh = new Date(Date.now() - 30_000).toISOString(); // 30s ago on web
+
+  cloud.state.languages = [
+    { code: 'ja', name: 'Japanese', flag: '🇯🇵', order: 0 },
+    { code: 'th', name: 'Thai', flag: '🇹🇭', order: 1 },
+    { code: 'km', name: 'Khmer', flag: '🇰🇭', order: 2 },
+    { code: 'xh', name: 'Xhosa', flag: '🇿🇦', order: 3 }
+  ];
+  for (const c of ['ja', 'th', 'km', 'xh']) {
+    cloud.state.decks[c] = [{ deckId: 'inbox', name: 'Inbox', icon: '📥', langCode: c, order: 0 }, { deckId: 'all', name: 'All', icon: '📚', langCode: c, order: 1 }];
+    cloud.state.words[c] = [];
+  }
+  cloud.state.words.km.push({ wordId: 'km-web', studyWord: 'លឿង', baseWord: 'yellow', langCode: 'km', deckId: 'inbox', createdAt: tWebKm, updatedAt: tWebKm });
+  cloud.state.words.xh.push({ wordId: 'xh-web', studyWord: 'mholo', baseWord: 'hello', langCode: 'xh', deckId: 'inbox', createdAt: tWebXh, updatedAt: tWebXh });
+  cloud.state.words.ja.push({ wordId: 'ja-old', studyWord: '水', baseWord: 'water', langCode: 'ja', deckId: 'inbox', createdAt: new Date(tOld).toISOString(), updatedAt: new Date(tOld).toISOString() });
+
+  globalThis.fetch = cloud.mockFetch;
+
+  // Mobile had stale localStorage recent_languages from 5 days ago with ja/th ahead of km
+  const mobile = createMemoryStorage();
+  setupDevice(mobile);
+  localStorage.setItem('vocab_tracker_recent_languages', JSON.stringify([
+    { code: 'ja', lastUsed: tOld + 2000 },
+    { code: 'th', lastUsed: tOld + 1000 },
+    { code: 'km', lastUsed: tOld }
+  ]));
+
+  await syncLocalToCloud();
+
+  const recent = getRecentStudyLanguages(3);
+  assert.deepEqual(recent.map(l => l.code), ['xh', 'km', 'ja'], 'Web edits in xh & km must outrank older mobile taps in ja/th');
+  assert.equal(recent[0].wordCount, 1);
+  assert.equal(recent[1].wordCount, 1);
+
+  // Tapping ja locally on mobile NOW promotes ja back to #1 immediately
+  recordLanguageUsage('ja');
+  const afterTap = getRecentStudyLanguages(3);
+  assert.equal(afterTap[0].code, 'ja');
 });

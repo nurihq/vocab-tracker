@@ -1,8 +1,116 @@
-import { t, getI18nBaseLang, fetchLiveTranslation, autoTranslateUi } from '../i18n.js?v=20261215_lazy_load_screens';
-import { getLanguageByCode, getLocalizedLanguageName, getLanguageGreeting, formatStudyTextHtml } from '../languages.js?v=20261215_lazy_load_screens';
-import { Auth, Api, getRecentStudyLanguages, recordLanguageUsage } from '../api.js?v=20261215_lazy_load_screens';
-import { trackEvent } from '../analytics.js?v=20261215_lazy_load_screens';
-import { navigate } from '../app.js?v=20261215_lazy_load_screens';
+import { t, getI18nBaseLang, fetchLiveTranslation, autoTranslateUi } from '../i18n.js?v=20261216_lazy_load_screens';
+import { getLanguageByCode, getLocalizedLanguageName, getLanguageGreeting, formatStudyTextHtml } from '../languages.js?v=20261216_lazy_load_screens';
+import { Auth, syncLocalToCloud, getRecentStudyLanguages, recordLanguageUsage } from '../api.js?v=20261216_lazy_load_screens';
+import { trackEvent } from '../analytics.js?v=20261216_lazy_load_screens';
+import { navigate } from '../app.js?v=20261216_lazy_load_screens';
+
+function buildRecentCardsSummary(recentLanguages) {
+  return recentLanguages.map(l => `${l.code}:${l.wordCount ?? 0}`).join('|');
+}
+
+function buildRecentCardsHtml(recentLanguages, currentBase) {
+  if (recentLanguages.length > 0) {
+    let html = recentLanguages.map((lang, idx) => {
+      const langInfo = getLanguageByCode(lang.code) || lang;
+      const localizedStudyName = getLocalizedLanguageName(lang.code, currentBase);
+      const greeting = getLanguageGreeting(lang.code);
+      const wordCount = lang.wordCount ?? 0;
+
+      return `
+        <div class="home-card-stage is-recent-card" 
+             data-card-idx="${idx}" 
+             data-lang="${lang.code}" 
+             role="button" 
+             tabindex="0" 
+             title="${localizedStudyName} — ${t('decks')}">
+          <div class="home-card-inner">
+            <div class="home-card-face home-card-front is-recent-face">
+              <div class="home-card-top-tag">
+                <span>${langInfo.flag || '🌐'}</span>
+                <span>${localizedStudyName}</span>
+              </div>
+              <div class="home-card-word">${formatStudyTextHtml(greeting.word)}</div>
+              <div class="home-card-pronunciation">${greeting.pronunciation || langInfo.nativeName || ''}</div>
+              ${wordCount > 0 ? `
+                <div class="home-card-badge-row">
+                  <span class="home-card-count-badge">${wordCount} ${wordCount === 1 ? (t('word') || 'word') : (t('words') || 'words')}</span>
+                </div>
+              ` : ''}
+              <div class="home-card-hint home-card-deck-hint">
+                <span data-i18n="decks">${t('decks')}</span> <span class="action-arrow">→</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    if (recentLanguages.length < 3) {
+      html += `
+        <div class="home-card-stage is-recent-card is-empty-add-card" 
+             role="button" 
+             tabindex="0" 
+             title="${t('addLanguage')}">
+          <div class="home-card-inner">
+            <div class="home-card-face home-card-front is-recent-face">
+              <div class="home-card-add-icon">+</div>
+              <div class="home-card-word" style="font-size: 1.05rem;" data-i18n="addLanguage">${t('addLanguage')}</div>
+              <div class="home-card-pronunciation" data-i18n="chooseLanguage">${t('chooseLanguage') || 'Choose a language'}</div>
+              <div class="home-card-hint home-card-deck-hint">
+                <span data-i18n="startLearning">${t('startLearning')}</span> <span class="action-arrow">→</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    return html;
+  }
+
+  return `
+    <div class="home-card-stage is-recent-card is-empty-add-card" 
+         role="button" 
+         tabindex="0" 
+         title="${t('addLanguage')}">
+      <div class="home-card-inner">
+        <div class="home-card-face home-card-front is-recent-face">
+          <div class="home-card-add-icon">+</div>
+          <div class="home-card-word" style="font-size: 1.05rem;" data-i18n="addLanguage">${t('addLanguage')}</div>
+          <div class="home-card-pronunciation" data-i18n="chooseLanguage">${t('chooseLanguage') || 'Choose a language'}</div>
+          <div class="home-card-hint home-card-deck-hint">
+            <span data-i18n="startLearning">${t('startLearning')}</span> <span class="action-arrow">→</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function bindRecentCardListeners(rootEl) {
+  rootEl.querySelectorAll('.home-card-stage.is-recent-card').forEach(stage => {
+    const handleSelect = () => {
+      const lang = stage.getAttribute('data-lang');
+      if (lang) {
+        trackEvent('home_recent_language_click', { langCode: lang });
+        recordLanguageUsage(lang);
+        sessionStorage.setItem('vocab_decks_back_source', 'home');
+        navigate(`#/languages/${lang}/decks`);
+      } else if (stage.classList.contains('is-empty-add-card')) {
+        trackEvent('home_add_language_click');
+        sessionStorage.setItem('vocab_decks_back_source', 'languages');
+        navigate('#/languages');
+      }
+    };
+
+    stage.addEventListener('click', handleSelect);
+    stage.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleSelect();
+      }
+    });
+  });
+}
 
 export function renderHomeScreen(container) {
   const mountToken = Symbol('home-screen');
@@ -29,86 +137,12 @@ export function renderHomeScreen(container) {
 
   // For logged-in users: get up to top 3 most recent study languages
   const recentLanguages = isLoggedIn ? getRecentStudyLanguages(3) : [];
+  let renderedRecentSummary = isLoggedIn ? buildRecentCardsSummary(recentLanguages) : '';
 
   let previewCardsHtml = '';
 
   if (isLoggedIn) {
-    if (recentLanguages.length > 0) {
-      previewCardsHtml = recentLanguages.map((lang, idx) => {
-        const langInfo = getLanguageByCode(lang.code) || lang;
-        const localizedStudyName = getLocalizedLanguageName(lang.code, currentBase);
-        const greeting = getLanguageGreeting(lang.code);
-        const wordCount = lang.wordCount ?? 0;
-
-        return `
-          <div class="home-card-stage is-recent-card" 
-               data-card-idx="${idx}" 
-               data-lang="${lang.code}" 
-               role="button" 
-               tabindex="0" 
-               title="${localizedStudyName} — ${t('decks')}">
-            <div class="home-card-inner">
-              <div class="home-card-face home-card-front is-recent-face">
-                <div class="home-card-top-tag">
-                  <span>${langInfo.flag || '🌐'}</span>
-                  <span>${localizedStudyName}</span>
-                </div>
-                <div class="home-card-word">${formatStudyTextHtml(greeting.word)}</div>
-                <div class="home-card-pronunciation">${greeting.pronunciation || langInfo.nativeName || ''}</div>
-                ${wordCount > 0 ? `
-                  <div class="home-card-badge-row">
-                    <span class="home-card-count-badge">${wordCount} ${wordCount === 1 ? (t('word') || 'word') : (t('words') || 'words')}</span>
-                  </div>
-                ` : ''}
-                <div class="home-card-hint home-card-deck-hint">
-                  <span data-i18n="decks">${t('decks')}</span> <span class="action-arrow">→</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      // If user has fewer than 3 study languages, provide a clean "+ Add Language" card to fill the stage
-      if (recentLanguages.length < 3) {
-        previewCardsHtml += `
-          <div class="home-card-stage is-recent-card is-empty-add-card" 
-               role="button" 
-               tabindex="0" 
-               title="${t('addLanguage')}">
-            <div class="home-card-inner">
-              <div class="home-card-face home-card-front is-recent-face">
-                <div class="home-card-add-icon">+</div>
-                <div class="home-card-word" style="font-size: 1.05rem;" data-i18n="addLanguage">${t('addLanguage')}</div>
-                <div class="home-card-pronunciation" data-i18n="chooseLanguage">${t('chooseLanguage') || 'Choose a language'}</div>
-                <div class="home-card-hint home-card-deck-hint">
-                  <span data-i18n="startLearning">${t('startLearning')}</span> <span class="action-arrow">→</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-    } else {
-      // Logged in, but 0 study languages yet
-      previewCardsHtml = `
-        <div class="home-card-stage is-recent-card is-empty-add-card" 
-             role="button" 
-             tabindex="0" 
-             title="${t('addLanguage')}">
-          <div class="home-card-inner">
-            <div class="home-card-face home-card-front is-recent-face">
-              <div class="home-card-add-icon">+</div>
-              <div class="home-card-word" style="font-size: 1.05rem;" data-i18n="addLanguage">${t('addLanguage')}</div>
-              <div class="home-card-pronunciation" data-i18n="chooseLanguage">${t('chooseLanguage') || 'Choose a language'}</div>
-              <div class="home-card-hint home-card-deck-hint">
-                <span data-i18n="startLearning">${t('startLearning')}</span> <span class="action-arrow">→</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
+    previewCardsHtml = buildRecentCardsHtml(recentLanguages, currentBase);
   } else {
     // Signed-out users: Keep the 3D flippy preview cards!
     previewCardsHtml = activeCards.map((card, idx) => {
@@ -189,57 +223,35 @@ export function renderHomeScreen(container) {
     });
   } else {
     // Logged in: navigate to decks of that language instead of flipping
-    container.querySelectorAll('.home-card-stage.is-recent-card').forEach(stage => {
-      const handleSelect = () => {
-        const lang = stage.getAttribute('data-lang');
-        if (lang) {
-          trackEvent('home_recent_language_click', { langCode: lang });
-          recordLanguageUsage(lang);
-          sessionStorage.setItem('vocab_decks_back_source', 'home');
-          navigate(`#/languages/${lang}/decks`);
-        } else if (stage.classList.contains('is-empty-add-card')) {
-          trackEvent('home_add_language_click');
-          sessionStorage.setItem('vocab_decks_back_source', 'languages');
-          navigate('#/languages');
-        }
-      };
+    const cardsContainer = container.querySelector('#hero-cards-container');
+    if (cardsContainer) {
+      bindRecentCardListeners(cardsContainer);
+    }
 
-      stage.addEventListener('click', handleSelect);
-      stage.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          handleSelect();
-        }
-      });
-    });
-
-    // Background async refresh in case cloud languages or word counts updated
-    Promise.all([
-      Api.getLanguages().catch(() => null),
-      ...recentLanguages.map(l => Api.getWords(l.code, 'all').catch(() => null))
-    ]).then(([langRes]) => {
-      if (container.__mountToken !== mountToken) return;
-      const updatedRecent = getRecentStudyLanguages(3);
-      const currentSummary = Array.from(container.querySelectorAll('.home-card-stage.is-recent-card[data-lang]'))
-        .map(el => {
-          const code = el.getAttribute('data-lang');
-          const badge = el.querySelector('.home-card-count-badge')?.textContent || '';
-          return `${code}:${badge}`;
-        });
-      const newSummary = updatedRecent.map(l => {
-        const wc = l.wordCount ?? 0;
-        const badge = wc > 0 ? `${wc} ${wc === 1 ? (t('word') || 'word') : (t('words') || 'words')}` : '';
-        return `${l.code}:${badge}`;
-      });
-      if ((langRes && langRes.languages) || JSON.stringify(currentSummary) !== JSON.stringify(newSummary)) {
-        if (JSON.stringify(currentSummary) !== JSON.stringify(newSummary)) {
-          const rawHash = (window.location.hash || '').replace(/\/+$/, '');
-          if (rawHash === '' || rawHash === '#' || rawHash === '#/') {
-            renderHomeScreen(container);
-          }
-        }
+    // Surgically update ONLY #hero-cards-container when cloud sync updates languages or word counts,
+    // avoiding competing fetches and recursive full-screen re-renders.
+    const refreshRecentCardsIfChanged = () => {
+      if (container.__mountToken !== mountToken) {
+        window.removeEventListener('vocab-data-synced', refreshRecentCardsIfChanged);
+        return;
       }
-    }).catch(() => {});
+      const targetCards = container.querySelector('#hero-cards-container');
+      if (!targetCards) return;
+
+      const updatedRecent = getRecentStudyLanguages(3);
+      const nextSummary = buildRecentCardsSummary(updatedRecent);
+      if (nextSummary === renderedRecentSummary) return;
+
+      renderedRecentSummary = nextSummary;
+      targetCards.innerHTML = buildRecentCardsHtml(updatedRecent, currentBase);
+      bindRecentCardListeners(targetCards);
+      autoTranslateUi(targetCards);
+    };
+
+    window.addEventListener('vocab-data-synced', refreshRecentCardsIfChanged);
+
+    // Join or start a single unified cloud sync covering ALL languages (deduplicated via activeSyncPromise)
+    syncLocalToCloud().then(refreshRecentCardsIfChanged).catch(() => {});
   }
 
   // Dynamically translate all UI text across the page for all 100+ languages
