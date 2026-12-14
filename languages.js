@@ -254,7 +254,7 @@ export function getKhmerConsonantSeries(ch) {
 }
 
 export const KHMER_OBSTRUENTS = new Set([
-  'ក', 'ខ', 'ច', 'ឆ', 'ដ', 'ឋ', 'ត', 'ថ', 'ប', 'ផ', 'ស', 'ហ',
+  'ក', 'ខ', 'ច', 'ឆ', 'ដ', 'ឋ', 'ត', 'ថ', 'ប', 'ផ', 'ស', 'ហ', 'អ',
   'គ', 'ឃ', 'ជ', 'ឈ', 'ឌ', 'ឍ', 'ទ', 'ធ', 'ព', 'ភ'
 ]);
 
@@ -296,17 +296,15 @@ export function resolveKhmerClusterSeries(baseConsonant, subConsonants = [], dia
   } else if (diacritics && diacritics.includes('\u17CA')) {
     series = 'o'; // Triisap (៊) shifts to O-series
   } else if (subConsonants && subConsonants.length > 0) {
-    const lastSub = subConsonants[subConsonants.length - 1];
-    const baseIsObs = KHMER_OBSTRUENTS.has(baseConsonant);
-    const subIsObs = KHMER_OBSTRUENTS.has(lastSub);
-
-    if (baseIsObs && !subIsObs) {
-      series = getKhmerConsonantSeries(baseConsonant) || series;
-    } else if (!baseIsObs && subIsObs) {
-      series = getKhmerConsonantSeries(lastSub) || series;
-    } else {
-      series = getKhmerConsonantSeries(lastSub) || series;
+    // In Khmer phonology, obstruents dominate sonorants across the entire consonant stack
+    // (including multi-subscript clusters like កន្ត្រៃ = ន + ្ត + ្រ -> ត is the last obstruent -> A-series).
+    const stack = [baseConsonant, ...subConsonants];
+    let lastObstruent = null;
+    for (const c of stack) {
+      if (KHMER_OBSTRUENTS.has(c)) lastObstruent = c;
     }
+    const dominant = lastObstruent || stack[stack.length - 1];
+    series = getKhmerConsonantSeries(dominant) || series;
   }
 
   return series;
@@ -352,8 +350,15 @@ const KHMER_PRE_VOWELS = new Set([
   '\u17C1', '\u17C2', '\u17C3', '\u17C4', '\u17C5', '\u17BE', '\u17BF', '\u17C0'
 ]);
 
-const KHMER_PRE_LIGATED_VOWELS = new Set([
-  '\u17C4', '\u17C5', '\u17BE'
+// Pre-vowels that also have a right-side ា-stem which ligates/shapes with the consonant (ោ, ៅ, ើ, ឿ, ៀ)
+const KHMER_RIGHT_STEM_PRE_VOWELS = new Set([
+  '\u17C4', '\u17C5', '\u17BE', '\u17BF', '\u17C0'
+]);
+
+// OpenType Khmer (khmr) post-base / right-extending subscripts that add advance width to the RIGHT of the base consonant.
+// Measured across all 33 subscripts in Noto Serif Khmer: only ្រ extends left; these 7 extend right; the other 25 sit below.
+const KHMER_RIGHT_SUBSCRIPTS = new Set([
+  'ឃ', 'ឈ', 'ឍ', 'ប', 'យ', 'ស', 'ឡ'
 ]);
 
 function isKhmerCombiningMark(ch) {
@@ -529,10 +534,22 @@ export function parseKhmerWordTokens(text) {
   return tokens;
 }
 
+function buildKhmerConsonantLayer(text, series, align, ligSuffix) {
+  if (!ligSuffix) {
+    const posClass = align === 'right' ? 'khmer-ov-right' : 'khmer-ov-left';
+    return `<span class="${posClass} khmer-color-${series}">${text}</span>`;
+  }
+  const boxClass = align === 'right' ? 'khmer-ov-right-box' : 'khmer-ov-box';
+  return `<span class="${boxClass} khmer-ov-clip"><span class="khmer-ov-spacer">${text}</span><span class="khmer-ov-left khmer-color-${series}">${text}${ligSuffix}</span></span>`;
+}
+
 /**
  * Formats study word text with Khmer consonant series coloring (A-series orange, O-series purple)
- * while keeping every syllable cluster intact as a single text run (so mobile iOS Safari never shows
- * dotted-circle vowel placeholders) and keeping vowels/diacritics in the default text color.
+ * using the canonical OpenType Khmer (khmr) 2D slot layout:
+ *   [pre-vowel?] [coeng-ro (្រ)?] [base + below-subscripts] [right-extending subscript?] [post-vowel?]
+ * Every syllable cluster stays unbroken in the base text node (so iOS Safari never draws dotted-circle
+ * placeholders and native copy/paste stays intact) while each consonant and subscript receives its own
+ * true series color and vowels/diacritics remain in the default text color.
  */
 export function formatStudyTextHtml(text, forceColor = null) {
   if (!text) return '';
@@ -567,28 +584,12 @@ export function formatStudyTextHtml(text, forceColor = null) {
 
     // Parse complete Khmer orthographic syllable cluster starting at baseChar
     let j = i + 1;
-    let subscripts = '';
-    let lastSubSeries = null;
-    let lastSubToken = null;
-    let hasCoengRo = false;
-
-    while (j + 1 < chars.length && chars[j] === '\u17D2' && getKhmerConsonantSeries(chars[j + 1])) {
-      const subCons = chars[j + 1];
-      subscripts += '\u17D2' + subCons;
-      lastSubSeries = getKhmerConsonantSeries(subCons);
-      lastSubToken = '\u17D2' + subCons;
-      if (subCons === 'រ') hasCoengRo = true;
-      j += 2;
-    }
-
+    const subs = [];
     let vowelsAndSigns = '';
+
     while (j < chars.length && isKhmerCombiningMark(chars[j])) {
       if (chars[j] === '\u17D2' && j + 1 < chars.length && getKhmerConsonantSeries(chars[j + 1])) {
-        const subCons = chars[j + 1];
-        subscripts += '\u17D2' + subCons;
-        lastSubSeries = getKhmerConsonantSeries(subCons);
-        lastSubToken = '\u17D2' + subCons;
-        if (subCons === 'រ') hasCoengRo = true;
+        subs.push(chars[j + 1]);
         j += 2;
       } else {
         vowelsAndSigns += chars[j];
@@ -597,59 +598,93 @@ export function formatStudyTextHtml(text, forceColor = null) {
     }
 
     const fullCluster = chars.slice(i, j).join('');
+    const subscripts = subs.map(s => '\u17D2' + s).join('');
     const consCluster = baseChar + subscripts;
+    const lastSubToken = subs.length > 0 ? ('\u17D2' + subs[subs.length - 1]) : null;
     const subAttr = lastSubToken ? ` data-khmer-sub="${lastSubToken}"` : '';
     const vowelInfo = getKhmerVowelTokenAndPos(vowelsAndSigns);
     const vowelAttr = vowelInfo ? ` data-khmer-vowel="${vowelInfo.token}" data-khmer-vowel-pos="${vowelInfo.pos}"` : '';
     const titleAttr = ` title="Click to locate ${baseChar}${lastSubToken ? ' / ' + lastSubToken : ''}${vowelInfo ? ' / ' + vowelInfo.token : ''} on Khmer keyboard"`;
 
-    // Case 1: Pure consonant or consonant+subscript with no dependent vowels/signs
-    if (!vowelsAndSigns) {
-      if (!subscripts || lastSubSeries === baseSeries || hasCoengRo) {
-        out += `<span class="khmer-cons-char khmer-color-${baseSeries}" data-khmer-char="${baseChar}"${subAttr}${titleAttr}>${fullCluster}</span>`;
-      } else {
-        out += `<span class="khmer-cons-char is-khmer-cluster khmer-color-${lastSubSeries}" data-khmer-char="${baseChar}"${subAttr}${titleAttr}>${fullCluster}<span class="khmer-ov-left khmer-color-${baseSeries}" aria-hidden="true">${baseChar}</span></span>`;
-      }
+    const allSeries = [baseSeries, ...subs.map(getKhmerConsonantSeries)];
+    const allSameSeries = allSeries.every(s => s === baseSeries);
+
+    // Fast path: pure consonant or uniform-series consonant+subscript(s) with no dependent vowels/signs
+    if (!vowelsAndSigns && allSameSeries) {
+      out += `<span class="khmer-cons-char khmer-color-${baseSeries}" data-khmer-char="${baseChar}"${subAttr}${titleAttr}>${fullCluster}</span>`;
       i = j;
       continue;
     }
 
-    // Case 2: Cluster has dependent vowels or signs.
-    // Base text node is the unbroken fullCluster in default text color (so vowels stay uncolored & no dotted circle on mobile!).
     const vowelChars = Array.from(vowelsAndSigns);
     const hasPreVowel = vowelChars.some(v => KHMER_PRE_VOWELS.has(v));
-    const hasPreLigated = vowelChars.some(v => KHMER_PRE_LIGATED_VOWELS.has(v));
-    const hasAa = vowelsAndSigns.includes('\u17B6');
-    let overlayHtml = '';
+    const hasRightAaStem = vowelsAndSigns.includes('\u17B6') || vowelChars.some(v => KHMER_RIGHT_STEM_PRE_VOWELS.has(v));
+    const ligSuffix = hasRightAaStem ? '\u17B6' : '';
 
-    if (hasPreVowel) {
-      if (hasPreLigated) {
-        // Pre-base + ligated crown (ោ, ៅ, ើ)
-        const innerBoxes = (!subscripts || lastSubSeries === baseSeries || hasCoengRo)
-          ? `<span class="khmer-ov-right-box"><span class="khmer-ov-spacer">${consCluster}</span><span class="khmer-ov-left khmer-color-${baseSeries}">${consCluster}\u17B6</span></span>`
-          : `<span class="khmer-ov-right-box"><span class="khmer-ov-spacer">${consCluster}</span><span class="khmer-ov-left khmer-color-${lastSubSeries}">${consCluster}\u17B6</span></span><span class="khmer-ov-right-box"><span class="khmer-ov-spacer">${baseChar}</span><span class="khmer-ov-left khmer-color-${baseSeries}">${baseChar}\u17B6</span></span>`;
-        overlayHtml = `<span class="khmer-ov-anchor" aria-hidden="true"><span class="khmer-ov-spacer">${consCluster}\u17C1</span>${innerBoxes}</span>`;
-      } else {
-        // Pre-base non-ligated (េ, ែ, ៃ, ឿ, ៀ)
-        const innerCons = (!subscripts || lastSubSeries === baseSeries || hasCoengRo)
-          ? `<span class="khmer-ov-right khmer-color-${baseSeries}">${consCluster}</span>`
-          : `<span class="khmer-ov-right khmer-color-${lastSubSeries}">${consCluster}</span><span class="khmer-ov-right khmer-color-${baseSeries}">${baseChar}</span>`;
-        overlayHtml = `<span class="khmer-ov-anchor" aria-hidden="true"><span class="khmer-ov-spacer">${consCluster}\u17C1</span>${innerCons}</span>`;
-      }
-    } else if (hasAa) {
-      // Ligated with ា (ា, ាំ, កា, ភា, សា)
-      if (!subscripts || lastSubSeries === baseSeries || hasCoengRo) {
-        overlayHtml = `<span class="khmer-ov-box" aria-hidden="true"><span class="khmer-ov-spacer">${consCluster}</span><span class="khmer-ov-left khmer-color-${baseSeries}">${consCluster}\u17B6</span></span>`;
-      } else {
-        overlayHtml = `<span class="khmer-ov-box" aria-hidden="true"><span class="khmer-ov-spacer">${consCluster}</span><span class="khmer-ov-left khmer-color-${lastSubSeries}">${consCluster}\u17B6</span></span><span class="khmer-ov-box" aria-hidden="true"><span class="khmer-ov-spacer">${baseChar}</span><span class="khmer-ov-left khmer-color-${baseSeries}">${baseChar}\u17B6</span></span>`;
-      }
+    // Build back-to-front consonant layers aligned inside the exact bounding box of consCluster:
+    // left:0 = left edge of consCluster, right:0 = right edge of consCluster.
+    let layersHtml = '';
+    if (allSameSeries) {
+      layersHtml = buildKhmerConsonantLayer(consCluster, baseSeries, 'left', ligSuffix);
     } else {
-      // Below, above, or post marks (ុ, ូ, ួ, ិ, ី, ឹ, ឺ, ំ, ះ, ់, etc.)
-      if (!subscripts || lastSubSeries === baseSeries || hasCoengRo) {
-        overlayHtml = `<span class="khmer-ov-left khmer-color-${baseSeries}" aria-hidden="true">${consCluster}</span>`;
+      const hasPreRo = subs.includes('រ');
+      const nonRoSubs = subs.filter(s => s !== 'រ');
+      const postSub = nonRoSubs.find(s => KHMER_RIGHT_SUBSCRIPTS.has(s)) || null;
+      const belowSubs = nonRoSubs.filter(s => s !== postSub);
+
+      if (!hasPreRo) {
+        // No coeng ro: base and every below/right subscript prefix share left:0
+        const chain = [baseChar];
+        for (const s of subs) chain.push(chain[chain.length - 1] + '\u17D2' + s);
+        let prevDrawn = null;
+        for (let k = chain.length - 1; k >= 0; k--) {
+          const ser = allSeries[k];
+          if (ser !== prevDrawn) {
+            layersHtml += buildKhmerConsonantLayer(chain[k], ser, 'left', ligSuffix);
+            prevDrawn = ser;
+          }
+        }
+      } else if (!postSub) {
+        // Coeng ro (្រ, O-series) wraps left of [base + belowSubs], so [base + belowSubs] sits at right:0
+        layersHtml += buildKhmerConsonantLayer(consCluster, 'o', 'right', ligSuffix);
+        const coreChain = [baseChar];
+        for (const s of belowSubs) coreChain.push(coreChain[coreChain.length - 1] + '\u17D2' + s);
+        const coreSeries = [baseSeries, ...belowSubs.map(getKhmerConsonantSeries)];
+        let prevDrawn = 'o';
+        for (let k = coreChain.length - 1; k >= 0; k--) {
+          if (coreSeries[k] !== prevDrawn) {
+            layersHtml += buildKhmerConsonantLayer(coreChain[k], coreSeries[k], 'right', ligSuffix);
+            prevDrawn = coreSeries[k];
+          }
+        }
       } else {
-        overlayHtml = `<span class="khmer-ov-left khmer-color-${lastSubSeries}" aria-hidden="true">${consCluster}</span><span class="khmer-ov-left khmer-color-${baseSeries}" aria-hidden="true">${baseChar}</span>`;
+        // Rare 3-slot cluster with both ្រ (left) and a right-extending subscript (right)
+        layersHtml += buildKhmerConsonantLayer(consCluster, getKhmerConsonantSeries(postSub), 'left', ligSuffix);
+        const withoutPost = baseChar + belowSubs.map(s => '\u17D2' + s).join('') + '\u17D2រ';
+        let inner = buildKhmerConsonantLayer(withoutPost, 'o', 'right', '');
+        const coreChain = [baseChar];
+        for (const s of belowSubs) coreChain.push(coreChain[coreChain.length - 1] + '\u17D2' + s);
+        const coreSeries = [baseSeries, ...belowSubs.map(getKhmerConsonantSeries)];
+        let prevDrawn = 'o';
+        for (let k = coreChain.length - 1; k >= 0; k--) {
+          if (coreSeries[k] !== prevDrawn) {
+            inner += buildKhmerConsonantLayer(coreChain[k], coreSeries[k], 'right', '');
+            prevDrawn = coreSeries[k];
+          }
+        }
+        layersHtml += `<span class="khmer-ov-box"><span class="khmer-ov-spacer">${withoutPost}</span>${inner}</span>`;
       }
+    }
+
+    let overlayHtml = '';
+    if (hasPreVowel) {
+      // Match exact left pre-vowel width (ៃ is wider than េ/ែ)
+      const preSpacer = vowelsAndSigns.includes('\u17C3')
+        ? '\u17C3'
+        : (vowelsAndSigns.includes('\u17C2') ? '\u17C2' : '\u17C1');
+      overlayHtml = `<span class="khmer-ov-anchor" aria-hidden="true"><span class="khmer-ov-spacer">${consCluster}${preSpacer}</span><span class="khmer-ov-right-box"><span class="khmer-ov-spacer">${consCluster}</span>${layersHtml}</span></span>`;
+    } else {
+      overlayHtml = `<span class="khmer-ov-box" aria-hidden="true"><span class="khmer-ov-spacer">${consCluster}</span>${layersHtml}</span>`;
     }
 
     out += `<span class="khmer-cons-char is-khmer-cluster" data-khmer-char="${baseChar}"${subAttr}${vowelAttr}${titleAttr}>${fullCluster}${overlayHtml}</span>`;
@@ -744,6 +779,10 @@ export const KHMER_KEYSTROKE_VOWEL_ROMAJI = {
   '៊': 'triisap',
   '់': 'bantoc',
   '៍': 'silent',
+  '៌': 'robat',
+  '័': 'samyok',
+  '៏': 'asda',
+  '៎': 'kakabat',
 
   // Independent vowels & digits
   'ឥ': 'e', 'ឦ': 'ei', 'ឧ': 'o', 'ឨ': 'ok', 'ឩ': 'ou', 'ឪ': 'ov',

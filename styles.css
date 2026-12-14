@@ -4815,7 +4815,7 @@ body.is-script-practice-route .main-content {
   position: absolute;
   top: 0;
   left: 0;
-  overflow: hidden;
+  overflow: visible;
   pointer-events: none !important;
   user-select: none !important;
   -webkit-user-select: none !important;
@@ -4826,11 +4826,15 @@ body.is-script-practice-route .main-content {
   position: absolute;
   top: 0;
   right: 0;
-  overflow: hidden;
+  overflow: visible;
   pointer-events: none !important;
   user-select: none !important;
   -webkit-user-select: none !important;
   white-space: nowrap;
+}
+
+.khmer-ov-clip {
+  clip-path: inset(-1.5em 0 -1.5em 0);
 }
 
 .khmer-ov-spacer {
@@ -4868,8 +4872,10 @@ body.is-script-practice-route .main-content {
 }
 
 [data-khmer-colors="off"] .khmer-ov-left,
+[data-khmer-colors="off"] .khmer-ov-right,
 [data-khmer-colors="off"] .khmer-ov-anchor,
-[data-khmer-colors="off"] .khmer-ov-box {
+[data-khmer-colors="off"] .khmer-ov-box,
+[data-khmer-colors="off"] .khmer-ov-right-box {
   display: none !important;
 }
 
