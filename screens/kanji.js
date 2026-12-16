@@ -1,10 +1,10 @@
-import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_kun_heading';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_kun_heading';
-import { navigate, navigateBack } from '../app.js?v=20261221_kanji_kun_heading';
-import { escapeHtml } from '../languages.js?v=20261221_kanji_kun_heading';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_kun_heading';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_kun_heading';
-import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261221_kanji_kun_heading';
+import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_kun_word';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_kun_word';
+import { navigate, navigateBack } from '../app.js?v=20261221_kanji_kun_word';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_kun_word';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_kun_word';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_kun_word';
+import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261221_kanji_kun_word';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -209,7 +209,7 @@ let readingGlossI18nCache = null;
 async function loadKanjiReadingGlosses() {
   if (readingGlossesCache) return readingGlossesCache;
   if (!readingGlossesPromise) {
-    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_kun_heading')
+    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_kun_word')
       .then((mod) => {
         readingGlossesCache = mod.KANJI_READING_GLOSSES || {};
         return readingGlossesCache;
@@ -409,8 +409,8 @@ function openKanjiDetailModal(item, options = {}) {
 
     const isKokuji = isKokujiChar(item.k);
     const kunDescHtml = isKokuji
-      ? `The native Japanese spoken word for this Japan-coined kanji (kokuji).<br>Usually used when it stands alone or has hiragana endings.`
-      : `The native Japanese spoken word that conveys the same meaning as the Classical Chinese kanji.<br>Usually used when it stands alone or has hiragana endings.`;
+      ? `The existing Japanese pronunciation and meaning for this Japan-coined kanji (kokuji).<br>Usually used when it stands alone or has hiragana endings.`
+      : `The existing Japanese pronunciation and meaning, mapped to a kanji with the same meaning.<br>Usually used when it stands alone or has hiragana endings.`;
 
     const onDescHtml = isKokuji
       ? `This kanji is a kokuji (coined in Japan rather than borrowed from China).<br>Any On'yomi listed was assigned later in Japan by analogy with similar characters for use in multi-kanji compound words.`
@@ -419,7 +419,7 @@ function openKanjiDetailModal(item, options = {}) {
     const helpBoxHtml = activeReadingHelp === 'kun' ? `
       <div class="kanji-reading-help-box" role="note">
         <div class="kanji-reading-help-header">
-          <strong><span class="jp-kanji-kun">●</span> Kun'yomi (訓読み) — ${isKokuji ? 'Native Japanese (Kokuji)' : 'Chinese Meaning, Japanese Pronunciation'}</strong>
+          <strong><span class="jp-kanji-kun">●</span> Kun'yomi (訓読み) — ${isKokuji ? 'Native Japanese word (Kokuji)' : 'Native Japanese word'}</strong>
           <button type="button" class="kanji-reading-help-close" id="kanji-reading-help-close" aria-label="Close">✕</button>
         </div>
         <p>${kunDescHtml}</p>
