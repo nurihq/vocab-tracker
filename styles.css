@@ -7316,17 +7316,37 @@ body.is-script-practice-route .main-content {
 
 .kanji-chinese-row {
   display: flex;
-  align-items: baseline;
-  gap: 0.65rem;
+  align-items: center;
+  gap: 0.6rem;
   flex-wrap: wrap;
 }
 
 .kanji-chinese-label {
-  min-width: 112px;
+  min-width: 108px;
   font-size: 0.76rem;
   font-weight: 700;
   color: var(--text-muted);
   flex-shrink: 0;
+}
+
+.kanji-chinese-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.8rem;
+  height: 1.8rem;
+  padding: 0 0.25rem;
+  border-radius: 7px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 1.12rem;
+  font-weight: 600;
+  line-height: 1;
+  flex-shrink: 0;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  cursor: text;
 }
 
 .kanji-chinese-val {

@@ -1,10 +1,10 @@
-import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_jp_caption';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_jp_caption';
-import { navigate, navigateBack } from '../app.js?v=20261221_kanji_jp_caption';
-import { escapeHtml } from '../languages.js?v=20261221_kanji_jp_caption';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText, shouldExpandKanjiChineseByDefault } from '../api.js?v=20261221_kanji_jp_caption';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_jp_caption';
-import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261221_kanji_jp_caption';
+import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_zh_glyphs';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_zh_glyphs';
+import { navigate, navigateBack } from '../app.js?v=20261221_kanji_zh_glyphs';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_zh_glyphs';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText, shouldExpandKanjiChineseByDefault } from '../api.js?v=20261221_kanji_zh_glyphs';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_zh_glyphs';
+import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261221_kanji_zh_glyphs';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -212,7 +212,7 @@ async function loadKanjiReadingGlosses() {
     return { glosses: readingGlossesCache, chinese: chineseMeaningsCache };
   }
   if (!readingGlossesPromise) {
-    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_jp_caption')
+    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_zh_glyphs')
       .then((mod) => {
         readingGlossesCache = mod.KANJI_READING_GLOSSES || {};
         chineseMeaningsCache = mod.KANJI_CHINESE_MEANINGS || {};
@@ -540,14 +540,18 @@ function openKanjiDetailModal(item, options = {}) {
                 const pair = chineseMeaningsCache ? chineseMeaningsCache[item.k] : null;
                 const oldText = pair && pair[0] ? getLocalizedReadingTooltip(pair[0]) : '…';
                 const modText = pair && pair[1] ? getLocalizedReadingTooltip(pair[1]) : '…';
+                const oldChar = (pair && pair[2]) || item.k;
+                const modChar = (pair && pair[3]) || item.k;
                 return `
                   <div class="kanji-chinese-rows">
                     <div class="kanji-chinese-row">
                       <span class="kanji-chinese-label">Old Chinese</span>
+                      <span class="kanji-chinese-glyph" lang="zh-Hant" data-zh-char="old">${escapeHtml(oldChar)}</span>
                       <span class="kanji-chinese-val" data-zh-slot="old">${escapeHtml(oldText)}</span>
                     </div>
                     <div class="kanji-chinese-row">
                       <span class="kanji-chinese-label">Modern Chinese</span>
+                      <span class="kanji-chinese-glyph" lang="zh-Hans" data-zh-char="modern">${escapeHtml(modChar)}</span>
                       <span class="kanji-chinese-val" data-zh-slot="modern">${escapeHtml(modText)}</span>
                     </div>
                   </div>
@@ -763,6 +767,10 @@ function openKanjiDetailModal(item, options = {}) {
     });
 
     if (zhPair) {
+      const zhOldCharEl = overlay.querySelector('[data-zh-char="old"]');
+      const zhModCharEl = overlay.querySelector('[data-zh-char="modern"]');
+      if (zhOldCharEl && zhPair[2]) zhOldCharEl.textContent = zhPair[2];
+      if (zhModCharEl && zhPair[3]) zhModCharEl.textContent = zhPair[3];
       if (zhOldEl && zhPair[0]) {
         zhOldEl.textContent = getLocalizedReadingTooltip(zhPair[0]);
         if (baseLang !== 'en' && !cache[`${baseLang}:${zhPair[0]}`]) pendingTexts.add(zhPair[0]);

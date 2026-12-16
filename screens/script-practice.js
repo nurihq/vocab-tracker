@@ -1,16 +1,16 @@
-import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_jp_caption';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_jp_caption';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261221_kanji_jp_caption';
+import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_zh_glyphs';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_zh_glyphs';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261221_kanji_zh_glyphs';
 const SCRIPT_PRACTICE_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_kanji_jp_caption'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_kanji_jp_caption'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_kanji_jp_caption'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261221_kanji_jp_caption'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_kanji_jp_caption'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261221_kanji_jp_caption'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_kanji_jp_caption'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261221_kanji_jp_caption'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_kanji_jp_caption')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_kanji_zh_glyphs'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_kanji_zh_glyphs'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_kanji_zh_glyphs'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261221_kanji_zh_glyphs'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_kanji_zh_glyphs'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261221_kanji_zh_glyphs'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_kanji_zh_glyphs'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261221_kanji_zh_glyphs'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_kanji_zh_glyphs')
 };
 const loadedPracticeData = new Map();
 

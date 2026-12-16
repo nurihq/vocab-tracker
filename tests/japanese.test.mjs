@@ -26,10 +26,10 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } = await import('../components/japanese-word-modal.js?v=20261221_kanji_jp_caption');
-const { Navbar } = await import('../components/navbar.js?v=20261221_kanji_jp_caption');
-const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261221_kanji_jp_caption');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_kanji_jp_caption');
+const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } = await import('../components/japanese-word-modal.js?v=20261221_kanji_zh_glyphs');
+const { Navbar } = await import('../components/navbar.js?v=20261221_kanji_zh_glyphs');
+const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261221_kanji_zh_glyphs');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_kanji_zh_glyphs');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -237,13 +237,21 @@ test('9. Kanji reading glosses provide distinct meanings for kun readings and Ol
   assert.match(KANJI_READING_GLOSSES['上'].k['あがる'], /rise/i);
   assert.match(KANJI_READING_GLOSSES['上'].k['うえ'], /above/i);
 
-  // Old vs Modern Chinese meanings
+  // Old vs Modern Chinese meanings & characters (Traditional vs Simplified)
   assert.match(KANJI_CHINESE_MEANINGS['走'][0], /run/i);
   assert.match(KANJI_CHINESE_MEANINGS['走'][1], /walk/i);
   assert.match(KANJI_CHINESE_MEANINGS['湯'][0], /hot/i);
   assert.match(KANJI_CHINESE_MEANINGS['湯'][1], /soup/i);
+  assert.equal(KANJI_CHINESE_MEANINGS['湯'][2], '湯');
+  assert.equal(KANJI_CHINESE_MEANINGS['湯'][3], '汤');
   assert.match(KANJI_CHINESE_MEANINGS['車'][0], /chariot/i);
   assert.match(KANJI_CHINESE_MEANINGS['車'][1], /car|vehicle/i);
+  assert.equal(KANJI_CHINESE_MEANINGS['車'][2], '車');
+  assert.equal(KANJI_CHINESE_MEANINGS['車'][3], '车');
+  assert.equal(KANJI_CHINESE_MEANINGS['駅'][2], '驛');
+  assert.equal(KANJI_CHINESE_MEANINGS['駅'][3], '驿');
+  assert.equal(KANJI_CHINESE_MEANINGS['気'][2], '氣');
+  assert.equal(KANJI_CHINESE_MEANINGS['気'][3], '气');
   assert.match(KANJI_CHINESE_MEANINGS['本'][0], /trunk/i);
   assert.match(KANJI_CHINESE_MEANINGS['本'][1], /root|origin/i);
   assert.ok(KANJI_CHINESE_MEANINGS['気'] && KANJI_CHINESE_MEANINGS['駅'] && KANJI_CHINESE_MEANINGS['仏']);

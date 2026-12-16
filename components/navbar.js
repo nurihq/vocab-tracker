@@ -1,8 +1,8 @@
-import { LANGUAGES } from '../languages.js?v=20261221_kanji_jp_caption';
-import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_jp_caption';
-import { Auth, Api } from '../api.js?v=20261221_kanji_jp_caption';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_jp_caption';
-import { navigate, navigateBack } from '../app.js?v=20261221_kanji_jp_caption';
+import { LANGUAGES } from '../languages.js?v=20261221_kanji_zh_glyphs';
+import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_zh_glyphs';
+import { Auth, Api } from '../api.js?v=20261221_kanji_zh_glyphs';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_zh_glyphs';
+import { navigate, navigateBack } from '../app.js?v=20261221_kanji_zh_glyphs';
 
 export class Navbar {
   constructor(onBaseLangChange, onThemeChange, onSignOut) {
