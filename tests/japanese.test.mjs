@@ -26,10 +26,10 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } = await import('../components/japanese-word-modal.js?v=20261221_kanji_copy_select');
-const { Navbar } = await import('../components/navbar.js?v=20261221_kanji_copy_select');
-const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261221_kanji_copy_select');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_kanji_copy_select');
+const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } = await import('../components/japanese-word-modal.js?v=20261221_kanji_kokuji_blue');
+const { Navbar } = await import('../components/navbar.js?v=20261221_kanji_kokuji_blue');
+const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261221_kanji_kokuji_blue');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_kanji_kokuji_blue');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -236,4 +236,27 @@ test('9. Kanji reading glosses provide distinct meanings for kun and on readings
   assert.match(KANJI_READING_GLOSSES['上'].k['あげる'], /raise/i);
   assert.match(KANJI_READING_GLOSSES['上'].k['あがる'], /rise/i);
   assert.match(KANJI_READING_GLOSSES['上'].k['うえ'], /above/i);
+});
+
+test('10. Kokuji (Japan-coined kanji) are classified as j and rendered in blue', async () => {
+  await ensureJapaneseReadingTypesLoaded();
+  const typesOf = (w) => getJapaneseKanjiReadingTypes(w).filter(Boolean).join('');
+
+  // All 9 official Joyo kokuji
+  for (const ch of ['働', '匂', '塀', '峠', '枠', '栃', '畑', '腺', '込']) {
+    assert.equal(typesOf(ch), 'j', `Expected ${ch} to be kokuji`);
+    assert.match(formatJapaneseStudyTextHtml(ch, true), new RegExp(`class="jp-kanji-kokuji">${ch}</span>`));
+  }
+
+  // Compounds containing kokuji still color the kokuji blue alongside On/Kun partners
+  assert.equal(typesOf('労働'), 'oj');
+  assert.equal(typesOf('申し込む'), 'kj');
+  assert.equal(typesOf('畑仕事'), 'jok');
+  assert.equal(typesOf('辻'), 'j');
+  assert.equal(typesOf('鰯'), 'j');
+  assert.equal(typesOf('雫'), 'j');
+
+  const html = formatJapaneseStudyTextHtml('労働', true);
+  assert.match(html, /class="jp-kanji-on">労<\/span>/);
+  assert.match(html, /class="jp-kanji-kokuji">働<\/span>/);
 });

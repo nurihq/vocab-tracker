@@ -5257,7 +5257,7 @@ body.is-script-practice-route .main-content {
   color: #d97706;
 }
 
-/* Kanji On'yomi (Chinese = red) vs Kun'yomi (Japanese = dark green) colors */
+/* Kanji On'yomi (Chinese = red), Kun'yomi (Japanese = dark green), and Kokuji (Japan-coined = blue) */
 .jp-kanji-on {
   color: #c62828;
 }
@@ -5266,12 +5266,20 @@ body.is-script-practice-route .main-content {
   color: #166534;
 }
 
+.jp-kanji-kokuji {
+  color: #1d4ed8;
+}
+
 [data-theme="dark"] .jp-kanji-on {
   color: #f87171;
 }
 
 [data-theme="dark"] .jp-kanji-kun {
   color: #4ade80;
+}
+
+[data-theme="dark"] .jp-kanji-kokuji {
+  color: #60a5fa;
 }
 
 .jp-zoom-token-pill.is-jp-kanji-o {
@@ -5292,6 +5300,15 @@ body.is-script-practice-route .main-content {
   color: #166534;
 }
 
+.jp-zoom-token-pill.is-jp-kanji-j {
+  border-color: rgba(29, 78, 216, 0.45);
+  background: rgba(29, 78, 216, 0.08);
+}
+.jp-zoom-token-pill.is-jp-kanji-j .jp-zoom-token-glyph,
+.jp-zoom-token-pill.is-jp-kanji-j .jp-zoom-token-kind {
+  color: #1d4ed8;
+}
+
 [data-theme="dark"] .jp-zoom-token-pill.is-jp-kanji-o {
   border-color: rgba(248, 113, 113, 0.45);
   background: rgba(248, 113, 113, 0.12);
@@ -5308,6 +5325,15 @@ body.is-script-practice-route .main-content {
 [data-theme="dark"] .jp-zoom-token-pill.is-jp-kanji-k .jp-zoom-token-glyph,
 [data-theme="dark"] .jp-zoom-token-pill.is-jp-kanji-k .jp-zoom-token-kind {
   color: #4ade80;
+}
+
+[data-theme="dark"] .jp-zoom-token-pill.is-jp-kanji-j {
+  border-color: rgba(96, 165, 250, 0.45);
+  background: rgba(96, 165, 250, 0.12);
+}
+[data-theme="dark"] .jp-zoom-token-pill.is-jp-kanji-j .jp-zoom-token-glyph,
+[data-theme="dark"] .jp-zoom-token-pill.is-jp-kanji-j .jp-zoom-token-kind {
+  color: #60a5fa;
 }
 
 [data-theme="dark"] .jp-zoom-token-pill.is-jp-hiragana .jp-zoom-token-kind {

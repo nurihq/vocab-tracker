@@ -1,7 +1,7 @@
-import { escapeHtml } from '../languages.js?v=20261221_kanji_copy_select';
-import { speakText, shouldColorJapanese } from '../api.js?v=20261221_kanji_copy_select';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_copy_select';
-import { navigate } from '../app.js?v=20261221_kanji_copy_select';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_kokuji_blue';
+import { speakText, shouldColorJapanese } from '../api.js?v=20261221_kanji_kokuji_blue';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_kokuji_blue';
+import { navigate } from '../app.js?v=20261221_kanji_kokuji_blue';
 
 // Complete Hiragana -> Romaji table (basic, dakuten, handakuten, small kana)
 const HIRAGANA_ROMAJI = {
@@ -69,7 +69,7 @@ let readingTypesCache = null;
 export async function ensureJapaneseReadingTypesLoaded() {
   if (readingTypesCache) return readingTypesCache;
   if (!readingTypesPromise) {
-    readingTypesPromise = import('../scripts/data/japanese-reading-types.js?v=20261221_kanji_copy_select').then((mod) => {
+    readingTypesPromise = import('../scripts/data/japanese-reading-types.js?v=20261221_kanji_kokuji_blue').then((mod) => {
       readingTypesCache = {
         onOnly: mod.ON_ONLY_KANJI || new Set(),
         kunOnly: mod.KUN_ONLY_KANJI || new Set(),
@@ -84,6 +84,16 @@ export async function ensureJapaneseReadingTypesLoaded() {
     });
   }
   return readingTypesPromise;
+}
+
+// Authoritative Kokuji (国字 — kanji invented in Japan) set from en/ja Wiktionary
+// Includes all 9 Jōyō kokuji (働匂塀峠枠栃畑腺込) plus Jinmeiyō and common hyōgai kokuji
+const KOKUJI_KANJI = new Set(Array.from(
+  '㐂㐧㛺㭷䓔䗳䤠䰳䲈乄俣俤俥俧働凧凩凪匁匂叺呎呏哘喰噸噺囎圦圷圸垉垰垳埖塀塰墹嬶屶岼岾峅峠嵡彅怺扨挘掵杁杢杣杤枠枡枹柾栂栃桛桝梺梻椙椚椛椡椣椥椨楾楿榀榁榊槗槝樫樮樰橲橳櫤欟毟溂澚濹炻燵狆瓧瓩瓰瓱瓲瓸甅畑畠畩癪硲硴竍竏竓竕竡竰笂笹簓簗籏籡籵籾粁粂粍粏粨粭糀糎糘綛縅縨繧纃纐聢腺膣膤膵艝艠苆萙萢蒅蓙蓜蘒蘰蚫蛯螧蟎蟐蟵袰裃裄褄褜襅襷誮諚躮躵躾軅軈軕轌辷辻込迚逧遖酛酿釺鈨銪銯鋲錵錺錻鎹鎺鑓閊閖雫靍靏鞆鞐颪饂駲魞魸魹鮖鮗鮢鮱鮲鮴鯎鯐鯑鯒鯥鯰鯱鯲鯳鰘鰚鰣鰯鰰鰹鱇鱈鱚鱛鱜鱩鱪鱫鱰鳰鴫鵆鵇鵈鵤鵥鶍鶎鶫麿鿂鿱'
+));
+
+export function isKokujiChar(ch) {
+  return KOKUJI_KANJI.has(ch);
 }
 
 function isKanjiCodePoint(ch) {
@@ -121,7 +131,7 @@ export function getJapaneseKanjiReadingTypes(text, dictOverride = null) {
         let pIdx = 0;
         for (let j = i; j < i + matchedLen; j++) {
           if (isKanjiCodePoint(chars[j])) {
-            result[j] = matchedPat[pIdx] || 'o';
+            result[j] = KOKUJI_KANJI.has(chars[j]) ? 'j' : (matchedPat[pIdx] || 'o');
             pIdx++;
           }
         }
@@ -132,7 +142,9 @@ export function getJapaneseKanjiReadingTypes(text, dictOverride = null) {
 
     const ch = chars[i];
     if (isKanjiCodePoint(ch)) {
-      if (onOnly?.has(ch)) {
+      if (KOKUJI_KANJI.has(ch)) {
+        result[i] = 'j';
+      } else if (onOnly?.has(ch)) {
         result[i] = 'o';
       } else if (kunOnly?.has(ch)) {
         result[i] = 'k';
@@ -165,6 +177,9 @@ export function formatJapaneseStudyTextHtml(text, colorEnabled = null, dictOverr
   const types = getJapaneseKanjiReadingTypes(str, dictOverride);
   return chars.map((ch, idx) => {
     const t = types[idx];
+    if (t === 'j') {
+      return `<span class="jp-kanji-kokuji">${escapeHtml(ch)}</span>`;
+    }
     if (t === 'o') {
       return `<span class="jp-kanji-on">${escapeHtml(ch)}</span>`;
     }
@@ -178,7 +193,7 @@ export function formatJapaneseStudyTextHtml(text, colorEnabled = null, dictOverr
 async function loadKanjiLookup() {
   if (kanjiLookupCache) return kanjiLookupCache;
   if (!kanjiLookupPromise) {
-    kanjiLookupPromise = import('../scripts/data/kanji-data.js?v=20261221_kanji_copy_select').then((mod) => {
+    kanjiLookupPromise = import('../scripts/data/kanji-data.js?v=20261221_kanji_kokuji_blue').then((mod) => {
       const byChar = new Map();
       for (const item of (mod.KANJI_LIST || [])) {
         byChar.set(item.k, item);
@@ -276,7 +291,7 @@ export function parseJapaneseWordTokens(text, kanjiLookup = null) {
         char: ch,
         display: ch,
         kind: 'kanji',
-        readingType: kanjiTypes[idx] || null, // 'o' (Chinese/On) | 'k' (Japanese/Kun)
+        readingType: kanjiTypes[idx] || null, // 'o' (Chinese/On) | 'k' (Japanese/Kun) | 'j' (Kokuji)
         subLabel: primaryMeaning || 'Kanji',
         scriptLabel: deckMeta ? deckMeta.name : 'Kanji',
         deckId,
@@ -402,7 +417,7 @@ export function openJapaneseWordZoomModal(word, options = {}) {
       <div class="khmer-zoom-tokens jp-zoom-tokens" aria-label="Tap any character to locate it in Hiragana, Katakana, or Kanji">
         ${tokens.map((tok, idx) => {
           const rTypeClass = tok.kind === 'kanji' && tok.readingType ? ` is-jp-kanji-${tok.readingType}` : '';
-          const rTypeText = tok.readingType === 'o' ? "On'yomi" : tok.readingType === 'k' ? "Kun'yomi" : '';
+          const rTypeText = tok.readingType === 'j' ? 'Kokuji' : tok.readingType === 'o' ? "On'yomi" : tok.readingType === 'k' ? "Kun'yomi" : '';
           const titleText = tok.kind === 'kanji'
             ? (tok.deckName ? `Locate ${tok.display}${rTypeText ? ` (${rTypeText})` : ''} in ${tok.deckName} Kanji deck` : `Explore ${tok.display} in Kanji`)
             : `Locate ${tok.display} on ${tok.scriptLabel} keyboard`;

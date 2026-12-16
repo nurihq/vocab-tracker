@@ -1,16 +1,16 @@
-import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_copy_select';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_copy_select';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261221_kanji_copy_select';
+import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_kokuji_blue';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_kokuji_blue';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261221_kanji_kokuji_blue';
 const SCRIPT_PRACTICE_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_kanji_copy_select'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_kanji_copy_select'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_kanji_copy_select'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261221_kanji_copy_select'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_kanji_copy_select'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261221_kanji_copy_select'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_kanji_copy_select'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261221_kanji_copy_select'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_kanji_copy_select')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_kanji_kokuji_blue'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_kanji_kokuji_blue'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_kanji_kokuji_blue'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261221_kanji_kokuji_blue'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_kanji_kokuji_blue'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261221_kanji_kokuji_blue'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_kanji_kokuji_blue'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261221_kanji_kokuji_blue'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_kanji_kokuji_blue')
 };
 const loadedPracticeData = new Map();
 

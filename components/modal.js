@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261221_kanji_copy_select';
+import { t } from '../i18n.js?v=20261221_kanji_kokuji_blue';
 
 export const Modal = {
   activeOverlay: null,
