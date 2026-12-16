@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261221_kanji_help_trim';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_help_trim';
-import { Auth, Api } from '../api.js?v=20261221_kanji_help_trim';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_help_trim';
-import { navigate } from '../app.js?v=20261221_kanji_help_trim';
+import { CONFIG } from '../config.js?v=20261221_kanji_help_defs';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_help_defs';
+import { Auth, Api } from '../api.js?v=20261221_kanji_help_defs';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_help_defs';
+import { navigate } from '../app.js?v=20261221_kanji_help_defs';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();

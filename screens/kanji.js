@@ -1,9 +1,10 @@
-import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_help_trim';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_help_trim';
-import { navigate, navigateBack } from '../app.js?v=20261221_kanji_help_trim';
-import { escapeHtml } from '../languages.js?v=20261221_kanji_help_trim';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_help_trim';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_help_trim';
+import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_help_defs';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_help_defs';
+import { navigate, navigateBack } from '../app.js?v=20261221_kanji_help_defs';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_help_defs';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_help_defs';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_help_defs';
+import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261221_kanji_help_defs';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -208,7 +209,7 @@ let readingGlossI18nCache = null;
 async function loadKanjiReadingGlosses() {
   if (readingGlossesCache) return readingGlossesCache;
   if (!readingGlossesPromise) {
-    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_help_trim')
+    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_help_defs')
       .then((mod) => {
         readingGlossesCache = mod.KANJI_READING_GLOSSES || {};
         return readingGlossesCache;
@@ -406,13 +407,22 @@ function openKanjiDetailModal(item, options = {}) {
       ? renderHelpExample(item.je, 'Special compound (jukujikun)', 'jp-kanji-kun')
       : '';
 
+    const isKokuji = isKokujiChar(item.k);
+    const kunDescHtml = isKokuji
+      ? `The native Japanese spoken word for this Japan-coined kanji (<strong>kokuji</strong>) — usually used when it stands <strong>alone</strong> or has <strong>hiragana endings</strong>. A middle dot (<code>·</code>) separates the kanji stem from its hiragana ending.`
+      : `The native Japanese spoken word that conveys the same meaning as the Classical Chinese kanji — usually used when it stands <strong>alone</strong> or has <strong>hiragana endings</strong>. A middle dot (<code>·</code>) separates the kanji stem from its hiragana ending.`;
+
+    const onDescHtml = isKokuji
+      ? `This kanji is a <strong>kokuji</strong> (coined in Japan rather than borrowed from China). Any On'yomi listed was assigned later in Japan by analogy with similar characters for use in <strong>multi-kanji compound words</strong>.`
+      : `The historical Middle Chinese pronunciation borrowed alongside the kanji — most often used in <strong>multi-kanji compound words</strong>.`;
+
     const helpBoxHtml = activeReadingHelp === 'kun' ? `
       <div class="kanji-reading-help-box" role="note">
         <div class="kanji-reading-help-header">
           <strong><span class="jp-kanji-kun">●</span> Kun'yomi (訓読み) — Native Japanese</strong>
           <button type="button" class="kanji-reading-help-close" id="kanji-reading-help-close" aria-label="Close">✕</button>
         </div>
-        <p>The native Japanese word tied to this kanji's meaning — usually when it stands <strong>alone</strong> or has <strong>hiragana endings</strong>. A middle dot (<code>·</code>) separates the kanji stem from its hiragana ending.</p>
+        <p>${kunDescHtml}</p>
         ${kunExHtml}
         ${jukuExHtml}
       </div>
@@ -422,7 +432,7 @@ function openKanjiDetailModal(item, options = {}) {
           <strong><span class="jp-kanji-on">●</span> On'yomi (音読み) — Chinese-origin</strong>
           <button type="button" class="kanji-reading-help-close" id="kanji-reading-help-close" aria-label="Close">✕</button>
         </div>
-        <p>The historical Chinese pronunciation borrowed alongside the kanji — most often used in <strong>multi-kanji compound words</strong>.</p>
+        <p>${onDescHtml}</p>
         ${onExHtml}
         ${jukuExHtml}
       </div>
