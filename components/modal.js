@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261221_kanji_zh_glyphs';
+import { t } from '../i18n.js?v=20261221_kanji_heading_scale';
 
 export const Modal = {
   activeOverlay: null,

@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_zh_glyphs';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_zh_glyphs';
-import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20261221_kanji_zh_glyphs';
-import { Modal } from '../components/modal.js?v=20261221_kanji_zh_glyphs';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_zh_glyphs';
-import { navigate } from '../app.js?v=20261221_kanji_zh_glyphs';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261221_kanji_zh_glyphs';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_heading_scale';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_heading_scale';
+import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20261221_kanji_heading_scale';
+import { Modal } from '../components/modal.js?v=20261221_kanji_heading_scale';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_heading_scale';
+import { navigate } from '../app.js?v=20261221_kanji_heading_scale';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261221_kanji_heading_scale';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;

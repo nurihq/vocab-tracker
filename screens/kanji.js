@@ -1,10 +1,10 @@
-import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_zh_glyphs';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_zh_glyphs';
-import { navigate, navigateBack } from '../app.js?v=20261221_kanji_zh_glyphs';
-import { escapeHtml } from '../languages.js?v=20261221_kanji_zh_glyphs';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText, shouldExpandKanjiChineseByDefault } from '../api.js?v=20261221_kanji_zh_glyphs';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_zh_glyphs';
-import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261221_kanji_zh_glyphs';
+import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_heading_scale';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_heading_scale';
+import { navigate, navigateBack } from '../app.js?v=20261221_kanji_heading_scale';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_heading_scale';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText, shouldExpandKanjiChineseByDefault } from '../api.js?v=20261221_kanji_heading_scale';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_heading_scale';
+import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261221_kanji_heading_scale';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -212,7 +212,7 @@ async function loadKanjiReadingGlosses() {
     return { glosses: readingGlossesCache, chinese: chineseMeaningsCache };
   }
   if (!readingGlossesPromise) {
-    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_zh_glyphs')
+    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_heading_scale')
       .then((mod) => {
         readingGlossesCache = mod.KANJI_READING_GLOSSES || {};
         chineseMeaningsCache = mod.KANJI_CHINESE_MEANINGS || {};
