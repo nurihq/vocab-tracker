@@ -1,7 +1,7 @@
-import { escapeHtml } from '../languages.js?v=20261221_kanji_reading_accordions';
-import { speakText, shouldColorJapanese } from '../api.js?v=20261221_kanji_reading_accordions';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_reading_accordions';
-import { navigate } from '../app.js?v=20261221_kanji_reading_accordions';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_footer_nodivider';
+import { speakText, shouldColorJapanese } from '../api.js?v=20261221_kanji_footer_nodivider';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_footer_nodivider';
+import { navigate } from '../app.js?v=20261221_kanji_footer_nodivider';
 
 // Complete Hiragana -> Romaji table (basic, dakuten, handakuten, small kana)
 const HIRAGANA_ROMAJI = {
@@ -69,7 +69,7 @@ let readingTypesCache = null;
 export async function ensureJapaneseReadingTypesLoaded() {
   if (readingTypesCache) return readingTypesCache;
   if (!readingTypesPromise) {
-    readingTypesPromise = import('../scripts/data/japanese-reading-types.js?v=20261221_kanji_reading_accordions').then((mod) => {
+    readingTypesPromise = import('../scripts/data/japanese-reading-types.js?v=20261221_kanji_footer_nodivider').then((mod) => {
       readingTypesCache = {
         onOnly: mod.ON_ONLY_KANJI || new Set(),
         kunOnly: mod.KUN_ONLY_KANJI || new Set(),
@@ -193,7 +193,7 @@ export function formatJapaneseStudyTextHtml(text, colorEnabled = null, dictOverr
 async function loadKanjiLookup() {
   if (kanjiLookupCache) return kanjiLookupCache;
   if (!kanjiLookupPromise) {
-    kanjiLookupPromise = import('../scripts/data/kanji-data.js?v=20261221_kanji_reading_accordions').then((mod) => {
+    kanjiLookupPromise = import('../scripts/data/kanji-data.js?v=20261221_kanji_footer_nodivider').then((mod) => {
       const byChar = new Map();
       for (const item of (mod.KANJI_LIST || [])) {
         byChar.set(item.k, item);

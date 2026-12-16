@@ -1,10 +1,10 @@
-import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_reading_accordions';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_reading_accordions';
-import { navigate, navigateBack } from '../app.js?v=20261221_kanji_reading_accordions';
-import { escapeHtml } from '../languages.js?v=20261221_kanji_reading_accordions';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_reading_accordions';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_reading_accordions';
-import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261221_kanji_reading_accordions';
+import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_footer_nodivider';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_footer_nodivider';
+import { navigate, navigateBack } from '../app.js?v=20261221_kanji_footer_nodivider';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_footer_nodivider';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_footer_nodivider';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_footer_nodivider';
+import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261221_kanji_footer_nodivider';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -212,7 +212,7 @@ async function loadKanjiReadingGlosses() {
     return { glosses: readingGlossesCache, chinese: chineseMeaningsCache };
   }
   if (!readingGlossesPromise) {
-    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_reading_accordions')
+    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_footer_nodivider')
       .then((mod) => {
         readingGlossesCache = mod.KANJI_READING_GLOSSES || {};
         chineseMeaningsCache = mod.KANJI_CHINESE_MEANINGS || {};

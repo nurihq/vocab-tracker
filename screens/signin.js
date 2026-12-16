@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261221_kanji_reading_accordions';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_reading_accordions';
-import { Auth, Api } from '../api.js?v=20261221_kanji_reading_accordions';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_reading_accordions';
-import { navigate } from '../app.js?v=20261221_kanji_reading_accordions';
+import { CONFIG } from '../config.js?v=20261221_kanji_footer_nodivider';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_footer_nodivider';
+import { Auth, Api } from '../api.js?v=20261221_kanji_footer_nodivider';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_footer_nodivider';
+import { navigate } from '../app.js?v=20261221_kanji_footer_nodivider';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();

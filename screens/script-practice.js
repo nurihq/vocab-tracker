@@ -1,16 +1,16 @@
-import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_reading_accordions';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_reading_accordions';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261221_kanji_reading_accordions';
+import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_footer_nodivider';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_footer_nodivider';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261221_kanji_footer_nodivider';
 const SCRIPT_PRACTICE_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_kanji_reading_accordions'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_kanji_reading_accordions'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_kanji_reading_accordions'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261221_kanji_reading_accordions'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_kanji_reading_accordions'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261221_kanji_reading_accordions'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_kanji_reading_accordions'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261221_kanji_reading_accordions'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_kanji_reading_accordions')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_kanji_footer_nodivider'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_kanji_footer_nodivider'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_kanji_footer_nodivider'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261221_kanji_footer_nodivider'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_kanji_footer_nodivider'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261221_kanji_footer_nodivider'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_kanji_footer_nodivider'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261221_kanji_footer_nodivider'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_kanji_footer_nodivider')
 };
 const loadedPracticeData = new Map();
 
