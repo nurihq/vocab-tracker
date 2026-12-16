@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261220_lazy_load_screens';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261220_lazy_load_screens';
-import { Api, getLocalStore } from '../api.js?v=20261220_lazy_load_screens';
-import { Modal } from '../components/modal.js?v=20261220_lazy_load_screens';
-import { trackEvent } from '../analytics.js?v=20261220_lazy_load_screens';
-import { navigate } from '../app.js?v=20261220_lazy_load_screens';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261220_lazy_load_screens';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_jp_scripts_nav';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_jp_scripts_nav';
+import { Api, getLocalStore } from '../api.js?v=20261221_jp_scripts_nav';
+import { Modal } from '../components/modal.js?v=20261221_jp_scripts_nav';
+import { trackEvent } from '../analytics.js?v=20261221_jp_scripts_nav';
+import { navigate } from '../app.js?v=20261221_jp_scripts_nav';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261221_jp_scripts_nav';
 
 export function renderDecksScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -23,7 +23,7 @@ export function renderDecksScreen(container, params = {}) {
   };
 
   const scriptKeyboardLink = langCode === 'ja'
-    ? { url: '/scripts/japanese/hiragana', icon: 'あ', label: 'Hiragana Keyboard' }
+    ? { url: '/scripts/japanese', icon: 'あ', label: t('scripts') || 'Scripts' }
     : langCode === 'km'
     ? { url: '/scripts/khmer', icon: 'ក', label: 'Khmer Keyboard' }
     : langCode === 'ru'

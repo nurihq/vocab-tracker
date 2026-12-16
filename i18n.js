@@ -38,6 +38,7 @@ export const STATIC_TRANSLATIONS = {
     "back": "Back",
     "home": "Home",
     "about": "About",
+    "scripts": "Scripts",
     "nounsPractice": "Nouns (practice)",
     "nounsMastered": "Nouns (mastered)",
     "inbox": "Inbox",

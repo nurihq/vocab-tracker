@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261220_lazy_load_screens';
+import { t } from '../i18n.js?v=20261221_jp_scripts_nav';
 
 export const Modal = {
   activeOverlay: null,

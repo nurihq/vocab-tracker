@@ -1,25 +1,25 @@
-import { Navbar } from './components/navbar.js?v=20261220_lazy_load_screens';
-import { Modal } from './components/modal.js?v=20261220_lazy_load_screens';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261220_lazy_load_screens';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261220_lazy_load_screens';
-import { setI18nBaseLang } from './i18n.js?v=20261220_lazy_load_screens';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261220_lazy_load_screens';
-import { trackPageView, trackEvent } from './analytics.js?v=20261220_lazy_load_screens';
+import { Navbar } from './components/navbar.js?v=20261221_jp_scripts_nav';
+import { Modal } from './components/modal.js?v=20261221_jp_scripts_nav';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261221_jp_scripts_nav';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261221_jp_scripts_nav';
+import { setI18nBaseLang } from './i18n.js?v=20261221_jp_scripts_nav';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261221_jp_scripts_nav';
+import { trackPageView, trackEvent } from './analytics.js?v=20261221_jp_scripts_nav';
 
 const SCREEN_LOADERS = {
-  home: () => import('./screens/home.js?v=20261220_lazy_load_screens'),
-  signin: () => import('./screens/signin.js?v=20261220_lazy_load_screens'),
-  studyLanguages: () => import('./screens/study-languages.js?v=20261220_lazy_load_screens'),
-  decks: () => import('./screens/decks.js?v=20261220_lazy_load_screens'),
-  deckWords: () => import('./screens/deck-words.js?v=20261220_lazy_load_screens'),
-  flashcards: () => import('./screens/flashcards.js?v=20261220_lazy_load_screens'),
-  about: () => import('./screens/about.js?v=20261220_lazy_load_screens'),
-  blog: () => import('./screens/blog.js?v=20261220_lazy_load_screens'),
-  scripts: () => import('./screens/scripts.js?v=20261220_lazy_load_screens'),
-  scriptInfo: () => import('./screens/script-info.js?v=20261220_lazy_load_screens'),
-  scriptPractice: () => import('./screens/script-practice.js?v=20261220_lazy_load_screens'),
-  kanji: () => import('./screens/kanji.js?v=20261220_lazy_load_screens'),
-  settings: () => import('./screens/settings.js?v=20261220_lazy_load_screens')
+  home: () => import('./screens/home.js?v=20261221_jp_scripts_nav'),
+  signin: () => import('./screens/signin.js?v=20261221_jp_scripts_nav'),
+  studyLanguages: () => import('./screens/study-languages.js?v=20261221_jp_scripts_nav'),
+  decks: () => import('./screens/decks.js?v=20261221_jp_scripts_nav'),
+  deckWords: () => import('./screens/deck-words.js?v=20261221_jp_scripts_nav'),
+  flashcards: () => import('./screens/flashcards.js?v=20261221_jp_scripts_nav'),
+  about: () => import('./screens/about.js?v=20261221_jp_scripts_nav'),
+  blog: () => import('./screens/blog.js?v=20261221_jp_scripts_nav'),
+  scripts: () => import('./screens/scripts.js?v=20261221_jp_scripts_nav'),
+  scriptInfo: () => import('./screens/script-info.js?v=20261221_jp_scripts_nav'),
+  scriptPractice: () => import('./screens/script-practice.js?v=20261221_jp_scripts_nav'),
+  kanji: () => import('./screens/kanji.js?v=20261221_jp_scripts_nav'),
+  settings: () => import('./screens/settings.js?v=20261221_jp_scripts_nav')
 };
 const loadedScreens = new Map();
 const pendingScreens = new Map();
@@ -567,18 +567,18 @@ class App {
       }
     }
 
-    // Track return route when navigating to script keyboard pages from decks/modals or scripts hub
+    // Track return route when navigating to script pages from decks/modals or scripts hub
     if (path === '/scripts/khmer') {
       if (prevPath && prevPath !== '/scripts/khmer' && prevPath !== '/scripts/khmer/practice') {
         const returnToken = prevPath === '/' ? '#/' : (prevPath.startsWith('/scripts') ? prevPath : `#${prevPath}`);
         sessionStorage.setItem('khmer_kb_return_route', returnToken);
       }
-    } else if (path === '/scripts/japanese/hiragana' || path === '/scripts/japanese/katakana') {
+    } else if (path === '/scripts/japanese') {
       if (prevPath && !prevPath.startsWith('/scripts')) {
         const returnToken = prevPath === '/' ? '#/' : `#${prevPath}`;
-        sessionStorage.setItem('japanese_kb_return_route', returnToken);
-      } else if (prevPath === '/scripts/japanese' || prevPath === '/scripts') {
-        sessionStorage.removeItem('japanese_kb_return_route');
+        sessionStorage.setItem('japanese_scripts_return_route', returnToken);
+      } else if (prevPath === '/scripts') {
+        sessionStorage.removeItem('japanese_scripts_return_route');
       }
     }
 
@@ -588,6 +588,7 @@ class App {
         Modal.suspend(prevPath);
       }
     } else {
+      sessionStorage.removeItem('japanese_scripts_return_route');
       if (Modal.activeOverlay && Modal.isSuspended) {
         if (Modal.suspendedRoute === path) {
           Modal.resume(path);

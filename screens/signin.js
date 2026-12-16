@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261220_lazy_load_screens';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261220_lazy_load_screens';
-import { Auth, Api } from '../api.js?v=20261220_lazy_load_screens';
-import { trackEvent } from '../analytics.js?v=20261220_lazy_load_screens';
-import { navigate } from '../app.js?v=20261220_lazy_load_screens';
+import { CONFIG } from '../config.js?v=20261221_jp_scripts_nav';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_jp_scripts_nav';
+import { Auth, Api } from '../api.js?v=20261221_jp_scripts_nav';
+import { trackEvent } from '../analytics.js?v=20261221_jp_scripts_nav';
+import { navigate } from '../app.js?v=20261221_jp_scripts_nav';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();

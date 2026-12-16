@@ -1,8 +1,8 @@
-import { LANGUAGES } from '../languages.js?v=20261220_lazy_load_screens';
-import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261220_lazy_load_screens';
-import { Auth, Api } from '../api.js?v=20261220_lazy_load_screens';
-import { trackEvent } from '../analytics.js?v=20261220_lazy_load_screens';
-import { navigate, navigateBack } from '../app.js?v=20261220_lazy_load_screens';
+import { LANGUAGES } from '../languages.js?v=20261221_jp_scripts_nav';
+import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_jp_scripts_nav';
+import { Auth, Api } from '../api.js?v=20261221_jp_scripts_nav';
+import { trackEvent } from '../analytics.js?v=20261221_jp_scripts_nav';
+import { navigate, navigateBack } from '../app.js?v=20261221_jp_scripts_nav';
 
 export class Navbar {
   constructor(onBaseLangChange, onThemeChange, onSignOut) {
@@ -14,7 +14,7 @@ export class Navbar {
   }
 
   getNavBackInfo(route) {
-    const cleanRoute = (route || '').replace(/^#/, '');
+    const cleanRoute = (route || '').replace(/^#/, '').split('?')[0].replace(/\/+$/, '') || '/';
 
     const studyMatch = cleanRoute.match(/^\/languages\/([^/]+)\/decks\/([^/]+)\/study$/);
     if (studyMatch) {
@@ -116,17 +116,26 @@ export class Navbar {
       };
     }
 
-    if (cleanRoute === '/scripts/japanese/hiragana' || cleanRoute === '/scripts/japanese/katakana') {
-      const jpReturnRoute = sessionStorage.getItem('japanese_kb_return_route');
-      if (jpReturnRoute) {
-        return {
-          label: t('back') || 'Back',
-          target: jpReturnRoute
-        };
-      }
+    if (cleanRoute === '/scripts/japanese/hiragana' || cleanRoute === '/scripts/japanese/katakana' || cleanRoute === '/scripts/japanese/kanji') {
       return {
         label: 'Japanese',
         target: '/scripts/japanese'
+      };
+    }
+
+    const kanjiSubMatch = cleanRoute.match(/^\/scripts\/japanese\/kanji\/([^/]+)\/(study|practice)$/);
+    if (kanjiSubMatch) {
+      return {
+        label: t('deck') || 'Deck',
+        target: `/scripts/japanese/kanji/${kanjiSubMatch[1]}`
+      };
+    }
+
+    const kanjiDeckMatch = cleanRoute.match(/^\/scripts\/japanese\/kanji\/([^/]+)$/);
+    if (kanjiDeckMatch) {
+      return {
+        label: 'Kanji',
+        target: '/scripts/japanese/kanji'
       };
     }
 
@@ -139,6 +148,19 @@ export class Navbar {
     }
 
     if (cleanRoute === '/scripts/japanese') {
+      const returnRoute = sessionStorage.getItem('japanese_scripts_return_route');
+      if (returnRoute) {
+        const cleanReturn = returnRoute.replace(/^#/, '').split('?')[0].replace(/\/+$/, '');
+        const label = /^\/languages\/[^/]+\/decks$/.test(cleanReturn)
+          ? (t('decks') || 'Decks')
+          : /^\/languages\/[^/]+\/decks\/[^/]+$/.test(cleanReturn)
+          ? (t('deck') || 'Deck')
+          : (t('back') || 'Back');
+        return {
+          label,
+          target: returnRoute
+        };
+      }
       return {
         label: t('scripts') || 'Scripts',
         target: '/scripts'
@@ -170,7 +192,7 @@ export class Navbar {
     const currentBase = getI18nBaseLang();
     const currentBaseLangObj = LANGUAGES.find(l => l.code === currentBase) || LANGUAGES[0];
     const backInfo = this.getNavBackInfo(currentRoute);
-    const cleanPath = (currentRoute || '').replace(/^#/, '') || '/';
+    const cleanPath = (currentRoute || '').replace(/^#/, '').split('?')[0].replace(/\/+$/, '') || '/';
     const isHomeScreen = cleanPath === '/' || cleanPath === '';
     const isAboutScreen = cleanPath === '/about';
     const isSignInScreen = cleanPath === '/signin';
@@ -355,8 +377,8 @@ export class Navbar {
         const target = backBtn.getAttribute('data-target');
         if (cleanPath === '/scripts/khmer') {
           sessionStorage.removeItem('khmer_kb_return_route');
-        } else if (cleanPath === '/scripts/japanese/hiragana' || cleanPath === '/scripts/japanese/katakana') {
-          sessionStorage.removeItem('japanese_kb_return_route');
+        } else if (cleanPath === '/scripts/japanese') {
+          sessionStorage.removeItem('japanese_scripts_return_route');
         }
         trackEvent('nav_back_click', { target: target || 'history' });
         if (target) {

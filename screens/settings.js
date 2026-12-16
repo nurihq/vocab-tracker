@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261220_lazy_load_screens';
-import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldAutoRomaniseKhmer, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261220_lazy_load_screens';
-import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261220_lazy_load_screens';
-import { trackEvent } from '../analytics.js?v=20261220_lazy_load_screens';
+import { t, autoTranslateUi } from '../i18n.js?v=20261221_jp_scripts_nav';
+import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldAutoRomaniseKhmer, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261221_jp_scripts_nav';
+import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261221_jp_scripts_nav';
+import { trackEvent } from '../analytics.js?v=20261221_jp_scripts_nav';
 
 function escapeHtml(str) {
   return String(str || '')
@@ -276,7 +276,7 @@ export function renderSettingsScreen(container) {
                 and Default Add Word Mode is <strong>${effectiveKhmerAutoTranslate ? 'Auto-Translate' : 'Manual Entry'}</strong>.
               </p>
               ${selectedScope === 'ja' ? `
-                <a href="#/scripts/japanese/hiragana" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none; margin-top: 0.25rem;">
+                <a href="/scripts/japanese" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none; margin-top: 0.25rem;">
                   <span>🇯🇵</span>
                   <span>Open Japanese Scripts Hub →</span>
                 </a>
