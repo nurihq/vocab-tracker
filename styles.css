@@ -7242,7 +7242,48 @@ body.is-script-practice-route .main-content {
   color: var(--primary);
 }
 
-.kanji-modal-chinese,
+.kanji-modal-chinese {
+  margin-top: 0.9rem;
+}
+
+.kanji-modal-chinese.is-expanded {
+  border-color: var(--border-color, rgba(255, 255, 255, 0.1));
+}
+
+.kanji-modal-chinese.is-expanded:hover {
+  border-color: var(--text-muted);
+}
+
+.kanji-modal-chinese.is-expanded .kanji-reading-chevron {
+  color: var(--text-secondary);
+}
+
+.kanji-chinese-tile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.68rem 0.9rem;
+  cursor: pointer;
+}
+
+.kanji-chinese-tile-header:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.kanji-chinese-tile-header .kanji-reading-chevron {
+  padding-top: 0;
+}
+
+.kanji-chinese-tile-title {
+  margin-bottom: 0 !important;
+}
+
+.kanji-chinese-tile-body {
+  padding: 0.72rem 0.9rem 0.85rem;
+}
+
 .kanji-modal-origin {
   margin-top: 0.9rem;
   padding: 0.9rem 1rem;

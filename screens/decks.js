@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_footer_nodivider';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_footer_nodivider';
-import { Api, getLocalStore } from '../api.js?v=20261221_kanji_footer_nodivider';
-import { Modal } from '../components/modal.js?v=20261221_kanji_footer_nodivider';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_footer_nodivider';
-import { navigate } from '../app.js?v=20261221_kanji_footer_nodivider';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261221_kanji_footer_nodivider';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_chinese_accordion';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_chinese_accordion';
+import { Api, getLocalStore } from '../api.js?v=20261221_kanji_chinese_accordion';
+import { Modal } from '../components/modal.js?v=20261221_kanji_chinese_accordion';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_chinese_accordion';
+import { navigate } from '../app.js?v=20261221_kanji_chinese_accordion';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261221_kanji_chinese_accordion';
 
 export function renderDecksScreen(container, params = {}) {
   const langCode = params.code || 'ja';

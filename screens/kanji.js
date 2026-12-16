@@ -1,10 +1,10 @@
-import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_footer_nodivider';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_footer_nodivider';
-import { navigate, navigateBack } from '../app.js?v=20261221_kanji_footer_nodivider';
-import { escapeHtml } from '../languages.js?v=20261221_kanji_footer_nodivider';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_footer_nodivider';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_footer_nodivider';
-import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261221_kanji_footer_nodivider';
+import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_chinese_accordion';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_chinese_accordion';
+import { navigate, navigateBack } from '../app.js?v=20261221_kanji_chinese_accordion';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_chinese_accordion';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText, shouldExpandKanjiChineseByDefault } from '../api.js?v=20261221_kanji_chinese_accordion';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_chinese_accordion';
+import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261221_kanji_chinese_accordion';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -212,7 +212,7 @@ async function loadKanjiReadingGlosses() {
     return { glosses: readingGlossesCache, chinese: chineseMeaningsCache };
   }
   if (!readingGlossesPromise) {
-    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_footer_nodivider')
+    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_chinese_accordion')
       .then((mod) => {
         readingGlossesCache = mod.KANJI_READING_GLOSSES || {};
         chineseMeaningsCache = mod.KANJI_CHINESE_MEANINGS || {};
@@ -337,6 +337,7 @@ function openKanjiDetailModal(item, options = {}) {
   let isClosed = false;
   let openKunHelp = false;
   let openOnHelp = false;
+  let openChineseMeaning = shouldExpandKanjiChineseByDefault();
   let expandKun = false;
   let expandOn = false;
 
@@ -518,27 +519,39 @@ function openKanjiDetailModal(item, options = {}) {
           </div>
         </div>
 
-        <div class="kanji-modal-chinese">
-          <div class="kanji-origin-title">🇨🇳 Chinese Meaning</div>
-          ${isKokuji ? `
-            <p class="kanji-origin-text kanji-chinese-kokuji-note">None — coined in Japan (<span class="jp-kanji-kokuji">kokuji</span>).</p>
-          ` : (() => {
-            const pair = chineseMeaningsCache ? chineseMeaningsCache[item.k] : null;
-            const oldText = pair && pair[0] ? getLocalizedReadingTooltip(pair[0]) : '…';
-            const modText = pair && pair[1] ? getLocalizedReadingTooltip(pair[1]) : '…';
-            return `
-              <div class="kanji-chinese-rows">
-                <div class="kanji-chinese-row">
-                  <span class="kanji-chinese-label">Old Chinese</span>
-                  <span class="kanji-chinese-val" data-zh-slot="old">${escapeHtml(oldText)}</span>
-                </div>
-                <div class="kanji-chinese-row">
-                  <span class="kanji-chinese-label">Modern Chinese</span>
-                  <span class="kanji-chinese-val" data-zh-slot="modern">${escapeHtml(modText)}</span>
-                </div>
-              </div>
-            `;
-          })()}
+        <div class="kanji-reading-tile kanji-modal-chinese ${openChineseMeaning ? 'is-expanded' : ''}">
+          <div class="kanji-chinese-tile-header"
+               role="button"
+               tabindex="0"
+               id="kanji-chinese-toggle"
+               aria-expanded="${openChineseMeaning ? 'true' : 'false'}"
+               aria-label="Toggle Chinese Meaning">
+            <span class="kanji-origin-title kanji-chinese-tile-title">🇨🇳 Chinese Meaning</span>
+            <span class="kanji-reading-chevron" aria-hidden="true">${chevronSvg}</span>
+          </div>
+          ${openChineseMeaning ? `
+            <div class="kanji-reading-tile-body kanji-chinese-tile-body">
+              ${isKokuji ? `
+                <p class="kanji-origin-text kanji-chinese-kokuji-note">None — coined in Japan (<span class="jp-kanji-kokuji">kokuji</span>).</p>
+              ` : (() => {
+                const pair = chineseMeaningsCache ? chineseMeaningsCache[item.k] : null;
+                const oldText = pair && pair[0] ? getLocalizedReadingTooltip(pair[0]) : '…';
+                const modText = pair && pair[1] ? getLocalizedReadingTooltip(pair[1]) : '…';
+                return `
+                  <div class="kanji-chinese-rows">
+                    <div class="kanji-chinese-row">
+                      <span class="kanji-chinese-label">Old Chinese</span>
+                      <span class="kanji-chinese-val" data-zh-slot="old">${escapeHtml(oldText)}</span>
+                    </div>
+                    <div class="kanji-chinese-row">
+                      <span class="kanji-chinese-label">Modern Chinese</span>
+                      <span class="kanji-chinese-val" data-zh-slot="modern">${escapeHtml(modText)}</span>
+                    </div>
+                  </div>
+                `;
+              })()}
+            </div>
+          ` : ''}
         </div>
 
         <div class="kanji-modal-origin">
@@ -628,6 +641,27 @@ function openKanjiDetailModal(item, options = {}) {
         }
       });
     });
+
+    const chineseToggle = overlay.querySelector('#kanji-chinese-toggle');
+    if (chineseToggle) {
+      const toggleChinese = () => {
+        openChineseMeaning = !openChineseMeaning;
+        renderModalContent();
+        refreshReadingTooltips();
+      };
+      chineseToggle.addEventListener('click', (e) => {
+        const sel = window.getSelection();
+        if (sel && sel.toString().trim().length > 0) return;
+        e.stopPropagation();
+        toggleChinese();
+      });
+      chineseToggle.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleChinese();
+        }
+      });
+    }
 
     overlay.querySelectorAll('[data-expand-readings]').forEach(btn => {
       btn.addEventListener('click', (e) => {

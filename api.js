@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261221_kanji_footer_nodivider';
-import { getI18nBaseLang } from './i18n.js?v=20261221_kanji_footer_nodivider';
+import { CONFIG } from './config.js?v=20261221_kanji_chinese_accordion';
+import { getI18nBaseLang } from './i18n.js?v=20261221_kanji_chinese_accordion';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -454,7 +454,8 @@ const DEFAULT_SETTINGS = {
   khmerConsonantColors: true,
   allLanguagesColors: true,
   khmerAutoRomanisation: false,
-  khmerAutoTranslateAdd: true
+  khmerAutoTranslateAdd: true,
+  kanjiChineseExpandedByDefault: true
 };
 
 export function getAppSettings() {
@@ -501,6 +502,11 @@ export function shouldColorJapanese() {
   if (s.globalColorsOverride === 'force_on') return true;
   if (s.globalColorsOverride === 'force_off') return false;
   return s.allLanguagesColors !== false;
+}
+
+export function shouldExpandKanjiChineseByDefault() {
+  const s = getAppSettings();
+  return s.kanjiChineseExpandedByDefault !== false;
 }
 
 export function shouldAutoRomaniseKhmer() {

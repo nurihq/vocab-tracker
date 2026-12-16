@@ -26,10 +26,10 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } = await import('../components/japanese-word-modal.js?v=20261221_kanji_footer_nodivider');
-const { Navbar } = await import('../components/navbar.js?v=20261221_kanji_footer_nodivider');
-const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261221_kanji_footer_nodivider');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_kanji_footer_nodivider');
+const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } = await import('../components/japanese-word-modal.js?v=20261221_kanji_chinese_accordion');
+const { Navbar } = await import('../components/navbar.js?v=20261221_kanji_chinese_accordion');
+const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261221_kanji_chinese_accordion');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_kanji_chinese_accordion');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -272,4 +272,18 @@ test('10. Kokuji (Japan-coined kanji) are classified as j and rendered in blue',
   const html = formatJapaneseStudyTextHtml('労働', true);
   assert.match(html, /class="jp-kanji-on">労<\/span>/);
   assert.match(html, /class="jp-kanji-kokuji">働<\/span>/);
+});
+
+test('11. Kanji Chinese Meaning defaults to expanded and respects user preference', async () => {
+  const { shouldExpandKanjiChineseByDefault, updateAppSettings } = await import('../api.js');
+  if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
+  ls.clear();
+  assert.equal(shouldExpandKanjiChineseByDefault(), true);
+
+  updateAppSettings({ kanjiChineseExpandedByDefault: false });
+  assert.equal(shouldExpandKanjiChineseByDefault(), false);
+
+  updateAppSettings({ kanjiChineseExpandedByDefault: true });
+  assert.equal(shouldExpandKanjiChineseByDefault(), true);
+  ls.clear();
 });

@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261221_kanji_footer_nodivider';
-import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldAutoRomaniseKhmer, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261221_kanji_footer_nodivider';
-import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261221_kanji_footer_nodivider';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_footer_nodivider';
+import { t, autoTranslateUi } from '../i18n.js?v=20261221_kanji_chinese_accordion';
+import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldAutoRomaniseKhmer, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261221_kanji_chinese_accordion';
+import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261221_kanji_chinese_accordion';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_chinese_accordion';
 
 function escapeHtml(str) {
   return String(str || '')
@@ -264,6 +264,32 @@ export function renderSettingsScreen(container) {
               </div>
             </div>
           </section>
+        ` : selectedScope === 'ja' ? `
+          <!-- Japanese Language Settings View -->
+          <section class="settings-card">
+            <div class="settings-rows">
+              <div class="settings-row-compact">
+                <div class="settings-row-title-wrap">
+                  <span class="settings-row-name">Chinese Meaning in Kanji Modal</span>
+                  ${renderInfoTooltip('Choose whether the Old & Modern Chinese Meaning section starts expanded or collapsed when you open a Kanji detail modal.')}
+                </div>
+                <div class="segmented-control" role="group" aria-label="Kanji Chinese Meaning Default State">
+                  <button type="button" class="segmented-btn ${settings.kanjiChineseExpandedByDefault !== false ? 'is-active' : ''}" data-ja-chinese-default="expanded" title="Start with Chinese Meaning expanded">
+                    Expanded
+                  </button>
+                  <button type="button" class="segmented-btn ${settings.kanjiChineseExpandedByDefault === false ? 'is-active' : ''}" data-ja-chinese-default="collapsed" title="Start with Chinese Meaning collapsed">
+                    Collapsed
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top: 1.1rem; display: flex; justify-content: flex-start;">
+              <a href="/scripts/japanese" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none;">
+                <span>🇯🇵</span>
+                <span>Open Japanese Scripts Hub →</span>
+              </a>
+            </div>
+          </section>
         ` : `
           <!-- Other Language Information View -->
           <section class="settings-card">
@@ -275,16 +301,9 @@ export function renderSettingsScreen(container) {
                 Auto-romanisation is <strong>${effectiveKhmerAutoRom ? 'Active' : 'Off'}</strong>,
                 and Default Add Word Mode is <strong>${effectiveKhmerAutoTranslate ? 'Auto-Translate' : 'Manual Entry'}</strong>.
               </p>
-              ${selectedScope === 'ja' ? `
-                <a href="/scripts/japanese" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none; margin-top: 0.25rem;">
-                  <span>🇯🇵</span>
-                  <span>Open Japanese Scripts Hub →</span>
-                </a>
-              ` : `
-                <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
-                  Language-specific phonetic rules are currently available for 🇰🇭 Khmer.
-                </p>
-              `}
+              <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
+                Language-specific rules are currently available for 🇰🇭 Khmer and 🇯🇵 Japanese.
+              </p>
             </div>
           </section>
         `}
@@ -416,7 +435,7 @@ export function renderSettingsScreen(container) {
   }
 
   function setupSegmentedControls() {
-    container.querySelectorAll('.segmented-btn').forEach(btn => {
+    container.querySelectorAll('.segmented-btn[data-setting]').forEach(btn => {
       btn.addEventListener('click', (e) => {
         const settingType = e.currentTarget.dataset.setting;
         const val = e.currentTarget.dataset.override;
@@ -473,6 +492,17 @@ export function renderSettingsScreen(container) {
         const isAuto = mode === 'auto';
         updateAppSettings({ khmerAutoTranslateAdd: isAuto });
         trackEvent('setting_change', { setting: 'khmerAutoTranslateAdd', value: isAuto });
+        render();
+      });
+    });
+
+    // Japanese Kanji Chinese Meaning Default State Segmented Buttons
+    container.querySelectorAll('[data-ja-chinese-default]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const mode = e.currentTarget.dataset.jaChineseDefault;
+        const expanded = mode === 'expanded';
+        updateAppSettings({ kanjiChineseExpandedByDefault: expanded });
+        trackEvent('setting_change', { setting: 'kanjiChineseExpandedByDefault', value: expanded });
         render();
       });
     });

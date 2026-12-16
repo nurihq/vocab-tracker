@@ -1,8 +1,8 @@
-import { LANGUAGES } from '../languages.js?v=20261221_kanji_footer_nodivider';
-import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_footer_nodivider';
-import { Auth, Api } from '../api.js?v=20261221_kanji_footer_nodivider';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_footer_nodivider';
-import { navigate, navigateBack } from '../app.js?v=20261221_kanji_footer_nodivider';
+import { LANGUAGES } from '../languages.js?v=20261221_kanji_chinese_accordion';
+import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_chinese_accordion';
+import { Auth, Api } from '../api.js?v=20261221_kanji_chinese_accordion';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_chinese_accordion';
+import { navigate, navigateBack } from '../app.js?v=20261221_kanji_chinese_accordion';
 
 export class Navbar {
   constructor(onBaseLangChange, onThemeChange, onSignOut) {
