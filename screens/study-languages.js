@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_nav_back_shortcut';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_nav_back_shortcut';
-import { Api, getLocalStore, recordLanguageUsage } from '../api.js?v=20261221_nav_back_shortcut';
-import { Modal } from '../components/modal.js?v=20261221_nav_back_shortcut';
-import { trackEvent } from '../analytics.js?v=20261221_nav_back_shortcut';
-import { navigate } from '../app.js?v=20261221_nav_back_shortcut';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261221_nav_back_shortcut';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_auto_advance';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_auto_advance';
+import { Api, getLocalStore, recordLanguageUsage } from '../api.js?v=20261221_kanji_auto_advance';
+import { Modal } from '../components/modal.js?v=20261221_kanji_auto_advance';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_auto_advance';
+import { navigate } from '../app.js?v=20261221_kanji_auto_advance';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261221_kanji_auto_advance';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;

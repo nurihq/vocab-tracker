@@ -1,9 +1,9 @@
-import { autoTranslateUi } from '../i18n.js?v=20261221_nav_back_shortcut';
-import { trackEvent } from '../analytics.js?v=20261221_nav_back_shortcut';
-import { navigate, navigateBack } from '../app.js?v=20261221_nav_back_shortcut';
-import { escapeHtml } from '../languages.js?v=20261221_nav_back_shortcut';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_nav_back_shortcut';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_nav_back_shortcut';
+import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_auto_advance';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_auto_advance';
+import { navigate, navigateBack } from '../app.js?v=20261221_kanji_auto_advance';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_auto_advance';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_auto_advance';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_auto_advance';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -1222,6 +1222,11 @@ export function renderKanjiPracticeScreen(container, deckId = 'grade1') {
   let completedStrokes = 0;
   let strokePaths = [];
   let showStrokeOrder = true;
+  let autoAdvance = true;
+  try {
+    const savedAuto = localStorage.getItem('kanji_practice_auto_advance');
+    if (savedAuto !== null) autoAdvance = savedAuto === 'true';
+  } catch (e) {}
   let isDrawing = false;
   let userPoints = [];
   let completedUserStrokes = [];
@@ -1322,6 +1327,10 @@ export function renderKanjiPracticeScreen(container, deckId = 'grade1') {
             <label class="script-stroke-toggle" style="margin-left: 0.4rem;">
               <input type="checkbox" id="kanji-prac-show-order" ${showStrokeOrder ? 'checked' : ''} />
               <span>Stroke Order</span>
+            </label>
+            <label class="script-stroke-toggle" style="margin-left: 0.4rem;">
+              <input type="checkbox" id="kanji-prac-auto-advance" ${autoAdvance ? 'checked' : ''} />
+              <span>Auto-advance</span>
             </label>
           </div>
         </div>
@@ -1512,7 +1521,7 @@ export function renderKanjiPracticeScreen(container, deckId = 'grade1') {
           }
           redrawUserStrokes();
           updateStrokeGuides();
-          if (strokePaths.length > 0 && completedStrokes >= strokePaths.length && currentIndex < cards.length - 1) {
+          if (autoAdvance && strokePaths.length > 0 && completedStrokes >= strokePaths.length && currentIndex < cards.length - 1) {
             autoAdvanceTimer = setTimeout(() => {
               currentIndex++;
               loadAndRender();
@@ -1534,11 +1543,7 @@ export function renderKanjiPracticeScreen(container, deckId = 'grade1') {
     }
 
     container.querySelector('#kanji-prac-clear')?.addEventListener('click', () => {
-      if (activeMouseUpHandler) {
-      window.removeEventListener('mouseup', activeMouseUpHandler);
-      activeMouseUpHandler = null;
-    }
-    if (autoAdvanceTimer) {
+      if (autoAdvanceTimer) {
         clearTimeout(autoAdvanceTimer);
         autoAdvanceTimer = null;
       }
@@ -1550,6 +1555,14 @@ export function renderKanjiPracticeScreen(container, deckId = 'grade1') {
     container.querySelector('#kanji-prac-show-order')?.addEventListener('change', (e) => {
       showStrokeOrder = Boolean(e.target.checked);
       updateStrokeGuides();
+    });
+    container.querySelector('#kanji-prac-auto-advance')?.addEventListener('change', (e) => {
+      autoAdvance = Boolean(e.target.checked);
+      try { localStorage.setItem('kanji_practice_auto_advance', String(autoAdvance)); } catch (_) {}
+      if (!autoAdvance && autoAdvanceTimer) {
+        clearTimeout(autoAdvanceTimer);
+        autoAdvanceTimer = null;
+      }
     });
     container.querySelector('#kanji-prac-speak')?.addEventListener('click', (e) => speakText(speechText, 'ja', e.currentTarget));
     container.querySelector('#kanji-prac-learned')?.addEventListener('click', () => {

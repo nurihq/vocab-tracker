@@ -26,9 +26,9 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens } = await import('../components/japanese-word-modal.js?v=20261221_nav_back_shortcut');
-const { Navbar } = await import('../components/navbar.js?v=20261221_nav_back_shortcut');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_nav_back_shortcut');
+const { hasJapaneseScript, parseJapaneseWordTokens } = await import('../components/japanese-word-modal.js?v=20261221_kanji_auto_advance');
+const { Navbar } = await import('../components/navbar.js?v=20261221_kanji_auto_advance');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_kanji_auto_advance');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),

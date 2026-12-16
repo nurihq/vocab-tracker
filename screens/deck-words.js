@@ -1,12 +1,12 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261221_nav_back_shortcut';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261221_nav_back_shortcut';
-import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261221_nav_back_shortcut';
-import { Modal } from '../components/modal.js?v=20261221_nav_back_shortcut';
-import { trackEvent } from '../analytics.js?v=20261221_nav_back_shortcut';
-import { navigate } from '../app.js?v=20261221_nav_back_shortcut';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261221_nav_back_shortcut';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261221_nav_back_shortcut';
-import { openJapaneseWordZoomModal, hasJapaneseScript } from '../components/japanese-word-modal.js?v=20261221_nav_back_shortcut';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261221_kanji_auto_advance';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261221_kanji_auto_advance';
+import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261221_kanji_auto_advance';
+import { Modal } from '../components/modal.js?v=20261221_kanji_auto_advance';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_auto_advance';
+import { navigate } from '../app.js?v=20261221_kanji_auto_advance';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261221_kanji_auto_advance';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261221_kanji_auto_advance';
+import { openJapaneseWordZoomModal, hasJapaneseScript } from '../components/japanese-word-modal.js?v=20261221_kanji_auto_advance';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';

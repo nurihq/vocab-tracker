@@ -1,16 +1,16 @@
-import { autoTranslateUi } from '../i18n.js?v=20261221_nav_back_shortcut';
-import { trackEvent } from '../analytics.js?v=20261221_nav_back_shortcut';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261221_nav_back_shortcut';
+import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_auto_advance';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_auto_advance';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261221_kanji_auto_advance';
 const SCRIPT_PRACTICE_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_nav_back_shortcut'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_nav_back_shortcut'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_nav_back_shortcut'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261221_nav_back_shortcut'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_nav_back_shortcut'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261221_nav_back_shortcut'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_nav_back_shortcut'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261221_nav_back_shortcut'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_nav_back_shortcut')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_kanji_auto_advance'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_kanji_auto_advance'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_kanji_auto_advance'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261221_kanji_auto_advance'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_kanji_auto_advance'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261221_kanji_auto_advance'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_kanji_auto_advance'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261221_kanji_auto_advance'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_kanji_auto_advance')
 };
 const loadedPracticeData = new Map();
 
