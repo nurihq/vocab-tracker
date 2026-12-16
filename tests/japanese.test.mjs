@@ -26,10 +26,10 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } = await import('../components/japanese-word-modal.js?v=20261221_kanji_footer_swap');
-const { Navbar } = await import('../components/navbar.js?v=20261221_kanji_footer_swap');
-const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261221_kanji_footer_swap');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_kanji_footer_swap');
+const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } = await import('../components/japanese-word-modal.js?v=20261221_kanji_reading_tooltips');
+const { Navbar } = await import('../components/navbar.js?v=20261221_kanji_reading_tooltips');
+const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261221_kanji_reading_tooltips');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_kanji_reading_tooltips');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -219,4 +219,21 @@ test('8. Japanese Kanji On/Kun coloring classifies compounds, exceptions, jukuji
   assert.ok(Array.isArray(ka.ke) && ka.ke[0].includes('果'));
   assert.ok(Array.isArray(ka.oe) && ka.oe[0].includes('果'));
   assert.equal(ka.je?.[0], '果物');
+});
+
+test('9. Kanji reading glosses provide distinct meanings for kun and on readings across Joyo kanji', async () => {
+  const { KANJI_READING_GLOSSES } = await import('../scripts/data/kanji-reading-glosses.js');
+  assert.ok(Object.keys(KANJI_READING_GLOSSES).length >= 2100, 'Should cover nearly all 2,136 Joyo kanji');
+
+  assert.match(KANJI_READING_GLOSSES['果'].k['はて'], /end/i);
+  assert.match(KANJI_READING_GLOSSES['果'].k['はたす'], /accomplish|achieve/i);
+  assert.match(KANJI_READING_GLOSSES['果'].o['か'], /果実.*fruit/i);
+
+  assert.match(KANJI_READING_GLOSSES['食'].k['たべる'], /eat/i);
+  assert.match(KANJI_READING_GLOSSES['食'].o['しょく'], /food/i);
+  assert.match(KANJI_READING_GLOSSES['食'].o['じき'], /断食/);
+
+  assert.match(KANJI_READING_GLOSSES['上'].k['あげる'], /raise/i);
+  assert.match(KANJI_READING_GLOSSES['上'].k['あがる'], /rise/i);
+  assert.match(KANJI_READING_GLOSSES['上'].k['うえ'], /above/i);
 });

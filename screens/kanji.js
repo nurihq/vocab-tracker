@@ -1,9 +1,9 @@
-import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_footer_swap';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_footer_swap';
-import { navigate, navigateBack } from '../app.js?v=20261221_kanji_footer_swap';
-import { escapeHtml } from '../languages.js?v=20261221_kanji_footer_swap';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_footer_swap';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_footer_swap';
+import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_reading_tooltips';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_reading_tooltips';
+import { navigate, navigateBack } from '../app.js?v=20261221_kanji_reading_tooltips';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_reading_tooltips';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_reading_tooltips';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_reading_tooltips';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -200,8 +200,69 @@ function dedupeReadingEntries(readings = [], tierStr = '') {
   return Array.from(bySpeak.values());
 }
 
+const READING_GLOSS_I18N_KEY = 'kanji_reading_gloss_i18n_v1';
+let readingGlossesCache = null;
+let readingGlossesPromise = null;
+let readingGlossI18nCache = null;
+
+async function loadKanjiReadingGlosses() {
+  if (readingGlossesCache) return readingGlossesCache;
+  if (!readingGlossesPromise) {
+    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_reading_tooltips')
+      .then((mod) => {
+        readingGlossesCache = mod.KANJI_READING_GLOSSES || {};
+        return readingGlossesCache;
+      })
+      .catch(() => {
+        readingGlossesPromise = null;
+        return {};
+      });
+  }
+  return readingGlossesPromise;
+}
+
+function getReadingGlossI18nCache() {
+  if (readingGlossI18nCache) return readingGlossI18nCache;
+  try {
+    readingGlossI18nCache = JSON.parse(localStorage.getItem(READING_GLOSS_I18N_KEY) || '{}');
+  } catch (e) {
+    readingGlossI18nCache = {};
+  }
+  return readingGlossI18nCache;
+}
+
+function saveReadingGlossI18nCache() {
+  try {
+    const cache = getReadingGlossI18nCache();
+    const keys = Object.keys(cache);
+    if (keys.length > 600) {
+      keys.slice(0, keys.length - 500).forEach(k => delete cache[k]);
+    }
+    localStorage.setItem(READING_GLOSS_I18N_KEY, JSON.stringify(cache));
+  } catch (e) {}
+}
+
+function getReadingRawGlossEn(kanjiItem, speak, kind, glossMapOverride = null) {
+  const glosses = glossMapOverride || readingGlossesCache;
+  const entry = glosses && kanjiItem ? glosses[kanjiItem.k] : null;
+  const bucket = entry ? entry[kind === 'on' ? 'o' : 'k'] : null;
+  if (bucket && bucket[speak]) return bucket[speak];
+  if (kanjiItem && Array.isArray(kanjiItem.m) && kanjiItem.m.length > 0) {
+    return kanjiItem.m.join(', ');
+  }
+  return '';
+}
+
+function getLocalizedReadingTooltip(enGloss) {
+  if (!enGloss) return '';
+  const baseLang = (getI18nBaseLang() || 'en').toLowerCase().split('-')[0];
+  if (baseLang === 'en') return enGloss;
+  const cache = getReadingGlossI18nCache();
+  return cache[`${baseLang}:${enGloss}`] || enGloss;
+}
+
 function formatReadingsHtml(readings = [], tierStr = '', options = {}) {
-  const { showAll = false, kind = 'kun' } = options;
+  const { showAll = false, kind = 'kun', item = null } = options;
   if (!readings || readings.length === 0) return '<span class="kanji-reading-empty">—</span>';
 
   const entries = dedupeReadingEntries(readings, tierStr);
@@ -217,14 +278,15 @@ function formatReadingsHtml(readings = [], tierStr = '', options = {}) {
   }
 
   const chipsHtml = visible.map(entry => {
-    const tierLabel = TIER_LABELS[entry.tier] || TIER_LABELS[1];
+    const enGloss = getReadingRawGlossEn(item, entry.speak, kind);
+    const tooltip = getLocalizedReadingTooltip(enGloss);
     return `
       <button type="button"
               class="kanji-reading-chip is-tier-${entry.tier}"
               data-speak-reading="${escapeHtml(entry.speak)}"
               data-reading-kind="${kind}"
-              title="Listen to ${escapeHtml(entry.display)} (${escapeHtml(entry.rom)}) — ${tierLabel}"
-              aria-label="Listen to ${escapeHtml(entry.display)}, ${escapeHtml(entry.rom)}">
+              title="${escapeHtml(tooltip)}"
+              aria-label="Listen to ${escapeHtml(entry.display)}, ${escapeHtml(entry.rom)}${tooltip ? ` — ${escapeHtml(tooltip)}` : ''}">
         ${SMALL_SPEAKER_SVG}
         <span class="kanji-reading-kana">${escapeHtml(entry.display)}</span>
         <span class="kanji-reading-rom">(${escapeHtml(entry.rom)})</span>
@@ -414,7 +476,7 @@ function openKanjiDetailModal(item, options = {}) {
                       aria-label="What is Kun'yomi?"
                       aria-expanded="${activeReadingHelp === 'kun' ? 'true' : 'false'}">?</button>
             </div>
-            <div class="kanji-reading-list">${formatReadingsHtml(item.kun, item.kr, { showAll: expandKun, kind: 'kun' })}</div>
+            <div class="kanji-reading-list">${formatReadingsHtml(item.kun, item.kr, { showAll: expandKun, kind: 'kun', item })}</div>
           </div>
           <div class="kanji-reading-row">
             <div class="kanji-reading-label-wrap">
@@ -426,7 +488,7 @@ function openKanjiDetailModal(item, options = {}) {
                       aria-label="What is On'yomi?"
                       aria-expanded="${activeReadingHelp === 'on' ? 'true' : 'false'}">?</button>
             </div>
-            <div class="kanji-reading-list">${formatReadingsHtml(item.on, item.or, { showAll: expandOn, kind: 'on' })}</div>
+            <div class="kanji-reading-list">${formatReadingsHtml(item.on, item.or, { showAll: expandOn, kind: 'on', item })}</div>
           </div>
           ${helpBoxHtml}
         </div>
@@ -506,6 +568,7 @@ function openKanjiDetailModal(item, options = {}) {
         if (kind === 'kun') expandKun = true;
         if (kind === 'on') expandOn = true;
         renderModalContent();
+        refreshReadingTooltips();
       });
     });
 
@@ -569,8 +632,62 @@ function openKanjiDetailModal(item, options = {}) {
     pointerDownOnOverlay = false;
   });
 
+  async function refreshReadingTooltips() {
+    const glosses = await loadKanjiReadingGlosses();
+    if (isClosed) return;
+
+    const chips = Array.from(overlay.querySelectorAll('.kanji-reading-chip'));
+    if (!chips.length) return;
+
+    const baseLang = (getI18nBaseLang() || 'en').toLowerCase().split('-')[0];
+    const cache = getReadingGlossI18nCache();
+    const pendingTexts = new Set();
+
+    chips.forEach((chip) => {
+      const speak = chip.getAttribute('data-speak-reading') || '';
+      const kind = chip.getAttribute('data-reading-kind') || 'kun';
+      const enGloss = getReadingRawGlossEn(item, speak, kind, glosses);
+      if (!enGloss) return;
+      const localized = getLocalizedReadingTooltip(enGloss);
+      chip.setAttribute('title', localized);
+      if (baseLang !== 'en' && !cache[`${baseLang}:${enGloss}`]) {
+        pendingTexts.add(enGloss);
+      }
+    });
+
+    if (baseLang !== 'en' && pendingTexts.size > 0) {
+      const list = Array.from(pendingTexts);
+      try {
+        const joined = list.join('\n');
+        const translated = await fetchLiveTranslation(joined, baseLang);
+        if (isClosed || !translated) return;
+        const lines = translated.split('\n').map(s => s.trim());
+        if (lines.length === list.length) {
+          list.forEach((enText, idx) => {
+            if (lines[idx]) cache[`${baseLang}:${enText}`] = lines[idx];
+          });
+        } else {
+          // Fallback: translate individually if line count changed
+          await Promise.all(list.map(async (enText) => {
+            const tr = await fetchLiveTranslation(enText, baseLang);
+            if (tr) cache[`${baseLang}:${enText}`] = tr.trim();
+          }));
+        }
+        saveReadingGlossI18nCache();
+        if (isClosed) return;
+        overlay.querySelectorAll('.kanji-reading-chip').forEach((chip) => {
+          const speak = chip.getAttribute('data-speak-reading') || '';
+          const kind = chip.getAttribute('data-reading-kind') || 'kun';
+          const enGloss = getReadingRawGlossEn(item, speak, kind, glosses);
+          if (enGloss) chip.setAttribute('title', getLocalizedReadingTooltip(enGloss));
+        });
+      } catch (e) {}
+    }
+  }
+
   renderModalContent();
   document.body.appendChild(overlay);
+  refreshReadingTooltips();
 
   if (modalStrokePaths.length === 0) {
     fetchKanjiVgStrokes(item.k).then((paths) => {

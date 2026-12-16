@@ -1,8 +1,8 @@
-import { t, getI18nBaseLang, fetchLiveTranslation, autoTranslateUi } from '../i18n.js?v=20261221_kanji_footer_swap';
-import { getLanguageByCode, getLocalizedLanguageName, getLanguageGreeting, formatStudyTextHtml } from '../languages.js?v=20261221_kanji_footer_swap';
-import { Auth, syncLocalToCloud, getRecentStudyLanguages, recordLanguageUsage } from '../api.js?v=20261221_kanji_footer_swap';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_footer_swap';
-import { navigate } from '../app.js?v=20261221_kanji_footer_swap';
+import { t, getI18nBaseLang, fetchLiveTranslation, autoTranslateUi } from '../i18n.js?v=20261221_kanji_reading_tooltips';
+import { getLanguageByCode, getLocalizedLanguageName, getLanguageGreeting, formatStudyTextHtml } from '../languages.js?v=20261221_kanji_reading_tooltips';
+import { Auth, syncLocalToCloud, getRecentStudyLanguages, recordLanguageUsage } from '../api.js?v=20261221_kanji_reading_tooltips';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_reading_tooltips';
+import { navigate } from '../app.js?v=20261221_kanji_reading_tooltips';
 
 function buildRecentCardsSummary(recentLanguages) {
   return recentLanguages.map(l => `${l.code}:${l.wordCount ?? 0}`).join('|');

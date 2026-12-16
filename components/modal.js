@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261221_kanji_footer_swap';
+import { t } from '../i18n.js?v=20261221_kanji_reading_tooltips';
 
 export const Modal = {
   activeOverlay: null,
