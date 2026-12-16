@@ -1,9 +1,9 @@
-import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_reading_tooltips';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_reading_tooltips';
-import { navigate, navigateBack } from '../app.js?v=20261221_kanji_reading_tooltips';
-import { escapeHtml } from '../languages.js?v=20261221_kanji_reading_tooltips';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_reading_tooltips';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_reading_tooltips';
+import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_copy_select';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_copy_select';
+import { navigate, navigateBack } from '../app.js?v=20261221_kanji_copy_select';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_copy_select';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_copy_select';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_copy_select';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -208,7 +208,7 @@ let readingGlossI18nCache = null;
 async function loadKanjiReadingGlosses() {
   if (readingGlossesCache) return readingGlossesCache;
   if (!readingGlossesPromise) {
-    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_reading_tooltips')
+    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_copy_select')
       .then((mod) => {
         readingGlossesCache = mod.KANJI_READING_GLOSSES || {};
         return readingGlossesCache;
@@ -281,16 +281,17 @@ function formatReadingsHtml(readings = [], tierStr = '', options = {}) {
     const enGloss = getReadingRawGlossEn(item, entry.speak, kind);
     const tooltip = getLocalizedReadingTooltip(enGloss);
     return `
-      <button type="button"
-              class="kanji-reading-chip is-tier-${entry.tier}"
-              data-speak-reading="${escapeHtml(entry.speak)}"
-              data-reading-kind="${kind}"
-              title="${escapeHtml(tooltip)}"
-              aria-label="Listen to ${escapeHtml(entry.display)}, ${escapeHtml(entry.rom)}${tooltip ? ` — ${escapeHtml(tooltip)}` : ''}">
+      <div role="button"
+           tabindex="0"
+           class="kanji-reading-chip is-tier-${entry.tier}"
+           data-speak-reading="${escapeHtml(entry.speak)}"
+           data-reading-kind="${kind}"
+           title="${escapeHtml(tooltip)}"
+           aria-label="Listen to ${escapeHtml(entry.display)}, ${escapeHtml(entry.rom)}${tooltip ? ` — ${escapeHtml(tooltip)}` : ''}">
         ${SMALL_SPEAKER_SVG}
         <span class="kanji-reading-kana">${escapeHtml(entry.display)}</span>
         <span class="kanji-reading-rom">(${escapeHtml(entry.rom)})</span>
-      </button>
+      </div>
     `;
   }).join('');
 
@@ -343,11 +344,12 @@ function openKanjiDetailModal(item, options = {}) {
   function renderGlyphInner(paths) {
     if (paths && paths.length > 0) {
       return `
-        <svg class="kanji-modal-glyph-svg" viewBox="0 0 109 109" role="img" aria-label="${escapeHtml(item.k)}">
+        <svg class="kanji-modal-glyph-svg" viewBox="0 0 109 109" aria-hidden="true">
           ${paths.map(d => `
             <path d="${d}" fill="none" stroke="currentColor" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
           `).join('')}
         </svg>
+        <span class="kanji-modal-glyph-copy-text" aria-label="${escapeHtml(item.k)}">${item.k}</span>
       `;
     }
     return `<span class="kanji-modal-glyph">${item.k}</span>`;
@@ -372,15 +374,16 @@ function openKanjiDetailModal(item, options = {}) {
       return `
         <div class="kanji-help-example-row">
           <span class="kanji-help-example-label">${labelText}:</span>
-          <button type="button"
-                  class="kanji-help-example-btn"
-                  data-speak-reading="${escapeHtml(exReading || exWord)}"
-                  data-reading-kind="example"
-                  title="Listen to ${escapeHtml(exWord)} (${escapeHtml(exRom)})">
+          <div role="button"
+               tabindex="0"
+               class="kanji-help-example-btn"
+               data-speak-reading="${escapeHtml(exReading || exWord)}"
+               data-reading-kind="example"
+               title="Listen to ${escapeHtml(exWord)} (${escapeHtml(exRom)})">
             ${SMALL_SPEAKER_SVG}
             <strong class="kanji-help-example-word">${coloredWord}</strong>
             <span class="kanji-help-example-meta">${escapeHtml(exReading)}${exRom ? ` (${escapeHtml(exRom)})` : ''}</span>
-          </button>
+          </div>
           ${exGloss ? `<span class="kanji-help-example-gloss">— ${escapeHtml(exGloss)}</span>` : ''}
         </div>
       `;
@@ -535,13 +538,24 @@ function openKanjiDetailModal(item, options = {}) {
     overlay.querySelector('#kanji-modal-sound-btn')?.addEventListener('click', (e) => playAudio(e.currentTarget));
 
     overlay.querySelectorAll('[data-speak-reading]').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
+      const triggerSpeak = () => {
         const readingText = btn.getAttribute('data-speak-reading');
         const kind = btn.getAttribute('data-reading-kind') || '';
         if (readingText) {
           trackEvent('speak_kanji_reading', { kanji: item.k, kind, reading: readingText });
           speakText(readingText, 'ja', btn);
+        }
+      };
+      btn.addEventListener('click', (e) => {
+        const sel = window.getSelection();
+        if (sel && sel.toString().trim().length > 0) return;
+        e.stopPropagation();
+        triggerSpeak();
+      });
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerSpeak();
         }
       });
     });
@@ -800,11 +814,11 @@ export function renderKanjiHubScreen(container) {
           </h3>
           <div class="kanji-grid">
             ${searchMatches.map(item => `
-              <button type="button" class="kanji-card ${learnedMap[item.k] ? 'is-learned' : ''}" data-kanji="${item.k}">
+              <div role="button" tabindex="0" class="kanji-card ${learnedMap[item.k] ? 'is-learned' : ''}" data-kanji="${item.k}">
                 <span class="kanji-card-glyph">${item.k}</span>
                 <span class="kanji-card-meaning">${escapeHtml(item.m[0] || '')}</span>
                 <span class="kanji-card-reading">${escapeHtml(getPreferredReadingInfo(item).display)}</span>
-              </button>
+              </div>
             `).join('')}
           </div>
           ${searchMatches.length === 0 ? `<p style="color: var(--text-muted);">No matching kanji found.</p>` : ''}
@@ -867,7 +881,7 @@ export function renderKanjiHubScreen(container) {
     }
 
     container.querySelectorAll('.kanji-card[data-kanji]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      const openCard = () => {
         const ch = btn.getAttribute('data-kanji');
         const item = KANJI_BY_CHAR.get(ch);
         if (item) {
@@ -877,6 +891,17 @@ export function renderKanjiHubScreen(container) {
             originSearchQuery: searchQuery,
             onStateChange: render
           });
+        }
+      };
+      btn.addEventListener('click', () => {
+        const sel = window.getSelection();
+        if (sel && sel.toString().trim().length > 0) return;
+        openCard();
+      });
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openCard();
         }
       });
     });
@@ -1084,14 +1109,15 @@ export function renderKanjiDeckScreen(container, deckId = 'grade1') {
             const isTarget = Boolean(highlightedKanji && item.k === highlightedKanji);
             const isOutlined = Boolean(locatedKanjiOutline && item.k === locatedKanjiOutline);
             return `
-            <button type="button"
-                    class="kanji-card ${learnedMap[item.k] ? 'is-learned' : ''} ${isOutlined ? 'is-kanji-located-outline' : ''} ${isTarget && isHighlightFlashActive ? 'is-kanji-locator-highlight' : ''}"
-                    data-kanji="${item.k}"
-                    ${isTarget ? 'data-locator-target="true"' : ''}>
+            <div role="button"
+                 tabindex="0"
+                 class="kanji-card ${learnedMap[item.k] ? 'is-learned' : ''} ${isOutlined ? 'is-kanji-located-outline' : ''} ${isTarget && isHighlightFlashActive ? 'is-kanji-locator-highlight' : ''}"
+                 data-kanji="${item.k}"
+                 ${isTarget ? 'data-locator-target="true"' : ''}>
               <span class="kanji-card-glyph">${item.k}</span>
               <span class="kanji-card-meaning">${escapeHtml(item.m[0] || '')}</span>
               <span class="kanji-card-reading">${escapeHtml(getPreferredReadingInfo(item).display)}</span>
-            </button>
+            </div>
             `;
           }).join('')}
         </div>
@@ -1136,7 +1162,7 @@ export function renderKanjiDeckScreen(container, deckId = 'grade1') {
     }
 
     container.querySelectorAll('.kanji-card[data-kanji]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      const openCard = () => {
         clearKanjiHighlight(false);
         const ch = btn.getAttribute('data-kanji');
         const item = KANJI_BY_CHAR.get(ch);
@@ -1147,6 +1173,17 @@ export function renderKanjiDeckScreen(container, deckId = 'grade1') {
             originSearchQuery: filterText,
             onStateChange: render
           });
+        }
+      };
+      btn.addEventListener('click', () => {
+        const sel = window.getSelection();
+        if (sel && sel.toString().trim().length > 0) return;
+        openCard();
+      });
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openCard();
         }
       });
     });
@@ -1298,6 +1335,8 @@ export function renderKanjiFlashcardsScreen(container, deckId = 'grade1') {
 
     container.querySelector('#kanji-card-stage')?.addEventListener('click', (e) => {
       if (e.target.closest('button, select, a')) return;
+      const sel = window.getSelection();
+      if (sel && sel.toString().trim().length > 0) return;
       flipCard();
     });
     container.querySelector('#kanji-flip-btn')?.addEventListener('click', flipCard);

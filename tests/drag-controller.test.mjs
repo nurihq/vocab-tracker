@@ -249,3 +249,39 @@ test('4. Without handleSelector, touching <div class="word-row"> initiates drag 
 
   row.dispatchEvent({ type: 'touchend', cancelable: true, target: content });
 });
+
+test('5. Mousedown on .word-study temporarily disables draggable so desktop text selection works, restoring on mouseup', () => {
+  const winListeners = new Map();
+  globalThis.window.addEventListener = (type, fn) => {
+    if (!winListeners.has(type)) winListeners.set(type, []);
+    winListeners.get(type).push(fn);
+  };
+
+  const list = createMockElement('div', { id: 'words-list' });
+  const row = createMockElement('div', { class: 'word-row draggable-row', 'data-word-id': 'w1' });
+  const studySpan = createMockElement('span', { class: 'word-study' });
+  const handle = createMockElement('div', { class: 'word-drag-handle' });
+  row.appendChild(studySpan);
+  row.appendChild(handle);
+  list.appendChild(row);
+
+  setupDraggableList({
+    container: list,
+    itemSelector: '.draggable-row',
+    onReorder: () => {}
+  });
+
+  assert.equal(row.getAttribute('draggable'), 'true');
+
+  // Mousedown on selectable word text disables draggable immediately
+  row.dispatchEvent({ type: 'mousedown', target: studySpan });
+  assert.equal(row.getAttribute('draggable'), 'false');
+
+  // Mouseup restores draggable="true"
+  (winListeners.get('mouseup') || []).forEach(fn => fn());
+  assert.equal(row.getAttribute('draggable'), 'true');
+
+  // Mousedown on drag handle keeps draggable="true"
+  row.dispatchEvent({ type: 'mousedown', target: handle });
+  assert.equal(row.getAttribute('draggable'), 'true');
+});

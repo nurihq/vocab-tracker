@@ -917,6 +917,13 @@ body {
   cursor: text;
 }
 
+.word-study *,
+.word-pronunciation,
+.word-base {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+}
+
 .word-pronunciation {
   font-size: 0.8rem;
   color: var(--accent-zen);
@@ -4986,6 +4993,15 @@ body.is-script-practice-route .main-content {
   font-size: 1.35rem;
   font-weight: 700;
   line-height: 1.15;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  cursor: text;
+}
+
+.jp-zoom-word *,
+.jp-zoom-pronunciation {
+  user-select: text !important;
+  -webkit-user-select: text !important;
 }
 
 .khmer-zoom-token-romaji {
@@ -6594,6 +6610,9 @@ body.is-script-practice-route .main-content {
   font-size: 2.35rem;
   font-weight: 600;
   line-height: 1.15;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  cursor: text;
 }
 
 .kanji-card-meaning {
@@ -6634,6 +6653,7 @@ body.is-script-practice-route .main-content {
 }
 
 .kanji-modal-glyph-wrap {
+  position: relative;
   width: 104px;
   height: 104px;
   border-radius: 18px;
@@ -6664,6 +6684,32 @@ body.is-script-practice-route .main-content {
   width: 100%;
   height: 100%;
   display: block;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.kanji-modal-glyph-copy-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 4rem;
+  font-weight: 500;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  cursor: text;
+}
+
+.kanji-modal-glyph-copy-text::selection {
+  background: rgba(99, 102, 241, 0.28);
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 
 .kanji-modal-glyph {
@@ -6671,6 +6717,9 @@ body.is-script-practice-route .main-content {
   font-size: 4rem;
   font-weight: 500;
   line-height: 1;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  cursor: text;
 }
 
 .kanji-modal-hero-info {
@@ -6816,7 +6865,8 @@ body.is-script-practice-route .main-content {
     padding: 0.35rem;
   }
 
-  .kanji-modal-glyph {
+  .kanji-modal-glyph,
+  .kanji-modal-glyph-copy-text {
     font-size: 3.2rem;
   }
 
@@ -7033,12 +7083,17 @@ body.is-script-practice-route .main-content {
 .kanji-help-example-word {
   font-size: 0.94rem;
   font-weight: 700;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  cursor: text;
 }
 
 .kanji-help-example-meta {
   font-family: var(--font-sans);
   font-size: 0.76rem;
   color: var(--text-secondary);
+  user-select: text !important;
+  -webkit-user-select: text !important;
 }
 
 .kanji-help-example-gloss {
@@ -7072,6 +7127,13 @@ body.is-script-practice-route .main-content {
   font-size: 0.88rem;
   cursor: pointer;
   transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.kanji-reading-kana,
+.kanji-reading-rom {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  cursor: text;
 }
 
 .kanji-reading-chip:hover {

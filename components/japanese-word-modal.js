@@ -1,7 +1,7 @@
-import { escapeHtml } from '../languages.js?v=20261221_kanji_reading_tooltips';
-import { copyToClipboard, showCopiedTooltip, speakText, shouldColorJapanese } from '../api.js?v=20261221_kanji_reading_tooltips';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_reading_tooltips';
-import { navigate } from '../app.js?v=20261221_kanji_reading_tooltips';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_copy_select';
+import { speakText, shouldColorJapanese } from '../api.js?v=20261221_kanji_copy_select';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_copy_select';
+import { navigate } from '../app.js?v=20261221_kanji_copy_select';
 
 // Complete Hiragana -> Romaji table (basic, dakuten, handakuten, small kana)
 const HIRAGANA_ROMAJI = {
@@ -69,7 +69,7 @@ let readingTypesCache = null;
 export async function ensureJapaneseReadingTypesLoaded() {
   if (readingTypesCache) return readingTypesCache;
   if (!readingTypesPromise) {
-    readingTypesPromise = import('../scripts/data/japanese-reading-types.js?v=20261221_kanji_reading_tooltips').then((mod) => {
+    readingTypesPromise = import('../scripts/data/japanese-reading-types.js?v=20261221_kanji_copy_select').then((mod) => {
       readingTypesCache = {
         onOnly: mod.ON_ONLY_KANJI || new Set(),
         kunOnly: mod.KUN_ONLY_KANJI || new Set(),
@@ -178,7 +178,7 @@ export function formatJapaneseStudyTextHtml(text, colorEnabled = null, dictOverr
 async function loadKanjiLookup() {
   if (kanjiLookupCache) return kanjiLookupCache;
   if (!kanjiLookupPromise) {
-    kanjiLookupPromise = import('../scripts/data/kanji-data.js?v=20261221_kanji_reading_tooltips').then((mod) => {
+    kanjiLookupPromise = import('../scripts/data/kanji-data.js?v=20261221_kanji_copy_select').then((mod) => {
       const byChar = new Map();
       for (const item of (mod.KANJI_LIST || [])) {
         byChar.set(item.k, item);
@@ -408,14 +408,15 @@ export function openJapaneseWordZoomModal(word, options = {}) {
             : `Locate ${tok.display} on ${tok.scriptLabel} keyboard`;
           return `
             <div class="khmer-zoom-token-item">
-              <button type="button"
-                      class="khmer-zoom-token-pill jp-zoom-token-pill is-jp-${tok.kind}${rTypeClass}"
-                      data-jp-token-index="${idx}"
-                      title="${escapeHtml(titleText)}">
+              <div role="button"
+                   tabindex="0"
+                   class="khmer-zoom-token-pill jp-zoom-token-pill is-jp-${tok.kind}${rTypeClass}"
+                   data-jp-token-index="${idx}"
+                   title="${escapeHtml(titleText)}">
                 <span class="jp-zoom-token-kind">${escapeHtml(tok.scriptLabel)}</span>
                 <span class="khmer-zoom-token-glyph jp-zoom-token-glyph">${escapeHtml(tok.display)}</span>
                 ${tok.subLabel ? `<span class="khmer-zoom-token-romaji jp-zoom-token-sub">${escapeHtml(tok.subLabel)}</span>` : ''}
-              </button>
+              </div>
               ${tok.speakText ? `
                 <button type="button"
                         class="tile-action-btn khmer-zoom-token-speak-btn"
@@ -445,16 +446,6 @@ export function openJapaneseWordZoomModal(word, options = {}) {
           </div>
           <div style="display: flex; gap: 0.4rem; align-items: center; flex-shrink: 0;">
             <button type="button"
-                    class="tile-action-btn khmer-zoom-word-copy-btn"
-                    id="jp-zoom-word-copy-btn"
-                    title="Copy word to clipboard"
-                    aria-label="Copy word to clipboard">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events: none;">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-              </svg>
-            </button>
-            <button type="button"
                     class="tile-action-btn khmer-zoom-word-speak-btn"
                     id="jp-zoom-word-speak-btn"
                     title="Listen to whole word in Japanese"
@@ -475,14 +466,6 @@ export function openJapaneseWordZoomModal(word, options = {}) {
 
     overlay.querySelector('#jp-zoom-close-btn')?.addEventListener('click', closeZoom);
 
-    overlay.querySelector('#jp-zoom-word-copy-btn')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const btn = e.currentTarget;
-      const rect = btn.getBoundingClientRect();
-      copyToClipboard(word.studyWord);
-      showCopiedTooltip(rect.left + rect.width / 2, rect.top - 10, 'Copied!');
-    });
-
     overlay.querySelector('#jp-zoom-word-speak-btn')?.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -492,12 +475,23 @@ export function openJapaneseWordZoomModal(word, options = {}) {
     });
 
     overlay.querySelectorAll('.jp-zoom-token-pill[data-jp-token-index]').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
+      const activateToken = () => {
         const idx = Number(btn.getAttribute('data-jp-token-index'));
         const tok = tokens[idx];
         if (tok) locateToken(tok);
+      };
+      btn.addEventListener('click', (e) => {
+        const sel = window.getSelection();
+        if (sel && sel.toString().trim().length > 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        activateToken();
+      });
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activateToken();
+        }
       });
     });
 

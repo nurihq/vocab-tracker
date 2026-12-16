@@ -173,9 +173,22 @@ export function setupDraggableList({
     item.setAttribute('draggable', 'true');
 
     // Track pointer/mouse down target because in HTML5 dragstart, e.target is always the draggable item itself
+    const NON_DRAG_SELECTOR = 'button, select, input, textarea, .tile-action-btn, .word-actions, .move-select, .word-study, .word-content, .word-pronunciation, .word-base, .card-text-main';
     let lastMouseDownTarget = null;
+    const restoreDraggable = () => {
+      item.setAttribute('draggable', 'true');
+    };
     item.addEventListener('mousedown', (e) => {
       lastMouseDownTarget = e.target;
+      // Disable HTML5 draggable BEFORE the browser enters drag mode so text can be highlighted cleanly
+      if (e.target && e.target.closest && e.target.closest(NON_DRAG_SELECTOR)) {
+        item.setAttribute('draggable', 'false');
+        if (typeof window.addEventListener === 'function') {
+          window.addEventListener('mouseup', restoreDraggable, { once: true });
+        }
+      } else {
+        item.setAttribute('draggable', 'true');
+      }
     });
 
     // ─── Desktop HTML5 Drag & Drop ──────────────────────────────────
@@ -183,7 +196,7 @@ export function setupDraggableList({
       const originTarget = lastMouseDownTarget || e.target;
 
       // Never start a drag from action buttons, inputs, or word text selection areas
-      if (originTarget && originTarget.closest && originTarget.closest('button, select, input, textarea, .tile-action-btn, .word-actions, .move-select, .word-study, .word-content, .card-text-main')) {
+      if (originTarget && originTarget.closest && originTarget.closest(NON_DRAG_SELECTOR)) {
         e.preventDefault();
         return;
       }
