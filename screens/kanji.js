@@ -1,10 +1,10 @@
-import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_chinese_accordion';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_chinese_accordion';
-import { navigate, navigateBack } from '../app.js?v=20261221_kanji_chinese_accordion';
-import { escapeHtml } from '../languages.js?v=20261221_kanji_chinese_accordion';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText, shouldExpandKanjiChineseByDefault } from '../api.js?v=20261221_kanji_chinese_accordion';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_chinese_accordion';
-import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261221_kanji_chinese_accordion';
+import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_jp_caption';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_jp_caption';
+import { navigate, navigateBack } from '../app.js?v=20261221_kanji_jp_caption';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_jp_caption';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText, shouldExpandKanjiChineseByDefault } from '../api.js?v=20261221_kanji_jp_caption';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_jp_caption';
+import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261221_kanji_jp_caption';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -212,7 +212,7 @@ async function loadKanjiReadingGlosses() {
     return { glosses: readingGlossesCache, chinese: chineseMeaningsCache };
   }
   if (!readingGlossesPromise) {
-    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_chinese_accordion')
+    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_jp_caption')
       .then((mod) => {
         readingGlossesCache = mod.KANJI_READING_GLOSSES || {};
         chineseMeaningsCache = mod.KANJI_CHINESE_MEANINGS || {};
@@ -438,7 +438,10 @@ function openKanjiDetailModal(item, options = {}) {
           </div>
 
           <div class="kanji-modal-hero-info">
-            <h2 class="kanji-modal-meaning">${escapeHtml(item.m.join(', '))}</h2>
+            <div class="kanji-modal-meaning-group">
+              <span class="kanji-modal-meaning-caption">Japanese Meaning</span>
+              <h2 class="kanji-modal-meaning">${escapeHtml(item.m.join(', '))}</h2>
+            </div>
             <div class="kanji-modal-meta-row">
               <span class="badge">${item.s} ${item.s === 1 ? 'stroke' : 'strokes'}</span>
               <button type="button"

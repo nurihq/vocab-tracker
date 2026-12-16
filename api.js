@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261221_kanji_chinese_accordion';
-import { getI18nBaseLang } from './i18n.js?v=20261221_kanji_chinese_accordion';
+import { CONFIG } from './config.js?v=20261221_kanji_jp_caption';
+import { getI18nBaseLang } from './i18n.js?v=20261221_kanji_jp_caption';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;

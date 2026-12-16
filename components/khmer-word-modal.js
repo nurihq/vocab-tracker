@@ -1,6 +1,6 @@
-import { escapeHtml, formatStudyTextHtml, parseKhmerWordTokens } from '../languages.js?v=20261221_kanji_chinese_accordion';
-import { copyToClipboard, showCopiedTooltip, speakKhmer } from '../api.js?v=20261221_kanji_chinese_accordion';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_chinese_accordion';
+import { escapeHtml, formatStudyTextHtml, parseKhmerWordTokens } from '../languages.js?v=20261221_kanji_jp_caption';
+import { copyToClipboard, showCopiedTooltip, speakKhmer } from '../api.js?v=20261221_kanji_jp_caption';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_jp_caption';
 
 export function getKhmerTokenSpeakText(tok) {
   if (!tok) return '';

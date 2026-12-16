@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261221_kanji_chinese_accordion';
+import { t } from '../i18n.js?v=20261221_kanji_jp_caption';
 
 export const Modal = {
   activeOverlay: null,

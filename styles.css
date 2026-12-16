@@ -6841,6 +6841,22 @@ body.is-script-practice-route .main-content {
   outline-offset: 2px;
 }
 
+.kanji-modal-meaning-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+  min-width: 0;
+}
+
+.kanji-modal-meaning-caption {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  line-height: 1.1;
+}
+
 .kanji-modal-meaning {
   margin: 0;
   font-size: clamp(1.15rem, 3.5vw, 1.45rem);

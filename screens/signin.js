@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261221_kanji_chinese_accordion';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_chinese_accordion';
-import { Auth, Api } from '../api.js?v=20261221_kanji_chinese_accordion';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_chinese_accordion';
-import { navigate } from '../app.js?v=20261221_kanji_chinese_accordion';
+import { CONFIG } from '../config.js?v=20261221_kanji_jp_caption';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_jp_caption';
+import { Auth, Api } from '../api.js?v=20261221_kanji_jp_caption';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_jp_caption';
+import { navigate } from '../app.js?v=20261221_kanji_jp_caption';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();
