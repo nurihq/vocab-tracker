@@ -6565,44 +6565,108 @@ body.is-script-practice-route .main-content {
 
 .kanji-modal-hero {
   display: flex;
-  gap: 1.25rem;
+  gap: 1.15rem;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   padding-bottom: 1rem;
   border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
 }
 
 .kanji-modal-glyph-wrap {
-  width: 110px;
-  height: 110px;
+  width: 104px;
+  height: 104px;
   border-radius: 18px;
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.14));
-  background: var(--surface-subtle, rgba(255, 255, 255, 0.05));
+  border: 1.5px solid var(--border-color, rgba(255, 255, 255, 0.14));
+  background: var(--bg-subtle, rgba(255, 255, 255, 0.05));
+  color: var(--text-primary);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  padding: 0.45rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.kanji-modal-glyph-wrap.is-learned {
+  border-color: rgba(16, 185, 129, 0.65);
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+
+[data-theme="dark"] .kanji-modal-glyph-wrap.is-learned {
+  border-color: rgba(52, 211, 153, 0.6);
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+}
+
+.kanji-modal-glyph-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .kanji-modal-glyph {
   font-family: 'Noto Sans JP', sans-serif;
-  font-size: 4.25rem;
-  font-weight: 600;
+  font-size: 4rem;
+  font-weight: 500;
   line-height: 1;
 }
 
-.kanji-modal-meaning {
-  margin: 0.45rem 0 0;
-  font-size: 1.45rem;
-  font-weight: 700;
-  line-height: 1.25;
+.kanji-modal-hero-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-right: 2.25rem;
 }
 
-.kanji-modal-meta-pills {
+.kanji-modal-meaning {
+  margin: 0;
+  font-size: clamp(1.15rem, 3.5vw, 1.45rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.kanji-modal-meta-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 0.5rem;
   align-items: center;
+}
+
+.kanji-modal-sound-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.kanji-modal-sound-btn.is-speaking {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.kanji-modal-sound-btn.is-speaking svg {
+  animation: speakerPulse 0.9s ease-in-out infinite;
+}
+
+@media (max-width: 480px) {
+  .kanji-modal-glyph-wrap {
+    width: 88px;
+    height: 88px;
+    border-radius: 15px;
+    padding: 0.35rem;
+  }
+
+  .kanji-modal-glyph {
+    font-size: 3.35rem;
+  }
 }
 
 .kanji-modal-learned-badge {

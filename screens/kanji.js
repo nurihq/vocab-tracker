@@ -1,9 +1,9 @@
-import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_modal_back';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_modal_back';
-import { navigate } from '../app.js?v=20261221_kanji_modal_back';
-import { escapeHtml } from '../languages.js?v=20261221_kanji_modal_back';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_modal_back';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_modal_back';
+import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_modal_ui';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_modal_ui';
+import { navigate } from '../app.js?v=20261221_kanji_modal_ui';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_modal_ui';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_modal_ui';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_modal_ui';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -155,6 +155,29 @@ function openKanjiDetailModal(item, options = {}) {
   let movesMap = loadKanjiMoves();
   let isLearned = Boolean(learnedMap[item.k]);
   let activeDeckId = getEffectiveDeckId(item, movesMap);
+  let modalStrokePaths = kanjiStrokeCache.get(item.k) || [];
+  let isClosed = false;
+
+  const speakerSvg = `
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events: none;">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+    </svg>
+  `;
+
+  function renderGlyphInner(paths) {
+    if (paths && paths.length > 0) {
+      return `
+        <svg class="kanji-modal-glyph-svg" viewBox="0 0 109 109" role="img" aria-label="${escapeHtml(item.k)}">
+          ${paths.map(d => `
+            <path d="${d}" fill="none" stroke="currentColor" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
+          `).join('')}
+        </svg>
+      `;
+    }
+    return `<span class="kanji-modal-glyph">${item.k}</span>`;
+  }
 
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay kanji-detail-overlay is-active';
@@ -168,25 +191,23 @@ function openKanjiDetailModal(item, options = {}) {
         <button type="button" class="khmer-zoom-close-btn" id="kanji-modal-close-btn" aria-label="Close">✕</button>
 
         <div class="kanji-modal-hero">
-          <div class="kanji-modal-glyph-wrap">
-            <span class="kanji-modal-glyph">${item.k}</span>
-            <button type="button"
-                    class="tile-action-btn kanji-modal-sound-btn"
-                    id="kanji-modal-sound-btn"
-                    title="Hear how to say ${item.k} (${escapeHtml(speechText)})"
-                    aria-label="Play audio">
-              🔊
-            </button>
+          <div class="kanji-modal-glyph-wrap ${isLearned ? 'is-learned' : ''}" id="kanji-modal-glyph-wrap" title="${isLearned ? 'Learned' : 'Needs Practice'}">
+            ${renderGlyphInner(modalStrokePaths)}
           </div>
 
-          <div class="kanji-modal-meta-pills">
-            <span class="badge">${item.s} ${item.s === 1 ? 'stroke' : 'strokes'}</span>
-            <span class="badge ${isLearned ? 'is-learned-pill' : ''}" id="kanji-modal-learned-badge">
-              ${isLearned ? '✓ Learned' : 'Needs Practice'}
-            </span>
+          <div class="kanji-modal-hero-info">
+            <h2 class="kanji-modal-meaning">${escapeHtml(item.m.join(', '))}</h2>
+            <div class="kanji-modal-meta-row">
+              <span class="badge">${item.s} ${item.s === 1 ? 'stroke' : 'strokes'}</span>
+              <button type="button"
+                      class="tile-action-btn kanji-modal-sound-btn"
+                      id="kanji-modal-sound-btn"
+                      title="Hear how to say ${item.k} (${escapeHtml(speechText)})"
+                      aria-label="Play audio">
+                ${speakerSvg}
+              </button>
+            </div>
           </div>
-
-          <h2 class="kanji-modal-meaning">${escapeHtml(item.m.join(', '))}</h2>
         </div>
 
         <div class="kanji-modal-readings">
@@ -234,6 +255,7 @@ function openKanjiDetailModal(item, options = {}) {
     `;
 
     const closeModal = () => {
+      isClosed = true;
       window.removeEventListener('keydown', onEsc);
       overlay.remove();
     };
@@ -305,6 +327,7 @@ function openKanjiDetailModal(item, options = {}) {
 
   const onEsc = (e) => {
     if (e.key === 'Escape') {
+      isClosed = true;
       window.removeEventListener('keydown', onEsc);
       overlay.remove();
     }
@@ -315,6 +338,7 @@ function openKanjiDetailModal(item, options = {}) {
   overlay.addEventListener('pointerdown', (e) => { pointerDownOnOverlay = (e.target === overlay); });
   overlay.addEventListener('click', (e) => {
     if (pointerDownOnOverlay && e.target === overlay) {
+      isClosed = true;
       window.removeEventListener('keydown', onEsc);
       overlay.remove();
     }
@@ -323,6 +347,15 @@ function openKanjiDetailModal(item, options = {}) {
 
   renderModalContent();
   document.body.appendChild(overlay);
+
+  if (modalStrokePaths.length === 0) {
+    fetchKanjiVgStrokes(item.k).then((paths) => {
+      if (isClosed || !paths || paths.length === 0) return;
+      modalStrokePaths = paths;
+      const wrap = overlay.querySelector('#kanji-modal-glyph-wrap');
+      if (wrap) wrap.innerHTML = renderGlyphInner(paths);
+    }).catch(() => {});
+  }
 }
 
 // ============================================================================

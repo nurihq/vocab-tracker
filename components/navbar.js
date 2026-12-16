@@ -1,8 +1,8 @@
-import { LANGUAGES } from '../languages.js?v=20261221_kanji_modal_back';
-import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_modal_back';
-import { Auth, Api } from '../api.js?v=20261221_kanji_modal_back';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_modal_back';
-import { navigate, navigateBack } from '../app.js?v=20261221_kanji_modal_back';
+import { LANGUAGES } from '../languages.js?v=20261221_kanji_modal_ui';
+import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_modal_ui';
+import { Auth, Api } from '../api.js?v=20261221_kanji_modal_ui';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_modal_ui';
+import { navigate, navigateBack } from '../app.js?v=20261221_kanji_modal_ui';
 
 export class Navbar {
   constructor(onBaseLangChange, onThemeChange, onSignOut) {
