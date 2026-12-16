@@ -1,8 +1,8 @@
-import { LANGUAGES } from '../languages.js?v=20261221_jp_word_modal';
-import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_jp_word_modal';
-import { Auth, Api } from '../api.js?v=20261221_jp_word_modal';
-import { trackEvent } from '../analytics.js?v=20261221_jp_word_modal';
-import { navigate, navigateBack } from '../app.js?v=20261221_jp_word_modal';
+import { LANGUAGES } from '../languages.js?v=20261221_kanji_modal_back';
+import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_modal_back';
+import { Auth, Api } from '../api.js?v=20261221_kanji_modal_back';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_modal_back';
+import { navigate, navigateBack } from '../app.js?v=20261221_kanji_modal_back';
 
 export class Navbar {
   constructor(onBaseLangChange, onThemeChange, onSignOut) {
@@ -125,6 +125,21 @@ export class Navbar {
 
     const kanjiSubMatch = cleanRoute.match(/^\/scripts\/japanese\/kanji\/([^/]+)\/(study|practice)$/);
     if (kanjiSubMatch) {
+      const subReturn = sessionStorage.getItem('kanji_sub_return_route');
+      if (subReturn && subReturn !== cleanRoute) {
+        const cleanSub = subReturn.replace(/^#/, '').split('?')[0].replace(/\/+$/, '');
+        const label = cleanSub === '/scripts/japanese/kanji'
+          ? 'Kanji'
+          : /\/study$/.test(cleanSub)
+          ? 'Flashcards'
+          : /^\/scripts\/japanese\/kanji\/[^/]+$/.test(cleanSub)
+          ? (t('deck') || 'Deck')
+          : (t('back') || 'Back');
+        return {
+          label,
+          target: subReturn
+        };
+      }
       return {
         label: t('deck') || 'Deck',
         target: `/scripts/japanese/kanji/${kanjiSubMatch[1]}`
@@ -379,6 +394,8 @@ export class Navbar {
           sessionStorage.removeItem('khmer_kb_return_route');
         } else if (cleanPath === '/scripts/japanese') {
           sessionStorage.removeItem('japanese_scripts_return_route');
+        } else if (/^\/scripts\/japanese\/kanji\/[^/]+\/(study|practice)$/.test(cleanPath)) {
+          sessionStorage.removeItem('kanji_sub_return_route');
         }
         trackEvent('nav_back_click', { target: target || 'history' });
         if (target) {

@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261221_jp_word_modal';
-import { getI18nBaseLang } from './i18n.js?v=20261221_jp_word_modal';
+import { CONFIG } from './config.js?v=20261221_kanji_modal_back';
+import { getI18nBaseLang } from './i18n.js?v=20261221_kanji_modal_back';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;

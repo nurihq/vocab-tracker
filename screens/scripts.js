@@ -1,6 +1,6 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_jp_word_modal';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_jp_word_modal';
-import { trackEvent } from '../analytics.js?v=20261221_jp_word_modal';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_modal_back';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_modal_back';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_modal_back';
 
 const SCRIPT_LANGUAGES = [
   { code: 'ja', href: '/scripts/japanese', defaultName: 'Japanese', defaultNative: '日本語', defaultFlag: '🇯🇵' },

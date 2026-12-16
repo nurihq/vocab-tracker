@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261221_jp_word_modal';
-import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldAutoRomaniseKhmer, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261221_jp_word_modal';
-import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261221_jp_word_modal';
-import { trackEvent } from '../analytics.js?v=20261221_jp_word_modal';
+import { t, autoTranslateUi } from '../i18n.js?v=20261221_kanji_modal_back';
+import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldAutoRomaniseKhmer, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261221_kanji_modal_back';
+import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261221_kanji_modal_back';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_modal_back';
 
 function escapeHtml(str) {
   return String(str || '')

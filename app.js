@@ -1,25 +1,25 @@
-import { Navbar } from './components/navbar.js?v=20261221_jp_word_modal';
-import { Modal } from './components/modal.js?v=20261221_jp_word_modal';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261221_jp_word_modal';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261221_jp_word_modal';
-import { setI18nBaseLang } from './i18n.js?v=20261221_jp_word_modal';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261221_jp_word_modal';
-import { trackPageView, trackEvent } from './analytics.js?v=20261221_jp_word_modal';
+import { Navbar } from './components/navbar.js?v=20261221_kanji_modal_back';
+import { Modal } from './components/modal.js?v=20261221_kanji_modal_back';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261221_kanji_modal_back';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261221_kanji_modal_back';
+import { setI18nBaseLang } from './i18n.js?v=20261221_kanji_modal_back';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261221_kanji_modal_back';
+import { trackPageView, trackEvent } from './analytics.js?v=20261221_kanji_modal_back';
 
 const SCREEN_LOADERS = {
-  home: () => import('./screens/home.js?v=20261221_jp_word_modal'),
-  signin: () => import('./screens/signin.js?v=20261221_jp_word_modal'),
-  studyLanguages: () => import('./screens/study-languages.js?v=20261221_jp_word_modal'),
-  decks: () => import('./screens/decks.js?v=20261221_jp_word_modal'),
-  deckWords: () => import('./screens/deck-words.js?v=20261221_jp_word_modal'),
-  flashcards: () => import('./screens/flashcards.js?v=20261221_jp_word_modal'),
-  about: () => import('./screens/about.js?v=20261221_jp_word_modal'),
-  blog: () => import('./screens/blog.js?v=20261221_jp_word_modal'),
-  scripts: () => import('./screens/scripts.js?v=20261221_jp_word_modal'),
-  scriptInfo: () => import('./screens/script-info.js?v=20261221_jp_word_modal'),
-  scriptPractice: () => import('./screens/script-practice.js?v=20261221_jp_word_modal'),
-  kanji: () => import('./screens/kanji.js?v=20261221_jp_word_modal'),
-  settings: () => import('./screens/settings.js?v=20261221_jp_word_modal')
+  home: () => import('./screens/home.js?v=20261221_kanji_modal_back'),
+  signin: () => import('./screens/signin.js?v=20261221_kanji_modal_back'),
+  studyLanguages: () => import('./screens/study-languages.js?v=20261221_kanji_modal_back'),
+  decks: () => import('./screens/decks.js?v=20261221_kanji_modal_back'),
+  deckWords: () => import('./screens/deck-words.js?v=20261221_kanji_modal_back'),
+  flashcards: () => import('./screens/flashcards.js?v=20261221_kanji_modal_back'),
+  about: () => import('./screens/about.js?v=20261221_kanji_modal_back'),
+  blog: () => import('./screens/blog.js?v=20261221_kanji_modal_back'),
+  scripts: () => import('./screens/scripts.js?v=20261221_kanji_modal_back'),
+  scriptInfo: () => import('./screens/script-info.js?v=20261221_kanji_modal_back'),
+  scriptPractice: () => import('./screens/script-practice.js?v=20261221_kanji_modal_back'),
+  kanji: () => import('./screens/kanji.js?v=20261221_kanji_modal_back'),
+  settings: () => import('./screens/settings.js?v=20261221_kanji_modal_back')
 };
 const loadedScreens = new Map();
 const pendingScreens = new Map();
@@ -567,6 +567,32 @@ class App {
         sessionStorage.setItem('vocab_decks_back_source', 'home');
       } else if (prevPath === '/languages') {
         sessionStorage.setItem('vocab_decks_back_source', 'languages');
+      }
+    }
+
+    // Close any floating custom zoom/detail overlays when changing routes
+    if (prevPath && prevPath !== path) {
+      document.querySelectorAll('.kanji-detail-overlay, .khmer-word-zoom-overlay, .japanese-word-zoom-overlay').forEach(el => el.remove());
+    }
+
+    // Track return route for Kanji practice / study screens (and clean up stale modal return state)
+    if (kanjiPracticeMatch || kanjiStudyMatch) {
+      if (prevPath && prevPath !== path) {
+        const returnToken = prevPath === '/' ? '#/' : (prevPath.startsWith('/scripts') ? prevPath : `#${prevPath}`);
+        sessionStorage.setItem('kanji_sub_return_route', returnToken);
+      }
+    } else {
+      sessionStorage.removeItem('kanji_sub_return_route');
+      try {
+        const rawKanjiModal = sessionStorage.getItem('kanji_modal_return_state');
+        if (rawKanjiModal) {
+          const parsedKanjiModal = JSON.parse(rawKanjiModal);
+          if (!parsedKanjiModal || parsedKanjiModal.route !== path) {
+            sessionStorage.removeItem('kanji_modal_return_state');
+          }
+        }
+      } catch (e) {
+        sessionStorage.removeItem('kanji_modal_return_state');
       }
     }
 

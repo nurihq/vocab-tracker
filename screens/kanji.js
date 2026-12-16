@@ -1,9 +1,9 @@
-import { autoTranslateUi } from '../i18n.js?v=20261221_jp_word_modal';
-import { trackEvent } from '../analytics.js?v=20261221_jp_word_modal';
-import { navigate } from '../app.js?v=20261221_jp_word_modal';
-import { escapeHtml } from '../languages.js?v=20261221_jp_word_modal';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_jp_word_modal';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_jp_word_modal';
+import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_modal_back';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_modal_back';
+import { navigate } from '../app.js?v=20261221_kanji_modal_back';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_modal_back';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_modal_back';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_modal_back';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -146,6 +146,8 @@ function openKanjiDetailModal(item, options = {}) {
 
   const {
     currentDeckId = item.d,
+    originRoute = (window.location.pathname || '/scripts/japanese/kanji').replace(/\/index\.html$/, '').replace(/\/+$/, '') || '/scripts/japanese/kanji',
+    originSearchQuery = '',
     onStateChange = () => {}
   } = options;
 
@@ -269,14 +271,34 @@ function openKanjiDetailModal(item, options = {}) {
     });
 
     overlay.querySelector('#kanji-modal-practice-btn')?.addEventListener('click', () => {
-      closeModal();
       const targetDeck = currentDeckId || activeDeckId;
+      try {
+        sessionStorage.setItem('kanji_modal_return_state', JSON.stringify({
+          route: originRoute,
+          kanji: item.k,
+          deckId: targetDeck,
+          searchQuery: originSearchQuery || '',
+          timestamp: Date.now()
+        }));
+        sessionStorage.setItem('kanji_sub_return_route', originRoute);
+      } catch (e) {}
+      closeModal();
       navigate(`/scripts/japanese/kanji/${targetDeck}/practice?char=${encodeURIComponent(item.k)}`);
     });
 
     overlay.querySelector('#kanji-modal-study-btn')?.addEventListener('click', () => {
-      closeModal();
       const targetDeck = currentDeckId || activeDeckId;
+      try {
+        sessionStorage.setItem('kanji_modal_return_state', JSON.stringify({
+          route: originRoute,
+          kanji: item.k,
+          deckId: targetDeck,
+          searchQuery: originSearchQuery || '',
+          timestamp: Date.now()
+        }));
+        sessionStorage.setItem('kanji_sub_return_route', originRoute);
+      } catch (e) {}
+      closeModal();
       navigate(`/scripts/japanese/kanji/${targetDeck}/study`);
     });
   }
@@ -477,6 +499,8 @@ export function renderKanjiHubScreen(container) {
         if (item) {
           openKanjiDetailModal(item, {
             currentDeckId: getEffectiveDeckId(item, loadKanjiMoves()),
+            originRoute: '/scripts/japanese/kanji',
+            originSearchQuery: searchQuery,
             onStateChange: render
           });
         }
@@ -489,7 +513,33 @@ export function renderKanjiHubScreen(container) {
   const onSync = () => render();
   window.addEventListener('vocab-scripts-synced', onSync);
   syncScriptsProgress().then(changed => { if (changed) render(); }).catch(() => {});
+
+  let modalToReopen = null;
+  try {
+    const rawModalReturn = sessionStorage.getItem('kanji_modal_return_state');
+    if (rawModalReturn) {
+      const parsed = JSON.parse(rawModalReturn);
+      if (parsed && parsed.route === '/scripts/japanese/kanji' && parsed.kanji) {
+        sessionStorage.removeItem('kanji_modal_return_state');
+        if (parsed.searchQuery) searchQuery = parsed.searchQuery;
+        modalToReopen = parsed;
+      }
+    }
+  } catch (e) {}
+
   render();
+
+  if (modalToReopen) {
+    const reopenItem = KANJI_BY_CHAR.get(modalToReopen.kanji);
+    if (reopenItem) {
+      openKanjiDetailModal(reopenItem, {
+        currentDeckId: modalToReopen.deckId || getEffectiveDeckId(reopenItem, loadKanjiMoves()),
+        originRoute: '/scripts/japanese/kanji',
+        originSearchQuery: searchQuery,
+        onStateChange: render
+      });
+    }
+  }
 }
 
 // ============================================================================
@@ -679,6 +729,8 @@ export function renderKanjiDeckScreen(container, deckId = 'grade1') {
       if (locatedItem) {
         openKanjiDetailModal(locatedItem, {
           currentDeckId: deckMeta.id,
+          originRoute: `/scripts/japanese/kanji/${deckMeta.id}`,
+          originSearchQuery: filterText,
           onStateChange: render
         });
       }
@@ -717,6 +769,8 @@ export function renderKanjiDeckScreen(container, deckId = 'grade1') {
         if (item) {
           openKanjiDetailModal(item, {
             currentDeckId: deckMeta.id,
+            originRoute: `/scripts/japanese/kanji/${deckMeta.id}`,
+            originSearchQuery: filterText,
             onStateChange: render
           });
         }
@@ -729,8 +783,39 @@ export function renderKanjiDeckScreen(container, deckId = 'grade1') {
   const onSync = () => render();
   window.addEventListener('vocab-scripts-synced', onSync);
   syncScriptsProgress().then(changed => { if (changed) render(); }).catch(() => {});
+
+  const deckRoutePath = `/scripts/japanese/kanji/${deckMeta.id}`;
+  let modalToReopen = null;
+  try {
+    const rawModalReturn = sessionStorage.getItem('kanji_modal_return_state');
+    if (rawModalReturn) {
+      const parsed = JSON.parse(rawModalReturn);
+      if (parsed && parsed.route === deckRoutePath && parsed.kanji) {
+        sessionStorage.removeItem('kanji_modal_return_state');
+        if (parsed.searchQuery) filterText = parsed.searchQuery;
+        modalToReopen = parsed;
+      }
+    }
+  } catch (e) {}
+
   render();
-  if (highlightedKanji) {
+  if (modalToReopen) {
+    const reopenItem = KANJI_BY_CHAR.get(modalToReopen.kanji);
+    if (reopenItem) {
+      const cardEl = container.querySelector(`.kanji-card[data-kanji="${modalToReopen.kanji}"]`);
+      if (cardEl) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => cardEl.scrollIntoView({ behavior: 'auto', block: 'center' }));
+        });
+      }
+      openKanjiDetailModal(reopenItem, {
+        currentDeckId: deckMeta.id,
+        originRoute: deckRoutePath,
+        originSearchQuery: filterText,
+        onStateChange: render
+      });
+    }
+  } else if (highlightedKanji) {
     startKanjiHighlightTimer();
   }
 }
@@ -983,7 +1068,6 @@ export function renderKanjiPracticeScreen(container, deckId = 'grade1') {
             <p class="screen-subtitle">${escapeHtml(formatReadingsInline(item.kun.length ? item.kun : item.on))}</p>
           </div>
           <div class="screen-actions">
-            <a href="/scripts/japanese/kanji/${deckMeta.id}" class="btn btn-secondary btn-sm">← Deck</a>
             <button type="button" class="tile-action-btn" id="kanji-prac-speak" title="Listen">🔊</button>
             <button type="button" class="btn btn-sm ${isLearned ? 'btn-secondary' : 'btn-primary'}" id="kanji-prac-learned">
               ${isLearned ? '✓ Learned' : 'Mark Learned'}

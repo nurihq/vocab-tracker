@@ -26,8 +26,9 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens } = await import('../components/japanese-word-modal.js?v=20261221_jp_word_modal');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_jp_word_modal');
+const { hasJapaneseScript, parseJapaneseWordTokens } = await import('../components/japanese-word-modal.js?v=20261221_kanji_modal_back');
+const { Navbar } = await import('../components/navbar.js?v=20261221_kanji_modal_back');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_kanji_modal_back');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -96,4 +97,38 @@ test('4. parseJapaneseWordTokens respects user-moved Kanji decks and falls back 
   assert.equal(moved[1].deckId, null);
   assert.equal(moved[1].route, '/scripts/japanese/kanji');
   ls.clear();
+});
+
+test('5. Navbar back button on Kanji practice/study returns to exact origin route', () => {
+  const nav = new Navbar();
+  ss.clear();
+
+  // Default fallback when opened directly
+  assert.deepEqual(nav.getNavBackInfo('#/scripts/japanese/kanji/grade2/practice?char=食'), {
+    label: 'Deck',
+    target: '/scripts/japanese/kanji/grade2'
+  });
+
+  // Entered from Kanji Deck
+  ss.set('kanji_sub_return_route', '/scripts/japanese/kanji/grade2');
+  assert.deepEqual(nav.getNavBackInfo('#/scripts/japanese/kanji/grade2/practice'), {
+    label: 'Deck',
+    target: '/scripts/japanese/kanji/grade2'
+  });
+
+  // Entered from Kanji Hub search
+  ss.set('kanji_sub_return_route', '/scripts/japanese/kanji');
+  assert.deepEqual(nav.getNavBackInfo('#/scripts/japanese/kanji/grade2/practice'), {
+    label: 'Kanji',
+    target: '/scripts/japanese/kanji'
+  });
+
+  // Entered from Kanji Flashcards
+  ss.set('kanji_sub_return_route', '/scripts/japanese/kanji/grade2/study');
+  assert.deepEqual(nav.getNavBackInfo('#/scripts/japanese/kanji/grade2/practice'), {
+    label: 'Flashcards',
+    target: '/scripts/japanese/kanji/grade2/study'
+  });
+
+  ss.clear();
 });

@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261221_jp_word_modal';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_jp_word_modal';
-import { Auth, Api } from '../api.js?v=20261221_jp_word_modal';
-import { trackEvent } from '../analytics.js?v=20261221_jp_word_modal';
-import { navigate } from '../app.js?v=20261221_jp_word_modal';
+import { CONFIG } from '../config.js?v=20261221_kanji_modal_back';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_modal_back';
+import { Auth, Api } from '../api.js?v=20261221_kanji_modal_back';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_modal_back';
+import { navigate } from '../app.js?v=20261221_kanji_modal_back';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();
