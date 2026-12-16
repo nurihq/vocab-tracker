@@ -1,6 +1,6 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_label_colors';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_label_colors';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_label_colors';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_learned_align';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_learned_align';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_learned_align';
 
 const SCRIPT_LANGUAGES = [
   { code: 'ja', href: '/scripts/japanese', defaultName: 'Japanese', defaultNative: '日本語', defaultFlag: '🇯🇵' },

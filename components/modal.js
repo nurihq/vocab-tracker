@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261221_kanji_label_colors';
+import { t } from '../i18n.js?v=20261221_kanji_learned_align';
 
 export const Modal = {
   activeOverlay: null,

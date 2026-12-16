@@ -1,9 +1,9 @@
-import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_label_colors';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_label_colors';
-import { navigate, navigateBack } from '../app.js?v=20261221_kanji_label_colors';
-import { escapeHtml } from '../languages.js?v=20261221_kanji_label_colors';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_label_colors';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_label_colors';
+import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_learned_align';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_learned_align';
+import { navigate, navigateBack } from '../app.js?v=20261221_kanji_learned_align';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_learned_align';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_learned_align';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_learned_align';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';

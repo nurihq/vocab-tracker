@@ -1,18 +1,18 @@
-import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_label_colors';
-import { escapeHtml } from '../languages.js?v=20261221_kanji_label_colors';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_label_colors';
-import { navigate, navigateBack } from '../app.js?v=20261221_kanji_label_colors';
-import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261221_kanji_label_colors';
+import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_learned_align';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_learned_align';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_learned_align';
+import { navigate, navigateBack } from '../app.js?v=20261221_kanji_learned_align';
+import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261221_kanji_learned_align';
 const SCRIPT_INFO_DATA_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_kanji_label_colors'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_kanji_label_colors'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_kanji_label_colors'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261221_kanji_label_colors'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_kanji_label_colors'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261221_kanji_label_colors'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_kanji_label_colors'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261221_kanji_label_colors'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_kanji_label_colors')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_kanji_learned_align'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_kanji_learned_align'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_kanji_learned_align'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261221_kanji_learned_align'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_kanji_learned_align'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261221_kanji_learned_align'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_kanji_learned_align'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261221_kanji_learned_align'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_kanji_learned_align')
 };
 const loadedScriptInfoData = new Map();
 
