@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261221_jp_scripts_nav';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_jp_scripts_nav';
-import { Auth, Api } from '../api.js?v=20261221_jp_scripts_nav';
-import { trackEvent } from '../analytics.js?v=20261221_jp_scripts_nav';
-import { navigate } from '../app.js?v=20261221_jp_scripts_nav';
+import { CONFIG } from '../config.js?v=20261221_jp_word_modal';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_jp_word_modal';
+import { Auth, Api } from '../api.js?v=20261221_jp_word_modal';
+import { trackEvent } from '../analytics.js?v=20261221_jp_word_modal';
+import { navigate } from '../app.js?v=20261221_jp_word_modal';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();

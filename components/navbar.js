@@ -1,8 +1,8 @@
-import { LANGUAGES } from '../languages.js?v=20261221_jp_scripts_nav';
-import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_jp_scripts_nav';
-import { Auth, Api } from '../api.js?v=20261221_jp_scripts_nav';
-import { trackEvent } from '../analytics.js?v=20261221_jp_scripts_nav';
-import { navigate, navigateBack } from '../app.js?v=20261221_jp_scripts_nav';
+import { LANGUAGES } from '../languages.js?v=20261221_jp_word_modal';
+import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_jp_word_modal';
+import { Auth, Api } from '../api.js?v=20261221_jp_word_modal';
+import { trackEvent } from '../analytics.js?v=20261221_jp_word_modal';
+import { navigate, navigateBack } from '../app.js?v=20261221_jp_word_modal';
 
 export class Navbar {
   constructor(onBaseLangChange, onThemeChange, onSignOut) {

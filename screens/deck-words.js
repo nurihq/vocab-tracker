@@ -1,11 +1,12 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261221_jp_scripts_nav';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261221_jp_scripts_nav';
-import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261221_jp_scripts_nav';
-import { Modal } from '../components/modal.js?v=20261221_jp_scripts_nav';
-import { trackEvent } from '../analytics.js?v=20261221_jp_scripts_nav';
-import { navigate } from '../app.js?v=20261221_jp_scripts_nav';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261221_jp_scripts_nav';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261221_jp_scripts_nav';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261221_jp_word_modal';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261221_jp_word_modal';
+import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261221_jp_word_modal';
+import { Modal } from '../components/modal.js?v=20261221_jp_word_modal';
+import { trackEvent } from '../analytics.js?v=20261221_jp_word_modal';
+import { navigate } from '../app.js?v=20261221_jp_word_modal';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261221_jp_word_modal';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261221_jp_word_modal';
+import { openJapaneseWordZoomModal, hasJapaneseScript } from '../components/japanese-word-modal.js?v=20261221_jp_word_modal';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -449,9 +450,12 @@ export function renderDeckWordsScreen(container, params = {}) {
 
         const isEditButton = Boolean(trigger.classList.contains('edit-word-btn') || e.target.closest('.edit-word-btn'));
         const hasKhmerScript = /[\u1780-\u17FF]/.test(wordObj.studyWord || '');
+        const isJapaneseWord = langCode === 'ja' || hasJapaneseScript(wordObj.studyWord || '');
 
         if (!isEditButton && hasKhmerScript) {
           openKhmerWordZoomModal(wordObj);
+        } else if (!isEditButton && isJapaneseWord) {
+          openJapaneseWordZoomModal(wordObj, { langCode });
         } else {
           openEditWordModal(wordObj);
         }
@@ -1099,7 +1103,7 @@ export function renderDeckWordsScreen(container, params = {}) {
 
 
 
-  // Reopen Khmer word zoom modal if returning from the Khmer keyboard
+  // Reopen Khmer or Japanese word zoom modal if returning from scripts/keyboards/kanji
   try {
     const rawZoom = sessionStorage.getItem('khmer_zoom_return_state');
     if (rawZoom) {
@@ -1110,6 +1114,21 @@ export function renderDeckWordsScreen(container, params = {}) {
         const targetWord = words.find(w => w.wordId === parsedZoom.wordId);
         if (targetWord) {
           openKhmerWordZoomModal(targetWord);
+        }
+      }
+    }
+  } catch (e) {}
+
+  try {
+    const rawJpZoom = sessionStorage.getItem('japanese_zoom_return_state');
+    if (rawJpZoom) {
+      const parsedJpZoom = JSON.parse(rawJpZoom);
+      const expectedPath = `/languages/${langCode}/decks/${deckId}`;
+      if (parsedJpZoom && parsedJpZoom.route === expectedPath && parsedJpZoom.wordId) {
+        sessionStorage.removeItem('japanese_zoom_return_state');
+        const targetWord = words.find(w => w.wordId === parsedJpZoom.wordId);
+        if (targetWord) {
+          openJapaneseWordZoomModal(targetWord, { langCode });
         }
       }
     }

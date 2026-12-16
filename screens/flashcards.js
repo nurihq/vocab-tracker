@@ -1,9 +1,10 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261221_jp_scripts_nav';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261221_jp_scripts_nav';
-import { Api, getLocalStore, speakText } from '../api.js?v=20261221_jp_scripts_nav';
-import { trackEvent } from '../analytics.js?v=20261221_jp_scripts_nav';
-import { navigate } from '../app.js?v=20261221_jp_scripts_nav';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261221_jp_scripts_nav';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261221_jp_word_modal';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261221_jp_word_modal';
+import { Api, getLocalStore, speakText } from '../api.js?v=20261221_jp_word_modal';
+import { trackEvent } from '../analytics.js?v=20261221_jp_word_modal';
+import { navigate } from '../app.js?v=20261221_jp_word_modal';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261221_jp_word_modal';
+import { openJapaneseWordZoomModal } from '../components/japanese-word-modal.js?v=20261221_jp_word_modal';
 
 export function renderFlashcardsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -51,7 +52,7 @@ export function renderFlashcardsScreen(container, params = {}) {
 
   render();
 
-  // Reopen Khmer word zoom modal if returning from the Khmer keyboard
+  // Reopen Khmer or Japanese word zoom modal if returning from scripts/keyboards/kanji
   try {
     const rawZoom = sessionStorage.getItem('khmer_zoom_return_state');
     if (rawZoom) {
@@ -67,6 +68,26 @@ export function renderFlashcardsScreen(container, params = {}) {
         const targetWord = words.find(w => w.wordId === parsedZoom.wordId);
         if (targetWord) {
           openKhmerWordZoomModal(targetWord, { langCode });
+        }
+      }
+    }
+  } catch (err) {}
+
+  try {
+    const rawJpZoom = sessionStorage.getItem('japanese_zoom_return_state');
+    if (rawJpZoom) {
+      const parsedJpZoom = JSON.parse(rawJpZoom);
+      const expectedPath = `/languages/${langCode}/decks/${deckId}/study`;
+      if (parsedJpZoom && parsedJpZoom.route === expectedPath && parsedJpZoom.wordId) {
+        sessionStorage.removeItem('japanese_zoom_return_state');
+        const targetIdx = words.findIndex(w => w.wordId === parsedJpZoom.wordId);
+        if (targetIdx !== -1) {
+          currentIndex = targetIdx;
+          render();
+        }
+        const targetWord = words.find(w => w.wordId === parsedJpZoom.wordId);
+        if (targetWord) {
+          openJapaneseWordZoomModal(targetWord, { langCode });
         }
       }
     }

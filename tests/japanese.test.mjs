@@ -1,0 +1,99 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+const ls = new Map();
+const ss = new Map();
+globalThis.localStorage = {
+  getItem: (k) => ls.get(k) ?? null,
+  setItem: (k, v) => ls.set(k, String(v)),
+  removeItem: (k) => ls.delete(k)
+};
+globalThis.sessionStorage = {
+  getItem: (k) => ss.get(k) ?? null,
+  setItem: (k, v) => ss.set(k, String(v)),
+  removeItem: (k) => ss.delete(k)
+};
+globalThis.window = {
+  matchMedia: () => ({ matches: false }),
+  location: { hash: '', pathname: '/', hostname: 'localhost' },
+  addEventListener: () => {}
+};
+globalThis.document = {
+  documentElement: { setAttribute: () => {} },
+  head: { appendChild: () => {} },
+  createElement: () => ({}),
+  querySelector: () => null,
+  addEventListener: () => {}
+};
+
+const { hasJapaneseScript, parseJapaneseWordTokens } = await import('../components/japanese-word-modal.js?v=20261221_jp_word_modal');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_jp_word_modal');
+
+const kanjiLookup = {
+  byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
+  decksById: new Map(KANJI_DECKS.map(deck => [deck.id, deck]))
+};
+
+test('1. hasJapaneseScript detects Hiragana, Katakana, and Kanji accurately', () => {
+  assert.equal(hasJapaneseScript('食べる'), true);
+  assert.equal(hasJapaneseScript('ありがとう'), true);
+  assert.equal(hasJapaneseScript('コーヒー'), true);
+  assert.equal(hasJapaneseScript('日本'), true);
+  assert.equal(hasJapaneseScript('apple'), false);
+  assert.equal(hasJapaneseScript('សួស្តី'), false);
+});
+
+test('2. parseJapaneseWordTokens resolves mixed Kanji + Hiragana to exact decks and keyboards', () => {
+  ls.clear();
+  const tokens = parseJapaneseWordTokens('食べる', kanjiLookup);
+  assert.equal(tokens.length, 3);
+
+  assert.equal(tokens[0].char, '食');
+  assert.equal(tokens[0].kind, 'kanji');
+  assert.equal(tokens[0].deckId, 'grade2');
+  assert.equal(tokens[0].route, '/scripts/japanese/kanji/grade2');
+  assert.ok(tokens[0].speakText.length > 0);
+
+  assert.equal(tokens[1].char, 'べ');
+  assert.equal(tokens[1].kind, 'hiragana');
+  assert.equal(tokens[1].subLabel, 'be');
+  assert.equal(tokens[1].keyboardChar, 'べ');
+  assert.equal(tokens[1].route, '/scripts/japanese/hiragana');
+
+  assert.equal(tokens[2].char, 'る');
+  assert.equal(tokens[2].kind, 'hiragana');
+  assert.equal(tokens[2].subLabel, 'ru');
+  assert.equal(tokens[2].route, '/scripts/japanese/hiragana');
+});
+
+test('3. parseJapaneseWordTokens handles Katakana prolonged sound mark and small kana', () => {
+  const coffee = parseJapaneseWordTokens('コーヒー', kanjiLookup);
+  assert.equal(coffee.length, 4);
+  assert.equal(coffee[0].kind, 'katakana');
+  assert.equal(coffee[0].subLabel, 'ko');
+  assert.equal(coffee[1].char, 'ー');
+  assert.equal(coffee[1].keyboardChar, null);
+  assert.equal(coffee[1].speakText, '');
+  assert.equal(coffee[1].route, '/scripts/japanese/katakana');
+
+  const chotto = parseJapaneseWordTokens('ちょっと', kanjiLookup);
+  assert.equal(chotto[1].char, 'ょ');
+  assert.equal(chotto[1].keyboardChar, 'よ');
+  assert.equal(chotto[1].speakText, 'よ');
+  assert.equal(chotto[2].char, 'っ');
+  assert.equal(chotto[2].keyboardChar, 'つ');
+  assert.equal(chotto[2].speakText, 'つ');
+});
+
+test('4. parseJapaneseWordTokens respects user-moved Kanji decks and falls back cleanly for non-Joyo kanji', () => {
+  ls.set('kanji-deck-moves', JSON.stringify({ '食': { deckId: 'grade1' } }));
+  const moved = parseJapaneseWordTokens('食々', kanjiLookup);
+  assert.equal(moved[0].deckId, 'grade1');
+  assert.equal(moved[0].route, '/scripts/japanese/kanji/grade1');
+
+  assert.equal(moved[1].char, '々');
+  assert.equal(moved[1].kind, 'kanji');
+  assert.equal(moved[1].deckId, null);
+  assert.equal(moved[1].route, '/scripts/japanese/kanji');
+  ls.clear();
+});

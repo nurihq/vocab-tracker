@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261221_jp_scripts_nav';
+import { t } from '../i18n.js?v=20261221_jp_word_modal';
 
 export const Modal = {
   activeOverlay: null,

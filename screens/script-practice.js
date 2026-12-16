@@ -1,16 +1,16 @@
-import { autoTranslateUi } from '../i18n.js?v=20261221_jp_scripts_nav';
-import { trackEvent } from '../analytics.js?v=20261221_jp_scripts_nav';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261221_jp_scripts_nav';
+import { autoTranslateUi } from '../i18n.js?v=20261221_jp_word_modal';
+import { trackEvent } from '../analytics.js?v=20261221_jp_word_modal';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261221_jp_word_modal';
 const SCRIPT_PRACTICE_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_jp_scripts_nav'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_jp_scripts_nav'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_jp_scripts_nav'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261221_jp_scripts_nav'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_jp_scripts_nav'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261221_jp_scripts_nav'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_jp_scripts_nav'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261221_jp_scripts_nav'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_jp_scripts_nav')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_jp_word_modal'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_jp_word_modal'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_jp_word_modal'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261221_jp_word_modal'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_jp_word_modal'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261221_jp_word_modal'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_jp_word_modal'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261221_jp_word_modal'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_jp_word_modal')
 };
 const loadedPracticeData = new Map();
 

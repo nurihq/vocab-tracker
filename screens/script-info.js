@@ -1,17 +1,18 @@
-import { autoTranslateUi } from '../i18n.js?v=20261221_jp_scripts_nav';
-import { trackEvent } from '../analytics.js?v=20261221_jp_scripts_nav';
-import { navigate } from '../app.js?v=20261221_jp_scripts_nav';
-import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261221_jp_scripts_nav';
+import { autoTranslateUi } from '../i18n.js?v=20261221_jp_word_modal';
+import { escapeHtml } from '../languages.js?v=20261221_jp_word_modal';
+import { trackEvent } from '../analytics.js?v=20261221_jp_word_modal';
+import { navigate } from '../app.js?v=20261221_jp_word_modal';
+import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261221_jp_word_modal';
 const SCRIPT_INFO_DATA_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_jp_scripts_nav'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_jp_scripts_nav'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_jp_scripts_nav'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261221_jp_scripts_nav'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_jp_scripts_nav'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261221_jp_scripts_nav'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_jp_scripts_nav'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261221_jp_scripts_nav'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_jp_scripts_nav')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_jp_word_modal'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_jp_word_modal'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_jp_word_modal'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261221_jp_word_modal'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_jp_word_modal'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261221_jp_word_modal'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_jp_word_modal'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261221_jp_word_modal'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_jp_word_modal')
 };
 const loadedScriptInfoData = new Map();
 
@@ -660,6 +661,14 @@ function renderJapaneseExpandedKeyboardScreen(container, scriptId, sections) {
   let activeModifier = 'basic'; // 'basic' | 'dakuten' | 'handakuten'
   let focusedBaseCol = null; // e.g. 'a', 'ka', 'sa', ..., 'wa' when focused on mobile/small screen
   let selectedCharSlot = null; // For individual letter action modal ({ char, romaji, groupLabel })
+  let highlightedChar = null;
+  let highlightedSourceChar = null;
+  let highlightedBaseCol = null;
+  let highlightedDirLabel = null;
+  let locatorReturnRoute = null;
+  let locatorSourceWord = null;
+  let highlightTimer = null;
+  let isHighlightFlashActive = false;
 
   // Map voiced clusters by base column so toggling ゛ or ゜ swaps the clusters in-place on the 9-key grid
   const dakutenByCol = {
@@ -679,6 +688,134 @@ function renderJapaneseExpandedKeyboardScreen(container, scriptId, sections) {
       charMetaLookup[s.char] = { char: s.char, romaji: s.romaji, groupLabel: cluster.label };
     });
   });
+
+  function locateCharOnKeyboard(charStr) {
+    if (!charStr) return null;
+    const posLabels = [
+      ['center', 'Tap'],
+      ['left', '← Flick left'],
+      ['up', '↑ Flick up'],
+      ['right', '→ Flick right'],
+      ['down', '↓ Flick down']
+    ];
+    const findInCluster = (cluster) => {
+      if (!cluster) return null;
+      for (const [pos, dirLabel] of posLabels) {
+        if (cluster[pos]?.char === charStr) return { pos, dirLabel, cluster };
+      }
+      return null;
+    };
+    for (const baseCluster of kbData.basic) {
+      const m = findInCluster(baseCluster);
+      if (m) return { modifier: 'basic', baseCol: baseCluster.col, ...m };
+    }
+    const waMatch = findInCluster(kbData.waKey);
+    if (waMatch) return { modifier: 'basic', baseCol: 'wa', ...waMatch };
+    for (const [baseCol, cluster] of Object.entries(dakutenByCol)) {
+      const m = findInCluster(cluster);
+      if (m) return { modifier: 'dakuten', baseCol, ...m };
+    }
+    for (const [baseCol, cluster] of Object.entries(handakutenByCol)) {
+      const m = findInCluster(cluster);
+      if (m) return { modifier: 'handakuten', baseCol, ...m };
+    }
+    return null;
+  }
+
+  function clearActiveHighlight(removeBanner = false) {
+    if (highlightTimer) {
+      clearTimeout(highlightTimer);
+      highlightTimer = null;
+    }
+    highlightedChar = null;
+    highlightedBaseCol = null;
+    isHighlightFlashActive = false;
+    window.__activeJapaneseHighlight = null;
+    try { sessionStorage.removeItem('japanese_kb_highlight'); } catch (e) {}
+    container.querySelector('.script-info-page')?.classList.remove('has-active-locator');
+    container.querySelectorAll('.is-kb-locator-highlight, .is-kb-modifier-hint, .is-jp-locator-cluster').forEach(el => {
+      el.classList.remove('is-kb-locator-highlight', 'is-kb-modifier-hint', 'is-jp-locator-cluster');
+    });
+    if (removeBanner) {
+      locatorReturnRoute = null;
+      locatorSourceWord = null;
+      highlightedSourceChar = null;
+      highlightedDirLabel = null;
+      const banner = container.querySelector('#jp-locator-banner');
+      if (banner) {
+        banner.classList.add('is-fading-out');
+        setTimeout(() => banner.remove(), 300);
+      }
+    }
+  }
+
+  function startHighlightExpiryTimer() {
+    if (highlightTimer) clearTimeout(highlightTimer);
+    if (!highlightedChar) return;
+    isHighlightFlashActive = false;
+
+    const activateFlash = () => {
+      if (!highlightedChar) return;
+      isHighlightFlashActive = true;
+      container.querySelector('.script-info-page')?.classList.add('has-active-locator');
+      container.querySelectorAll('[data-locator-target="true"], [data-locator-compact="true"]').forEach(el => {
+        el.classList.add('is-kb-locator-highlight');
+      });
+      container.querySelectorAll('[data-locator-cluster="true"]').forEach(el => {
+        el.classList.add('is-jp-locator-cluster');
+      });
+      if (activeModifier !== 'basic') {
+        container.querySelectorAll(`[data-jp-mod="${activeModifier}"]`).forEach(el => {
+          el.classList.add('is-kb-modifier-hint');
+        });
+      }
+
+      if (highlightTimer) clearTimeout(highlightTimer);
+      highlightTimer = setTimeout(() => {
+        clearActiveHighlight(!locatorReturnRoute);
+      }, 2200);
+    };
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const compactEl = container.querySelector('[data-locator-compact="true"]');
+        const petalEl = container.querySelector('[data-locator-target="true"]');
+        const targetEl = (compactEl && compactEl.offsetParent !== null) ? compactEl : petalEl;
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: 'auto', block: 'center' });
+        }
+        requestAnimationFrame(activateFlash);
+      });
+    });
+  }
+
+  // Check if navigated here from clicking a Japanese character in a word modal
+  try {
+    let parsed = window.__activeJapaneseHighlight || null;
+    if (!parsed) {
+      const rawHighlight = sessionStorage.getItem('japanese_kb_highlight');
+      if (rawHighlight) parsed = JSON.parse(rawHighlight);
+    }
+    if (parsed && parsed.script === scriptId && (Date.now() - (parsed.timestamp || 0) < 15000)) {
+      highlightedSourceChar = parsed.sourceChar || parsed.char || null;
+      locatorReturnRoute = parsed.returnRoute || null;
+      locatorSourceWord = parsed.sourceWord || null;
+      if (parsed.char) {
+        const loc = locateCharOnKeyboard(parsed.char);
+        if (loc) {
+          highlightedChar = parsed.char;
+          highlightedBaseCol = loc.baseCol;
+          highlightedDirLabel = `${loc.dirLabel} on ${loc.cluster.label}`;
+          activeModifier = loc.modifier;
+        }
+      }
+      window.__activeJapaneseHighlight = null;
+      sessionStorage.removeItem('japanese_kb_highlight');
+    } else if (parsed && (Date.now() - (parsed.timestamp || 0) >= 15000)) {
+      window.__activeJapaneseHighlight = null;
+      sessionStorage.removeItem('japanese_kb_highlight');
+    }
+  } catch (e) {}
 
   function getCounts() {
     const basicSec = sections[0]?.characters || [];
@@ -721,11 +858,13 @@ function renderJapaneseExpandedKeyboardScreen(container, scriptId, sections) {
       return `<div class="jp-petal-empty jp-petal-${posName}" aria-hidden="true"></div>`;
     }
     const isRemembered = Boolean(learnedMap[slot.char]);
+    const isTarget = Boolean(highlightedChar && slot.char === highlightedChar && !dimmed);
     return `
       <button
         type="button"
-        class="jp-petal-key jp-petal-${posName} ${isRemembered ? 'is-learned' : 'needs-practice'} ${dimmed ? 'is-dimmed-key' : ''}"
+        class="jp-petal-key jp-petal-${posName} ${isRemembered ? 'is-learned' : 'needs-practice'} ${dimmed ? 'is-dimmed-key' : ''} ${isTarget && isHighlightFlashActive ? 'is-kb-locator-highlight' : ''}"
         data-char="${slot.char}"
+        ${isTarget ? 'data-locator-target="true"' : ''}
         title="${slot.char} (${slot.romaji})"
       >
         <span class="jp-petal-glyph">${slot.char}</span>
@@ -743,16 +882,19 @@ function renderJapaneseExpandedKeyboardScreen(container, scriptId, sections) {
       .map(s => s.char)
       .join(' ');
 
+    const isTargetCluster = Boolean(highlightedBaseCol && baseCol === highlightedBaseCol && !dimmed);
     return `
       <div
-        class="jp-expanded-cluster ${allClusterLearned ? 'cluster-all-learned' : ''} ${dimmed ? 'is-dimmed-cluster' : ''}"
+        class="jp-expanded-cluster ${allClusterLearned ? 'cluster-all-learned' : ''} ${dimmed ? 'is-dimmed-cluster' : ''} ${isTargetCluster && isHighlightFlashActive ? 'is-jp-locator-cluster' : ''}"
         data-base-col="${baseCol}"
+        ${isTargetCluster ? 'data-locator-cluster="true"' : ''}
       >
         <!-- Compact Single-Key Face (shown on small screens; clicking brings the 5-key cross into focus) -->
         <button
           type="button"
-          class="jp-compact-key-btn ${allClusterLearned ? 'is-learned' : ''}"
+          class="jp-compact-key-btn ${allClusterLearned ? 'is-learned' : ''} ${isTargetCluster && isHighlightFlashActive ? 'is-kb-locator-highlight' : ''}"
           data-focus-col="${baseCol}"
+          ${isTargetCluster ? 'data-locator-compact="true"' : ''}
           title="Tap to expand ${cluster.label}"
         >
           <span class="jp-compact-key-status">${learnedInCluster}/${slots.length} ✓</span>
@@ -861,8 +1003,17 @@ function renderJapaneseExpandedKeyboardScreen(container, scriptId, sections) {
     // Resolve the 9 keys on the grid based on activeModifier ('basic' | 'dakuten' | 'handakuten')
     const displayedNineClusters = kbData.basic.map(baseCluster => resolveClusterForBaseCol(baseCluster.col));
 
+    const showLocatorBanner = Boolean(highlightedChar || locatorReturnRoute);
+    const hlMeta = highlightedChar ? charMetaLookup[highlightedChar] : null;
+    const modHintText = activeModifier === 'dakuten' ? ' · ゛ Dakuten' : activeModifier === 'handakuten' ? ' · ゜ Handakuten' : '';
+    const locatingLabel = highlightedSourceChar && highlightedChar && highlightedSourceChar !== highlightedChar
+      ? `<strong>${escapeHtml(highlightedSourceChar)}</strong> → <strong>${escapeHtml(highlightedChar)}</strong>`
+      : highlightedSourceChar
+      ? `<strong>${escapeHtml(highlightedSourceChar)}</strong>`
+      : '';
+
     container.innerHTML = `
-      <div class="script-info-page">
+      <div class="script-info-page ${isHighlightFlashActive ? 'has-active-locator' : ''}">
         <!-- 1. Expanded 9-Key Mobile Flick Keyboard Card (First!) -->
         <section class="script-info-section jp-kb-section">
           <div class="script-info-section-header jp-kb-top-bar">
@@ -887,6 +1038,21 @@ function renderJapaneseExpandedKeyboardScreen(container, scriptId, sections) {
               ✍️ Practice →
             </a>
           </div>
+
+          ${showLocatorBanner ? `
+            <div class="khmer-locator-banner jp-locator-banner" id="jp-locator-banner">
+              <span class="khmer-locator-pulse-dot" aria-hidden="true"></span>
+              <span class="khmer-locator-text">
+                ${locatingLabel ? `Locating ${locatingLabel}${hlMeta?.romaji ? ` (${escapeHtml(hlMeta.romaji)})` : ''}${highlightedDirLabel ? ` — ${escapeHtml(highlightedDirLabel)}` : ''}${modHintText}` : `Viewing ${isKatakana ? 'Katakana' : 'Hiragana'} keyboard`}
+              </span>
+              ${locatorReturnRoute ? `
+                <button type="button" class="khmer-locator-sub-btn" id="jp-locator-back-btn">
+                  ← Back${locatorSourceWord ? ` to ${escapeHtml(locatorSourceWord)}` : ''}
+                </button>
+              ` : ''}
+              <button type="button" class="khmer-locator-dismiss-btn" id="jp-locator-dismiss-btn" aria-label="Dismiss">✕</button>
+            </div>
+          ` : ''}
 
           <!-- 3x3 Main Flick Keys -->
           <div class="jp-expanded-kb-grid">
@@ -998,9 +1164,20 @@ function renderJapaneseExpandedKeyboardScreen(container, scriptId, sections) {
   }
 
   function bindEvents() {
+    container.querySelector('#jp-locator-back-btn')?.addEventListener('click', () => {
+      const target = locatorReturnRoute;
+      clearActiveHighlight(true);
+      if (target) navigate(target);
+    });
+
+    container.querySelector('#jp-locator-dismiss-btn')?.addEventListener('click', () => {
+      clearActiveHighlight(true);
+    });
+
     // Modifier buttons (Basic / ゛ Dakuten / ゜ Handakuten)
     container.querySelectorAll('[data-jp-mod]').forEach(btn => {
       btn.addEventListener('click', () => {
+        clearActiveHighlight(false);
         const targetMod = btn.getAttribute('data-jp-mod');
         activeModifier = (activeModifier === targetMod && targetMod !== 'basic') ? 'basic' : targetMod;
         renderPage();
@@ -1102,6 +1279,9 @@ function renderJapaneseExpandedKeyboardScreen(container, scriptId, sections) {
   }).catch(() => {});
 
   renderPage();
+  if (highlightedChar) {
+    startHighlightExpiryTimer();
+  }
 }
 
 // ============================================================================

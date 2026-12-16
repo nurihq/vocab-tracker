@@ -5132,6 +5132,198 @@ body.is-script-practice-route .main-content {
   color: var(--primary);
 }
 
+.khmer-locator-dismiss-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.khmer-locator-dismiss-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* ==========================================================================
+   JAPANESE WORD ZOOM MODAL & SCRIPT / KANJI LOCATOR HIGHLIGHT
+   ========================================================================== */
+
+.jp-word-zoom-box {
+  font-family: 'Noto Sans JP', var(--font-sans);
+}
+
+.jp-zoom-word {
+  font-family: 'Noto Sans JP', var(--font-sans);
+  font-size: clamp(2.6rem, 9.5vw, 4.4rem);
+  line-height: 1.3;
+}
+
+.jp-zoom-pronunciation {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  margin-top: -0.6rem;
+}
+
+.jp-zoom-tokens {
+  font-family: 'Noto Sans JP', var(--font-sans);
+  gap: 0.55rem;
+}
+
+.jp-zoom-token-pill {
+  font-family: 'Noto Sans JP', var(--font-sans);
+  min-width: 58px;
+  min-height: 68px;
+  padding: 0.32rem 0.55rem;
+  gap: 0.14rem;
+}
+
+.jp-zoom-token-kind {
+  font-size: 0.58rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.78;
+  line-height: 1;
+}
+
+.jp-zoom-token-glyph {
+  font-family: 'Noto Sans JP', var(--font-sans);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.jp-zoom-token-sub {
+  max-width: 78px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jp-zoom-token-pill.is-jp-hiragana {
+  border-color: rgba(99, 102, 241, 0.35);
+  background: rgba(99, 102, 241, 0.07);
+}
+.jp-zoom-token-pill.is-jp-hiragana .jp-zoom-token-kind {
+  color: #6366f1;
+}
+
+.jp-zoom-token-pill.is-jp-katakana {
+  border-color: rgba(13, 148, 136, 0.35);
+  background: rgba(13, 148, 136, 0.07);
+}
+.jp-zoom-token-pill.is-jp-katakana .jp-zoom-token-kind {
+  color: #0d9488;
+}
+
+.jp-zoom-token-pill.is-jp-kanji {
+  border-color: rgba(217, 119, 6, 0.38);
+  background: rgba(217, 119, 6, 0.08);
+}
+.jp-zoom-token-pill.is-jp-kanji .jp-zoom-token-kind {
+  color: #d97706;
+}
+
+[data-theme="dark"] .jp-zoom-token-pill.is-jp-hiragana .jp-zoom-token-kind {
+  color: #a5b4fc;
+}
+[data-theme="dark"] .jp-zoom-token-pill.is-jp-katakana .jp-zoom-token-kind {
+  color: #5eead4;
+}
+[data-theme="dark"] .jp-zoom-token-pill.is-jp-kanji .jp-zoom-token-kind {
+  color: #fbbf24;
+}
+
+.jp-zoom-token-speak-spacer {
+  width: 28px;
+  height: 26px;
+}
+
+.jp-locator-banner {
+  flex-wrap: wrap;
+}
+
+/* Spotlight highlight on Japanese Hiragana/Katakana keyboard */
+.script-info-page.has-active-locator .jp-kb-section {
+  overflow: visible !important;
+}
+
+.script-info-page.has-active-locator .jp-expanded-cluster:not(.is-jp-locator-cluster):not(.jp-modifier-card) {
+  opacity: 0.25 !important;
+  filter: grayscale(0.8);
+  transition: opacity 0.25s ease, filter 0.25s ease;
+}
+
+.script-info-page.has-active-locator .jp-expanded-cluster.is-jp-locator-cluster {
+  overflow: visible !important;
+  border-color: #f59e0b !important;
+  z-index: 20;
+}
+
+.script-info-page.has-active-locator .jp-petal-key:not(.is-kb-locator-highlight) {
+  opacity: 0.32 !important;
+  transition: opacity 0.25s ease;
+}
+
+.jp-petal-key.is-kb-locator-highlight,
+.jp-compact-key-btn.is-kb-locator-highlight {
+  opacity: 1 !important;
+  filter: none !important;
+  position: relative;
+  z-index: 30;
+  border: 2.5px solid #f59e0b !important;
+  background: #fffbeb !important;
+  animation: khmerKeyLocatePulse 0.85s ease-in-out infinite;
+}
+
+[data-theme="dark"] .jp-petal-key.is-kb-locator-highlight,
+[data-theme="dark"] .jp-compact-key-btn.is-kb-locator-highlight {
+  border-color: #fbbf24 !important;
+  background: #3b2f13 !important;
+}
+
+.script-kb-tab.is-kb-modifier-hint,
+.jp-mod-key-btn.is-kb-modifier-hint {
+  border-color: #f59e0b !important;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.4) !important;
+}
+
+/* Spotlight highlight on Kanji deck grid */
+.kanji-grid.has-active-kanji-locator .kanji-card:not(.is-kanji-locator-highlight) {
+  opacity: 0.28 !important;
+  filter: grayscale(0.75);
+  transition: opacity 0.25s ease, filter 0.25s ease;
+}
+
+.kanji-card.is-kanji-located-outline {
+  border: 2px solid #f59e0b !important;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28);
+}
+
+.kanji-card.is-kanji-locator-highlight {
+  opacity: 1 !important;
+  filter: none !important;
+  position: relative;
+  z-index: 30;
+  border: 2.5px solid #f59e0b !important;
+  background: #fffbeb !important;
+  animation: khmerKeyLocatePulse 0.85s ease-in-out infinite;
+}
+
+[data-theme="dark"] .kanji-card.is-kanji-locator-highlight {
+  border-color: #fbbf24 !important;
+  background: #3b2f13 !important;
+}
+
 /* ==========================================================================
    PROFILE DROPDOWN MENU IN NAVBAR
    ========================================================================== */
