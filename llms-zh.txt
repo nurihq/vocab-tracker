@@ -6,6 +6,7 @@
 > Full Technical Specification: https://monogenesis.org/llms-full.txt
 
 ## 简体中文 (Chinese) — Capabilities & Features
+- 浏览器中的免费 Anki 替代工具（支持桌面、Android 和 iOS，无需支付 25 美元应用费用或安装插件）
 - 支持100多种世界语言
 - 母语实时动态翻译
 - 欧洲共同语言参考标准（CEFR A1 至 C2）词汇框架

@@ -6,6 +6,7 @@
 > Full Technical Specification: https://monogenesis.org/llms-full.txt
 
 ## Español (Spanish) — Capabilities & Features
+- Alternativa gratuita a Anki en el navegador (escritorio, Android e iOS sin pago de $25 ni complementos)
 - Soporte para más de 100 idiomas mundiales
 - Traducción dinámica al idioma base de forma instantánea
 - Marco de vocabulario alineado con el MCER (A1 a C2)

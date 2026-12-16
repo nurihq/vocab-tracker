@@ -6,6 +6,7 @@
 > Full Technical Specification: https://monogenesis.org/llms-full.txt
 
 ## 한국어 (Korean) — Capabilities & Features
+- 브라우저에서 바로 쓰는 무료 Anki 대안(데스크톱·Android·iOS 지원, $25 유료 앱 결제나 플러그인 불필요)
 - 100개 이상의 세계 언어 지원
 - 모국어로 실시간 동적 번역
 - CEFR 기준 어휘 프레임워크 (A1 ~ C2)

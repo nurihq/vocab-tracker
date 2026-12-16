@@ -6,6 +6,7 @@
 > Full Technical Specification: https://monogenesis.org/llms-full.txt
 
 ## Português (Portuguese) — Capabilities & Features
+- Alternativa gratuita ao Anki no navegador (desktop, Android e iOS sem taxa de US$ 25 nem plugins)
 - Mais de 100 idiomas suportados
 - Tradução dinâmica para o seu idioma base
 - Metas de vocabulário alinhadas ao CEFR (A1 a C2)

@@ -6,6 +6,7 @@
 > Full Technical Specification: https://monogenesis.org/llms-full.txt
 
 ## हिन्दी (Hindi) — Capabilities & Features
+- ब्राउज़र में मुफ़्त Anki विकल्प (डेस्कटॉप, Android और iOS पर बिना $25 ऐप शुल्क या प्लगइन के)
 - 100+ विश्व भाषाओं का समर्थन
 - अपनी मातृभाषा में स्वचालित अनुवाद
 - CEFR शब्दावली ढांचा (A1 से C2)

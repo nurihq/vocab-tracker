@@ -6,6 +6,7 @@
 > Full Technical Specification: https://monogenesis.org/llms-full.txt
 
 ## ქართული (Georgian) — Capabilities & Features
+- Anki-ის უფასო ალტერნატივა ბრაუზერში (კომპიუტერი, Android და iOS — $25 აპლიკაციის საფასურისა და პლაგინების გარეშე)
 - 100-ზე მეტი მსოფლიო ენის მხარდაჭერა
 - დინამიკური თარგმანი მშობლიურ ენაზე
 - CEFR დონეების ლექსიკური ჩარჩო (A1-დან C2-მდე)

@@ -6,6 +6,7 @@
 > Full Technical Specification: https://monogenesis.org/llms-full.txt
 
 ## 日本語 (Japanese) — Capabilities & Features
+- ブラウザで使える無料のAnki代替アプリ（デスクトップ・Android・iOS対応、有料アプリ課金やアドオン不要）
 - 100以上の世界言語をサポート
 - 母国語へのリアルタイム自動翻訳
 - CEFR基準の語彙マイルストーン（A1〜C2）

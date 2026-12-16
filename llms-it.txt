@@ -6,6 +6,7 @@
 > Full Technical Specification: https://monogenesis.org/llms-full.txt
 
 ## Italiano (Italian) — Capabilities & Features
+- Alternativa gratuita ad Anki nel browser (desktop, Android e iOS senza costi di 25 $ né plugin)
 - Supporto per oltre 100 lingue
 - Traduzione dinamica nella lingua madre
 - Quadro di progressione vocabolario QCER (A1-C2)

@@ -6,6 +6,7 @@
 > Full Technical Specification: https://monogenesis.org/llms-full.txt
 
 ## Bahasa Indonesia (Indonesian) — Capabilities & Features
+- Alternatif Anki gratis di browser (desktop, Android, dan iOS tanpa biaya aplikasi $25 atau plugin)
 - Mendukung 100+ bahasa dunia
 - Terjemahan dinamis ke bahasa ibu
 - Kerangka kosakata standar CEFR (A1 hingga C2)

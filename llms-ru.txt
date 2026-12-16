@@ -6,6 +6,7 @@
 > Full Technical Specification: https://monogenesis.org/llms-full.txt
 
 ## Русский (Russian) — Capabilities & Features
+- Бесплатная альтернатива Anki в браузере (для ПК, Android и iOS без платы $25 за приложение и без плагинов)
 - Поддержка более 100 языков мира
 - Динамический перевод на родной язык
 - Словарная сетка уровней CEFR (от A1 до C2)

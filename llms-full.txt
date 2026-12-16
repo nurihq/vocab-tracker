@@ -1,6 +1,6 @@
 # monogenesis — Comprehensive AI & Agent Documentation
 
-monogenesis (https://monogenesis.org) is a multi-language vocabulary tracker, flashcard app, and interactive writing-script learning tool supporting 100+ languages.
+monogenesis (https://monogenesis.org) is a free, browser-based Anki alternative for language learners — a multi-language vocabulary tracker, built-in audio flashcard app, and interactive writing-script learning tool supporting 100+ languages across desktop, Android, and iOS with no $25 mobile app fee, plugin setup, or subscription.
 
 ## Architecture & Data Model
 

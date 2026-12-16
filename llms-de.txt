@@ -6,6 +6,7 @@
 > Full Technical Specification: https://monogenesis.org/llms-full.txt
 
 ## Deutsch (German) — Capabilities & Features
+- Kostenlose Anki-Alternative im Browser (Desktop, Android und iOS ohne 25-$-App-Gebühr oder Plugins)
 - Unterstützung für über 100 Weltsprachen
 - Dynamische Übersetzung in Ihre Muttersprache
 - GER-Wortschatzrahmen von A1 bis C2

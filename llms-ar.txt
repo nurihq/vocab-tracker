@@ -6,6 +6,7 @@
 > Full Technical Specification: https://monogenesis.org/llms-full.txt
 
 ## العربية (Arabic) — Capabilities & Features
+- بديل مجاني لـ Anki في المتصفح (للكمبيوتر وAndroid وiOS بدون رسوم تطبيق بقيمة 25 دولارًا أو إضافات)
 - دعم أكثر من 100 لغة عالمية
 - ترجمة ديناميكية إلى لغتك الأم
 - إطار المفردات وفق معايير CEFR (من A1 إلى C2)

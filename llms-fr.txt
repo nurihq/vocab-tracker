@@ -6,6 +6,7 @@
 > Full Technical Specification: https://monogenesis.org/llms-full.txt
 
 ## Français (French) — Capabilities & Features
+- Alternative gratuite à Anki dans le navigateur (ordinateur, Android et iOS sans frais de 25 $ ni extensions)
 - Prise en charge de plus de 100 langues mondiales
 - Traduction dynamique instantanée dans votre langue maternelle
 - Cadre de progression du vocabulaire CECRL (A1 à C2)
