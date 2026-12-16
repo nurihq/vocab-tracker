@@ -1,9 +1,9 @@
-import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_kokuji_blue';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_kokuji_blue';
-import { navigate, navigateBack } from '../app.js?v=20261221_kanji_kokuji_blue';
-import { escapeHtml } from '../languages.js?v=20261221_kanji_kokuji_blue';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_kokuji_blue';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_kokuji_blue';
+import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_kun_tooltips_only';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_kun_tooltips_only';
+import { navigate, navigateBack } from '../app.js?v=20261221_kanji_kun_tooltips_only';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_kun_tooltips_only';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_kun_tooltips_only';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_kun_tooltips_only';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -208,7 +208,7 @@ let readingGlossI18nCache = null;
 async function loadKanjiReadingGlosses() {
   if (readingGlossesCache) return readingGlossesCache;
   if (!readingGlossesPromise) {
-    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_kokuji_blue')
+    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_kun_tooltips_only')
       .then((mod) => {
         readingGlossesCache = mod.KANJI_READING_GLOSSES || {};
         return readingGlossesCache;
@@ -243,10 +243,11 @@ function saveReadingGlossI18nCache() {
 }
 
 function getReadingRawGlossEn(kanjiItem, speak, kind, glossMapOverride = null) {
+  if (kind !== 'kun') return '';
   const glosses = glossMapOverride || readingGlossesCache;
   const entry = glosses && kanjiItem ? glosses[kanjiItem.k] : null;
-  const bucket = entry ? entry[kind === 'on' ? 'o' : 'k'] : null;
-  if (bucket && bucket[speak]) return bucket[speak];
+  const bucket = entry ? (entry.k || entry) : null;
+  if (bucket && typeof bucket[speak] === 'string') return bucket[speak];
   if (kanjiItem && Array.isArray(kanjiItem.m) && kanjiItem.m.length > 0) {
     return kanjiItem.m.join(', ');
   }
@@ -286,7 +287,7 @@ function formatReadingsHtml(readings = [], tierStr = '', options = {}) {
            class="kanji-reading-chip is-tier-${entry.tier}"
            data-speak-reading="${escapeHtml(entry.speak)}"
            data-reading-kind="${kind}"
-           title="${escapeHtml(tooltip)}"
+           ${tooltip ? `title="${escapeHtml(tooltip)}"` : ''}
            aria-label="Listen to ${escapeHtml(entry.display)}, ${escapeHtml(entry.rom)}${tooltip ? ` — ${escapeHtml(tooltip)}` : ''}">
         ${SMALL_SPEAKER_SVG}
         <span class="kanji-reading-kana">${escapeHtml(entry.display)}</span>
@@ -650,7 +651,7 @@ function openKanjiDetailModal(item, options = {}) {
     const glosses = await loadKanjiReadingGlosses();
     if (isClosed) return;
 
-    const chips = Array.from(overlay.querySelectorAll('.kanji-reading-chip'));
+    const chips = Array.from(overlay.querySelectorAll('.kanji-reading-chip[data-reading-kind="kun"]'));
     if (!chips.length) return;
 
     const baseLang = (getI18nBaseLang() || 'en').toLowerCase().split('-')[0];
