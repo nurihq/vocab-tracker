@@ -1,9 +1,9 @@
-import { autoTranslateUi } from '../i18n.js?v=20261221_dedup_readings';
-import { trackEvent } from '../analytics.js?v=20261221_dedup_readings';
-import { navigate, navigateBack } from '../app.js?v=20261221_dedup_readings';
-import { escapeHtml } from '../languages.js?v=20261221_dedup_readings';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_dedup_readings';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_dedup_readings';
+import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_change_deck';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_change_deck';
+import { navigate, navigateBack } from '../app.js?v=20261221_kanji_change_deck';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_change_deck';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_change_deck';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_change_deck';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -432,7 +432,7 @@ function openKanjiDetailModal(item, options = {}) {
         </div>
 
         <div class="kanji-modal-move-row">
-          <label for="kanji-modal-deck-select" class="kanji-move-label">Deck:</label>
+          <label for="kanji-modal-deck-select" class="kanji-move-label">Change Deck:</label>
           <select id="kanji-modal-deck-select" class="move-select" style="flex: 1;">
             ${KANJI_DECKS.map(d => `
               <option value="${d.id}" ${d.id === activeDeckId ? 'selected' : ''}>${d.icon} ${d.name}</option>

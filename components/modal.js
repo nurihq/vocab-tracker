@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261221_dedup_readings';
+import { t } from '../i18n.js?v=20261221_kanji_change_deck';
 
 export const Modal = {
   activeOverlay: null,

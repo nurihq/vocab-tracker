@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261221_dedup_readings';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_dedup_readings';
-import { Auth, Api } from '../api.js?v=20261221_dedup_readings';
-import { trackEvent } from '../analytics.js?v=20261221_dedup_readings';
-import { navigate } from '../app.js?v=20261221_dedup_readings';
+import { CONFIG } from '../config.js?v=20261221_kanji_change_deck';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_change_deck';
+import { Auth, Api } from '../api.js?v=20261221_kanji_change_deck';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_change_deck';
+import { navigate } from '../app.js?v=20261221_kanji_change_deck';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();
