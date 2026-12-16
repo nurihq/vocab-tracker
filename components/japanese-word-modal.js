@@ -1,7 +1,7 @@
-import { escapeHtml } from '../languages.js?v=20261221_kanji_auto_advance';
-import { copyToClipboard, showCopiedTooltip, speakText } from '../api.js?v=20261221_kanji_auto_advance';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_auto_advance';
-import { navigate } from '../app.js?v=20261221_kanji_auto_advance';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_word_totals';
+import { copyToClipboard, showCopiedTooltip, speakText } from '../api.js?v=20261221_kanji_word_totals';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_word_totals';
+import { navigate } from '../app.js?v=20261221_kanji_word_totals';
 
 // Complete Hiragana -> Romaji table (basic, dakuten, handakuten, small kana)
 const HIRAGANA_ROMAJI = {
@@ -67,7 +67,7 @@ let kanjiLookupCache = null;
 async function loadKanjiLookup() {
   if (kanjiLookupCache) return kanjiLookupCache;
   if (!kanjiLookupPromise) {
-    kanjiLookupPromise = import('../scripts/data/kanji-data.js?v=20261221_kanji_auto_advance').then((mod) => {
+    kanjiLookupPromise = import('../scripts/data/kanji-data.js?v=20261221_kanji_word_totals').then((mod) => {
       const byChar = new Map();
       for (const item of (mod.KANJI_LIST || [])) {
         byChar.set(item.k, item);

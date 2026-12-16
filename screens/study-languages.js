@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_auto_advance';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_auto_advance';
-import { Api, getLocalStore, recordLanguageUsage } from '../api.js?v=20261221_kanji_auto_advance';
-import { Modal } from '../components/modal.js?v=20261221_kanji_auto_advance';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_auto_advance';
-import { navigate } from '../app.js?v=20261221_kanji_auto_advance';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261221_kanji_auto_advance';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_word_totals';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_word_totals';
+import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20261221_kanji_word_totals';
+import { Modal } from '../components/modal.js?v=20261221_kanji_word_totals';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_word_totals';
+import { navigate } from '../app.js?v=20261221_kanji_word_totals';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261221_kanji_word_totals';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;
@@ -22,11 +22,29 @@ export function renderStudyLanguagesScreen(container) {
   let languages = (store.languages || []).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   let vocabCounts = {};
   for (const l of languages) {
-    vocabCounts[l.code] = (store.words[l.code] || []).length;
+    vocabCounts[l.code] = getLanguageTotalWordCount(l.code, (store.words[l.code] || []).length);
   }
 
   // Render on frame 0 (0ms latency!)
   render();
+
+  const onScriptsSynced = () => {
+    if (!isStillMounted()) {
+      window.removeEventListener('vocab-scripts-synced', onScriptsSynced);
+      return;
+    }
+    const latestStore = getLocalStore();
+    let changed = false;
+    for (const l of languages) {
+      const nextCount = getLanguageTotalWordCount(l.code, (latestStore.words[l.code] || []).length);
+      if (vocabCounts[l.code] !== nextCount) {
+        vocabCounts[l.code] = nextCount;
+        changed = true;
+      }
+    }
+    if (changed) render();
+  };
+  window.addEventListener('vocab-scripts-synced', onScriptsSynced);
 
   Api.syncLocalToCloud().catch(() => {});
 
@@ -43,9 +61,9 @@ export function renderStudyLanguagesScreen(container) {
         const countPromises = res.languages.map(async (l) => {
           try {
             const wordsRes = await Api.getWords(l.code, 'all');
-            newCounts[l.code] = (wordsRes.words || []).length;
+            newCounts[l.code] = getLanguageTotalWordCount(l.code, (wordsRes.words || []).length);
           } catch (e) {
-            newCounts[l.code] = (getLocalStore().words[l.code] || []).length;
+            newCounts[l.code] = getLanguageTotalWordCount(l.code, (getLocalStore().words[l.code] || []).length);
           }
         });
         await Promise.all(countPromises);

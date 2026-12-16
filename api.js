@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261221_kanji_auto_advance';
-import { getI18nBaseLang } from './i18n.js?v=20261221_kanji_auto_advance';
+import { CONFIG } from './config.js?v=20261221_kanji_word_totals';
+import { getI18nBaseLang } from './i18n.js?v=20261221_kanji_word_totals';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -345,6 +345,25 @@ export function recordLanguageUsage(langCode) {
   }
 }
 
+export function getLearnedKanjiCount() {
+  try {
+    const raw = localStorage.getItem('kanji-learned');
+    if (!raw) return 0;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return 0;
+    return Object.values(parsed).filter(Boolean).length;
+  } catch (e) {
+    return 0;
+  }
+}
+
+export function getLanguageTotalWordCount(langCode, vocabWordCount = 0) {
+  const base = Number.isFinite(vocabWordCount) ? vocabWordCount : 0;
+  return String(langCode || '').toLowerCase() === 'ja'
+    ? base + getLearnedKanjiCount()
+    : base;
+}
+
 export function getRecentStudyLanguages(limit = 3) {
   const store = getLocalStore();
   const allLanguages = (store.languages || []).filter(l => !l.hidden);
@@ -396,14 +415,25 @@ export function getRecentStudyLanguages(limit = 3) {
     const langCreatedTime = lang.createdAt ? new Date(lang.createdAt).getTime() : 0;
     const validCreatedTime = Number.isFinite(langCreatedTime) ? langCreatedTime : 0;
 
-    let score = Math.max(localLastUsed, latestWordTime, latestDeckTime, validCreatedTime);
+    let kanjiActivityTime = 0;
+    if (code === 'ja') {
+      try {
+        const rawKanjiTs = localStorage.getItem('kanji-learned-updatedAt');
+        if (rawKanjiTs) {
+          const tVal = new Date(rawKanjiTs).getTime();
+          if (Number.isFinite(tVal)) kanjiActivityTime = tVal;
+        }
+      } catch (e) {}
+    }
+
+    let score = Math.max(localLastUsed, latestWordTime, latestDeckTime, validCreatedTime, kanjiActivityTime);
     if (!score) {
       score = 1000 - (lang.order ?? 0);
     }
 
     return {
       ...lang,
-      wordCount: words.length,
+      wordCount: getLanguageTotalWordCount(lang.code, words.length),
       deckCount: decks.filter(d => !d.hidden).length,
       recencyScore: score
     };

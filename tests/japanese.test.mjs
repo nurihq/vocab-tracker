@@ -26,9 +26,10 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens } = await import('../components/japanese-word-modal.js?v=20261221_kanji_auto_advance');
-const { Navbar } = await import('../components/navbar.js?v=20261221_kanji_auto_advance');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_kanji_auto_advance');
+const { hasJapaneseScript, parseJapaneseWordTokens } = await import('../components/japanese-word-modal.js?v=20261221_kanji_word_totals');
+const { Navbar } = await import('../components/navbar.js?v=20261221_kanji_word_totals');
+const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261221_kanji_word_totals');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_kanji_word_totals');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -179,4 +180,16 @@ test('6. All 2,136 Joyo Kanji have valid prevalence tiers and primary reading ma
   const hon = kanjiLookup.byChar.get('本');
   assert.equal(hon.pt, 'o');
   assert.equal(hon.on[0], 'ほん');
+});
+
+test('7. Learned kanji count towards Japanese word totals but not other languages', () => {
+  ls.clear();
+  assert.equal(getLearnedKanjiCount(), 0);
+  assert.equal(getLanguageTotalWordCount('ja', 12), 12);
+
+  ls.set('kanji-learned', JSON.stringify({ '日': true, '本': true, '食': true, '山': false }));
+  assert.equal(getLearnedKanjiCount(), 3);
+  assert.equal(getLanguageTotalWordCount('ja', 12), 15);
+  assert.equal(getLanguageTotalWordCount('km', 12), 12);
+  ls.clear();
 });

@@ -1,8 +1,8 @@
-import { t, getI18nBaseLang, fetchLiveTranslation, autoTranslateUi } from '../i18n.js?v=20261221_kanji_auto_advance';
-import { getLanguageByCode, getLocalizedLanguageName, getLanguageGreeting, formatStudyTextHtml } from '../languages.js?v=20261221_kanji_auto_advance';
-import { Auth, syncLocalToCloud, getRecentStudyLanguages, recordLanguageUsage } from '../api.js?v=20261221_kanji_auto_advance';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_auto_advance';
-import { navigate } from '../app.js?v=20261221_kanji_auto_advance';
+import { t, getI18nBaseLang, fetchLiveTranslation, autoTranslateUi } from '../i18n.js?v=20261221_kanji_word_totals';
+import { getLanguageByCode, getLocalizedLanguageName, getLanguageGreeting, formatStudyTextHtml } from '../languages.js?v=20261221_kanji_word_totals';
+import { Auth, syncLocalToCloud, getRecentStudyLanguages, recordLanguageUsage } from '../api.js?v=20261221_kanji_word_totals';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_word_totals';
+import { navigate } from '../app.js?v=20261221_kanji_word_totals';
 
 function buildRecentCardsSummary(recentLanguages) {
   return recentLanguages.map(l => `${l.code}:${l.wordCount ?? 0}`).join('|');
@@ -233,6 +233,7 @@ export function renderHomeScreen(container) {
     const refreshRecentCardsIfChanged = () => {
       if (container.__mountToken !== mountToken) {
         window.removeEventListener('vocab-data-synced', refreshRecentCardsIfChanged);
+        window.removeEventListener('vocab-scripts-synced', refreshRecentCardsIfChanged);
         return;
       }
       const targetCards = container.querySelector('#hero-cards-container');
@@ -249,6 +250,7 @@ export function renderHomeScreen(container) {
     };
 
     window.addEventListener('vocab-data-synced', refreshRecentCardsIfChanged);
+    window.addEventListener('vocab-scripts-synced', refreshRecentCardsIfChanged);
 
     // Join or start a single unified cloud sync covering ALL languages (deduplicated via activeSyncPromise)
     syncLocalToCloud().then(refreshRecentCardsIfChanged).catch(() => {});

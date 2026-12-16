@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_auto_advance';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_auto_advance';
-import { Api, getLocalStore } from '../api.js?v=20261221_kanji_auto_advance';
-import { Modal } from '../components/modal.js?v=20261221_kanji_auto_advance';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_auto_advance';
-import { navigate } from '../app.js?v=20261221_kanji_auto_advance';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261221_kanji_auto_advance';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_word_totals';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_word_totals';
+import { Api, getLocalStore } from '../api.js?v=20261221_kanji_word_totals';
+import { Modal } from '../components/modal.js?v=20261221_kanji_word_totals';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_word_totals';
+import { navigate } from '../app.js?v=20261221_kanji_word_totals';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261221_kanji_word_totals';
 
 export function renderDecksScreen(container, params = {}) {
   const langCode = params.code || 'ja';
