@@ -6956,20 +6956,79 @@ body.is-script-practice-route .main-content {
   background: #9ca3af;
 }
 
+.kanji-reading-tile {
+  border-radius: 12px;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  background: var(--surface-subtle, rgba(255, 255, 255, 0.04));
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+  overflow: hidden;
+}
+
+.kanji-reading-tile:hover {
+  border-color: var(--text-muted);
+}
+
+.kanji-reading-tile.is-expanded {
+  border-color: var(--primary);
+}
+
 .kanji-reading-row {
   display: flex;
   align-items: flex-start;
   gap: 0.65rem;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+}
+
+.kanji-reading-tile-header {
+  padding: 0.62rem 0.85rem;
+  cursor: pointer;
+}
+
+.kanji-reading-tile-header:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
 }
 
 .kanji-reading-label-wrap {
-  min-width: 98px;
+  min-width: 78px;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   padding-top: 0.32rem;
   flex-shrink: 0;
+}
+
+.kanji-reading-chevron {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 0.25rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: transform 0.18s ease, color 0.15s ease;
+}
+
+.kanji-reading-tile:hover .kanji-reading-chevron {
+  color: var(--text-primary);
+}
+
+.kanji-reading-tile.is-expanded .kanji-reading-chevron {
+  transform: rotate(180deg);
+  color: var(--primary);
+}
+
+.kanji-reading-tile-body {
+  padding: 0.72rem 0.9rem 0.82rem;
+  border-top: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  background: var(--bg-subtle, rgba(255, 255, 255, 0.02));
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.kanji-reading-tile-body p {
+  margin: 0;
 }
 
 .kanji-reading-label {
@@ -6996,72 +7055,12 @@ body.is-script-practice-route .main-content {
   color: #f87171;
 }
 
-.kanji-reading-help-btn {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 1px solid var(--border-color);
-  background: var(--bg-subtle);
-  color: var(--text-secondary);
-  font-size: 0.7rem;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.15s ease;
-  padding: 0;
-}
-
-.kanji-reading-help-btn:hover,
-.kanji-reading-help-btn.is-active {
-  border-color: var(--primary);
-  background: var(--primary);
-  color: #fff;
-}
-
-.kanji-reading-help-box {
-  padding: 0.75rem 0.9rem;
-  border-radius: 12px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-subtle);
-  font-size: 0.84rem;
-  line-height: 1.5;
-  color: var(--text-primary);
-}
-
 .kanji-reading-help-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
   margin-bottom: 0.35rem;
-}
-
-.kanji-reading-help-close {
-  border: none;
-  background: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
-  font-size: 0.85rem;
-  padding: 0.1rem 0.3rem;
-  border-radius: 6px;
-}
-
-.kanji-reading-help-close:hover {
-  background: var(--bg-hover);
-  color: var(--text-primary);
-}
-
-.kanji-reading-help-box p {
-  margin: 0;
-}
-
-.kanji-reading-help-note {
-  margin-top: 0.45rem !important;
-  font-size: 0.78rem;
-  color: var(--text-secondary);
 }
 
 .kanji-help-example-row {
@@ -7132,7 +7131,7 @@ body.is-script-practice-route .main-content {
   flex-wrap: wrap;
   gap: 0.45rem;
   flex: 1;
-  min-width: 180px;
+  min-width: 0;
 }
 
 .kanji-reading-empty {

@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_chinese_meanings';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_chinese_meanings';
-import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20261221_kanji_chinese_meanings';
-import { Modal } from '../components/modal.js?v=20261221_kanji_chinese_meanings';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_chinese_meanings';
-import { navigate } from '../app.js?v=20261221_kanji_chinese_meanings';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261221_kanji_chinese_meanings';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_reading_accordions';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_reading_accordions';
+import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20261221_kanji_reading_accordions';
+import { Modal } from '../components/modal.js?v=20261221_kanji_reading_accordions';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_reading_accordions';
+import { navigate } from '../app.js?v=20261221_kanji_reading_accordions';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261221_kanji_reading_accordions';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;

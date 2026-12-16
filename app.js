@@ -1,25 +1,25 @@
-import { Navbar } from './components/navbar.js?v=20261221_kanji_chinese_meanings';
-import { Modal } from './components/modal.js?v=20261221_kanji_chinese_meanings';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261221_kanji_chinese_meanings';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261221_kanji_chinese_meanings';
-import { setI18nBaseLang } from './i18n.js?v=20261221_kanji_chinese_meanings';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261221_kanji_chinese_meanings';
-import { trackPageView, trackEvent } from './analytics.js?v=20261221_kanji_chinese_meanings';
+import { Navbar } from './components/navbar.js?v=20261221_kanji_reading_accordions';
+import { Modal } from './components/modal.js?v=20261221_kanji_reading_accordions';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261221_kanji_reading_accordions';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261221_kanji_reading_accordions';
+import { setI18nBaseLang } from './i18n.js?v=20261221_kanji_reading_accordions';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261221_kanji_reading_accordions';
+import { trackPageView, trackEvent } from './analytics.js?v=20261221_kanji_reading_accordions';
 
 const SCREEN_LOADERS = {
-  home: () => import('./screens/home.js?v=20261221_kanji_chinese_meanings'),
-  signin: () => import('./screens/signin.js?v=20261221_kanji_chinese_meanings'),
-  studyLanguages: () => import('./screens/study-languages.js?v=20261221_kanji_chinese_meanings'),
-  decks: () => import('./screens/decks.js?v=20261221_kanji_chinese_meanings'),
-  deckWords: () => import('./screens/deck-words.js?v=20261221_kanji_chinese_meanings'),
-  flashcards: () => import('./screens/flashcards.js?v=20261221_kanji_chinese_meanings'),
-  about: () => import('./screens/about.js?v=20261221_kanji_chinese_meanings'),
-  blog: () => import('./screens/blog.js?v=20261221_kanji_chinese_meanings'),
-  scripts: () => import('./screens/scripts.js?v=20261221_kanji_chinese_meanings'),
-  scriptInfo: () => import('./screens/script-info.js?v=20261221_kanji_chinese_meanings'),
-  scriptPractice: () => import('./screens/script-practice.js?v=20261221_kanji_chinese_meanings'),
-  kanji: () => import('./screens/kanji.js?v=20261221_kanji_chinese_meanings'),
-  settings: () => import('./screens/settings.js?v=20261221_kanji_chinese_meanings')
+  home: () => import('./screens/home.js?v=20261221_kanji_reading_accordions'),
+  signin: () => import('./screens/signin.js?v=20261221_kanji_reading_accordions'),
+  studyLanguages: () => import('./screens/study-languages.js?v=20261221_kanji_reading_accordions'),
+  decks: () => import('./screens/decks.js?v=20261221_kanji_reading_accordions'),
+  deckWords: () => import('./screens/deck-words.js?v=20261221_kanji_reading_accordions'),
+  flashcards: () => import('./screens/flashcards.js?v=20261221_kanji_reading_accordions'),
+  about: () => import('./screens/about.js?v=20261221_kanji_reading_accordions'),
+  blog: () => import('./screens/blog.js?v=20261221_kanji_reading_accordions'),
+  scripts: () => import('./screens/scripts.js?v=20261221_kanji_reading_accordions'),
+  scriptInfo: () => import('./screens/script-info.js?v=20261221_kanji_reading_accordions'),
+  scriptPractice: () => import('./screens/script-practice.js?v=20261221_kanji_reading_accordions'),
+  kanji: () => import('./screens/kanji.js?v=20261221_kanji_reading_accordions'),
+  settings: () => import('./screens/settings.js?v=20261221_kanji_reading_accordions')
 };
 const loadedScreens = new Map();
 const pendingScreens = new Map();

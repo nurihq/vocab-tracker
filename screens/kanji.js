@@ -1,10 +1,10 @@
-import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_chinese_meanings';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_chinese_meanings';
-import { navigate, navigateBack } from '../app.js?v=20261221_kanji_chinese_meanings';
-import { escapeHtml } from '../languages.js?v=20261221_kanji_chinese_meanings';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_chinese_meanings';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_chinese_meanings';
-import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261221_kanji_chinese_meanings';
+import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_reading_accordions';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_reading_accordions';
+import { navigate, navigateBack } from '../app.js?v=20261221_kanji_reading_accordions';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_reading_accordions';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_reading_accordions';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_reading_accordions';
+import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261221_kanji_reading_accordions';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -212,7 +212,7 @@ async function loadKanjiReadingGlosses() {
     return { glosses: readingGlossesCache, chinese: chineseMeaningsCache };
   }
   if (!readingGlossesPromise) {
-    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_chinese_meanings')
+    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_reading_accordions')
       .then((mod) => {
         readingGlossesCache = mod.KANJI_READING_GLOSSES || {};
         chineseMeaningsCache = mod.KANJI_CHINESE_MEANINGS || {};
@@ -335,7 +335,8 @@ function openKanjiDetailModal(item, options = {}) {
   let activeDeckId = getEffectiveDeckId(item, movesMap);
   let modalStrokePaths = kanjiStrokeCache.get(item.k) || [];
   let isClosed = false;
-  let activeReadingHelp = null; // null | 'kun' | 'on'
+  let openKunHelp = false;
+  let openOnHelp = false;
   let expandKun = false;
   let expandOn = false;
 
@@ -420,27 +421,11 @@ function openKanjiDetailModal(item, options = {}) {
       ? `This kanji is a kokuji (coined in Japan rather than borrowed from China).<br>Any On'yomi listed was assigned later in Japan by analogy with similar characters for use in multi-kanji compound words.`
       : `The historical Middle Chinese pronunciation and meaning.<br>Most often used in multi-kanji compound words.`;
 
-    const helpBoxHtml = activeReadingHelp === 'kun' ? `
-      <div class="kanji-reading-help-box" role="note">
-        <div class="kanji-reading-help-header">
-          <strong><span class="jp-kanji-kun">●</span> Kun'yomi (訓読み) — ${isKokuji ? 'Native Japanese word (Kokuji)' : 'Native Japanese word'}</strong>
-          <button type="button" class="kanji-reading-help-close" id="kanji-reading-help-close" aria-label="Close">✕</button>
-        </div>
-        <p>${kunDescHtml}</p>
-        ${kunExHtml}
-        ${jukuExHtml}
-      </div>
-    ` : activeReadingHelp === 'on' ? `
-      <div class="kanji-reading-help-box" role="note">
-        <div class="kanji-reading-help-header">
-          <strong><span class="jp-kanji-on">●</span> On'yomi (音読み) — Chinese-origin</strong>
-          <button type="button" class="kanji-reading-help-close" id="kanji-reading-help-close" aria-label="Close">✕</button>
-        </div>
-        <p>${onDescHtml}</p>
-        ${onExHtml}
-        ${jukuExHtml}
-      </div>
-    ` : '';
+    const chevronSvg = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9"/>
+      </svg>
+    `;
 
     overlay.innerHTML = `
       <div class="modal-box kanji-detail-box" role="dialog" aria-modal="true">
@@ -482,31 +467,55 @@ function openKanjiDetailModal(item, options = {}) {
             <span class="kanji-legend-item"><span class="kanji-legend-dot is-tier-2"></span>Common</span>
             <span class="kanji-legend-item"><span class="kanji-legend-dot is-tier-1"></span>Rare</span>
           </div>
-          <div class="kanji-reading-row">
-            <div class="kanji-reading-label-wrap">
-              <span class="kanji-reading-label jp-kanji-kun">Kun'yomi</span>
-              <button type="button"
-                      class="kanji-reading-help-btn ${activeReadingHelp === 'kun' ? 'is-active' : ''}"
-                      data-reading-help="kun"
-                      title="What is Kun'yomi?"
-                      aria-label="What is Kun'yomi?"
-                      aria-expanded="${activeReadingHelp === 'kun' ? 'true' : 'false'}">?</button>
+          <div class="kanji-reading-tile ${openKunHelp ? 'is-expanded' : ''}">
+            <div class="kanji-reading-row kanji-reading-tile-header"
+                 role="button"
+                 tabindex="0"
+                 data-reading-help="kun"
+                 aria-expanded="${openKunHelp ? 'true' : 'false'}"
+                 aria-label="Toggle Kun'yomi explanation">
+              <div class="kanji-reading-label-wrap">
+                <span class="kanji-reading-label jp-kanji-kun">Kun'yomi</span>
+              </div>
+              <div class="kanji-reading-list">${formatReadingsHtml(item.kun, item.kr, { showAll: expandKun, kind: 'kun', item })}</div>
+              <span class="kanji-reading-chevron" aria-hidden="true">${chevronSvg}</span>
             </div>
-            <div class="kanji-reading-list">${formatReadingsHtml(item.kun, item.kr, { showAll: expandKun, kind: 'kun', item })}</div>
+            ${openKunHelp ? `
+              <div class="kanji-reading-tile-body" role="note">
+                <div class="kanji-reading-help-header">
+                  <strong><span class="jp-kanji-kun">●</span> Kun'yomi (訓読み) — ${isKokuji ? 'Native Japanese word (Kokuji)' : 'Native Japanese word'}</strong>
+                </div>
+                <p>${kunDescHtml}</p>
+                ${kunExHtml}
+                ${jukuExHtml}
+              </div>
+            ` : ''}
           </div>
-          <div class="kanji-reading-row">
-            <div class="kanji-reading-label-wrap">
-              <span class="kanji-reading-label jp-kanji-on">On'yomi</span>
-              <button type="button"
-                      class="kanji-reading-help-btn ${activeReadingHelp === 'on' ? 'is-active' : ''}"
-                      data-reading-help="on"
-                      title="What is On'yomi?"
-                      aria-label="What is On'yomi?"
-                      aria-expanded="${activeReadingHelp === 'on' ? 'true' : 'false'}">?</button>
+
+          <div class="kanji-reading-tile ${openOnHelp ? 'is-expanded' : ''}">
+            <div class="kanji-reading-row kanji-reading-tile-header"
+                 role="button"
+                 tabindex="0"
+                 data-reading-help="on"
+                 aria-expanded="${openOnHelp ? 'true' : 'false'}"
+                 aria-label="Toggle On'yomi explanation">
+              <div class="kanji-reading-label-wrap">
+                <span class="kanji-reading-label jp-kanji-on">On'yomi</span>
+              </div>
+              <div class="kanji-reading-list">${formatReadingsHtml(item.on, item.or, { showAll: expandOn, kind: 'on', item })}</div>
+              <span class="kanji-reading-chevron" aria-hidden="true">${chevronSvg}</span>
             </div>
-            <div class="kanji-reading-list">${formatReadingsHtml(item.on, item.or, { showAll: expandOn, kind: 'on', item })}</div>
+            ${openOnHelp ? `
+              <div class="kanji-reading-tile-body" role="note">
+                <div class="kanji-reading-help-header">
+                  <strong><span class="jp-kanji-on">●</span> On'yomi (音読み) — Chinese-origin</strong>
+                </div>
+                <p>${onDescHtml}</p>
+                ${onExHtml}
+                ${jukuExHtml}
+              </div>
+            ` : ''}
           </div>
-          ${helpBoxHtml}
         </div>
 
         <div class="kanji-modal-chinese">
@@ -596,19 +605,28 @@ function openKanjiDetailModal(item, options = {}) {
       });
     });
 
-    overlay.querySelectorAll('[data-reading-help]').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const kind = btn.getAttribute('data-reading-help');
-        activeReadingHelp = activeReadingHelp === kind ? null : kind;
+    overlay.querySelectorAll('[data-reading-help]').forEach(row => {
+      const toggleHelp = () => {
+        const kind = row.getAttribute('data-reading-help');
+        if (kind === 'kun') openKunHelp = !openKunHelp;
+        if (kind === 'on') openOnHelp = !openOnHelp;
         renderModalContent();
+        refreshReadingTooltips();
+      };
+      row.addEventListener('click', (e) => {
+        if (e.target.closest('.kanji-reading-chip, .kanji-reading-more-btn')) return;
+        const sel = window.getSelection();
+        if (sel && sel.toString().trim().length > 0) return;
+        e.stopPropagation();
+        toggleHelp();
       });
-    });
-
-    overlay.querySelector('#kanji-reading-help-close')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      activeReadingHelp = null;
-      renderModalContent();
+      row.addEventListener('keydown', (e) => {
+        if (e.target !== row) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleHelp();
+        }
+      });
     });
 
     overlay.querySelectorAll('[data-expand-readings]').forEach(btn => {
