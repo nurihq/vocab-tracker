@@ -1,7 +1,7 @@
-import { escapeHtml } from '../languages.js?v=20261221_kanji_change_deck';
-import { copyToClipboard, showCopiedTooltip, speakText, shouldColorJapanese } from '../api.js?v=20261221_kanji_change_deck';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_change_deck';
-import { navigate } from '../app.js?v=20261221_kanji_change_deck';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_card_polish';
+import { copyToClipboard, showCopiedTooltip, speakText, shouldColorJapanese } from '../api.js?v=20261221_kanji_card_polish';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_card_polish';
+import { navigate } from '../app.js?v=20261221_kanji_card_polish';
 
 // Complete Hiragana -> Romaji table (basic, dakuten, handakuten, small kana)
 const HIRAGANA_ROMAJI = {
@@ -69,7 +69,7 @@ let readingTypesCache = null;
 export async function ensureJapaneseReadingTypesLoaded() {
   if (readingTypesCache) return readingTypesCache;
   if (!readingTypesPromise) {
-    readingTypesPromise = import('../scripts/data/japanese-reading-types.js?v=20261221_kanji_change_deck').then((mod) => {
+    readingTypesPromise = import('../scripts/data/japanese-reading-types.js?v=20261221_kanji_card_polish').then((mod) => {
       readingTypesCache = {
         onOnly: mod.ON_ONLY_KANJI || new Set(),
         kunOnly: mod.KUN_ONLY_KANJI || new Set(),
@@ -178,7 +178,7 @@ export function formatJapaneseStudyTextHtml(text, colorEnabled = null, dictOverr
 async function loadKanjiLookup() {
   if (kanjiLookupCache) return kanjiLookupCache;
   if (!kanjiLookupPromise) {
-    kanjiLookupPromise = import('../scripts/data/kanji-data.js?v=20261221_kanji_change_deck').then((mod) => {
+    kanjiLookupPromise = import('../scripts/data/kanji-data.js?v=20261221_kanji_card_polish').then((mod) => {
       const byChar = new Map();
       for (const item of (mod.KANJI_LIST || [])) {
         byChar.set(item.k, item);

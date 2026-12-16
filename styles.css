@@ -6626,9 +6626,10 @@ body.is-script-practice-route .main-content {
 
 .kanji-modal-hero {
   display: flex;
-  gap: 1.15rem;
+  gap: 1rem;
   align-items: center;
   flex-wrap: nowrap;
+  padding-right: 2.35rem;
   padding-bottom: 1rem;
   border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
 }
@@ -6681,7 +6682,89 @@ body.is-script-practice-route .main-content {
   align-items: flex-start;
   justify-content: center;
   gap: 0.5rem;
-  padding-right: 2.25rem;
+}
+
+.kanji-learned-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.78rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-color);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  user-select: none;
+  align-self: flex-start;
+  margin-top: 0.15rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.12s ease;
+}
+
+.kanji-learned-toggle:hover {
+  border-color: rgba(16, 185, 129, 0.55);
+  color: var(--text-primary);
+}
+
+.kanji-learned-toggle:active {
+  transform: scale(0.98);
+}
+
+.kanji-learned-checkbox {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.kanji-learned-box {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  border: 1.5px solid var(--text-muted);
+  background: transparent;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.kanji-learned-box svg {
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.kanji-learned-toggle.is-learned {
+  border-color: rgba(16, 185, 129, 0.65);
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+
+.kanji-learned-toggle.is-learned .kanji-learned-box {
+  background: #10b981;
+  border-color: #10b981;
+}
+
+.kanji-learned-toggle.is-learned .kanji-learned-box svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+[data-theme="dark"] .kanji-learned-toggle.is-learned {
+  border-color: rgba(52, 211, 153, 0.6);
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+}
+
+.kanji-learned-toggle:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .kanji-modal-meaning {
@@ -6717,16 +6800,28 @@ body.is-script-practice-route .main-content {
   animation: speakerPulse 0.9s ease-in-out infinite;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 520px) {
+  .kanji-modal-hero {
+    flex-wrap: wrap;
+    padding-right: 2rem;
+    gap: 0.8rem;
+  }
+
   .kanji-modal-glyph-wrap {
-    width: 88px;
-    height: 88px;
+    width: 84px;
+    height: 84px;
     border-radius: 15px;
     padding: 0.35rem;
   }
 
   .kanji-modal-glyph {
-    font-size: 3.35rem;
+    font-size: 3.2rem;
+  }
+
+  .kanji-learned-toggle {
+    padding: 0.4rem 0.68rem;
+    font-size: 0.78rem;
+    margin-top: 0;
   }
 }
 
@@ -7082,26 +7177,54 @@ body.is-script-practice-route .main-content {
   border: 1px solid rgba(59, 130, 246, 0.28);
 }
 
-.kanji-modal-move-row {
+.kanji-modal-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-top: 1rem;
+  margin-top: 1.1rem;
+  padding-top: 0.95rem;
+  border-top: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
   flex-wrap: wrap;
 }
 
-.kanji-move-label {
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--text-secondary);
+.kanji-modal-deck-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: nowrap;
 }
 
-.kanji-modal-actions {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-  gap: 0.6rem;
-  margin-top: 1.15rem;
+.kanji-move-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.kanji-deck-select {
+  width: auto !important;
+  min-width: 0;
+  max-width: 175px;
+  padding: 0.42rem 1.85rem 0.42rem 0.65rem !important;
+  font-size: 0.82rem !important;
+  border-radius: 10px !important;
+}
+
+.kanji-practice-cta {
+  white-space: nowrap;
+  padding: 0.55rem 1.05rem;
+}
+
+@media (max-width: 480px) {
+  .kanji-modal-footer {
+    gap: 0.65rem;
+  }
+
+  .kanji-practice-cta {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 /* Flashcards & Stroke Practice */

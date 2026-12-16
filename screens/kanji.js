@@ -1,9 +1,9 @@
-import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_change_deck';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_change_deck';
-import { navigate, navigateBack } from '../app.js?v=20261221_kanji_change_deck';
-import { escapeHtml } from '../languages.js?v=20261221_kanji_change_deck';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_change_deck';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_change_deck';
+import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_card_polish';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_card_polish';
+import { navigate, navigateBack } from '../app.js?v=20261221_kanji_card_polish';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_card_polish';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_card_polish';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_card_polish';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -386,6 +386,16 @@ function openKanjiDetailModal(item, options = {}) {
               </button>
             </div>
           </div>
+
+          <label class="kanji-learned-toggle ${isLearned ? 'is-learned' : ''}" for="kanji-modal-toggle-learned" title="${isLearned ? 'Unmark as learned' : 'Mark as learned'}">
+            <input type="checkbox" id="kanji-modal-toggle-learned" class="kanji-learned-checkbox" ${isLearned ? 'checked' : ''} />
+            <span class="kanji-learned-box" aria-hidden="true">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </span>
+            <span class="kanji-learned-label">Learned</span>
+          </label>
         </div>
 
         <div class="kanji-modal-readings">
@@ -431,24 +441,18 @@ function openKanjiDetailModal(item, options = {}) {
           ` : ''}
         </div>
 
-        <div class="kanji-modal-move-row">
-          <label for="kanji-modal-deck-select" class="kanji-move-label">Change Deck:</label>
-          <select id="kanji-modal-deck-select" class="move-select" style="flex: 1;">
-            ${KANJI_DECKS.map(d => `
-              <option value="${d.id}" ${d.id === activeDeckId ? 'selected' : ''}>${d.icon} ${d.name}</option>
-            `).join('')}
-          </select>
-        </div>
+        <div class="kanji-modal-footer">
+          <div class="kanji-modal-deck-control">
+            <label for="kanji-modal-deck-select" class="kanji-move-label">Change Deck</label>
+            <select id="kanji-modal-deck-select" class="move-select kanji-deck-select">
+              ${KANJI_DECKS.map(d => `
+                <option value="${d.id}" ${d.id === activeDeckId ? 'selected' : ''}>${d.icon} ${d.name}</option>
+              `).join('')}
+            </select>
+          </div>
 
-        <div class="kanji-modal-actions">
-          <button type="button" class="btn ${isLearned ? 'btn-secondary' : 'btn-primary'}" id="kanji-modal-toggle-learned">
-            ${isLearned ? '↺ Unmark Learned' : '✓ Mark as Learned'}
-          </button>
-          <button type="button" class="btn btn-primary" id="kanji-modal-practice-btn">
+          <button type="button" class="btn btn-primary kanji-practice-cta" id="kanji-modal-practice-btn">
             ✍️ Practice Strokes
-          </button>
-          <button type="button" class="btn btn-secondary" id="kanji-modal-study-btn">
-            🃏 Study Deck (Flippy)
           </button>
         </div>
       </div>
@@ -505,14 +509,13 @@ function openKanjiDetailModal(item, options = {}) {
       });
     });
 
-    overlay.querySelector('#kanji-modal-toggle-learned')?.addEventListener('click', () => {
+    overlay.querySelector('#kanji-modal-toggle-learned')?.addEventListener('change', (e) => {
       learnedMap = loadKanjiLearned();
-      if (learnedMap[item.k]) {
-        delete learnedMap[item.k];
-        isLearned = false;
-      } else {
+      isLearned = Boolean(e.target.checked);
+      if (isLearned) {
         learnedMap[item.k] = true;
-        isLearned = true;
+      } else {
+        delete learnedMap[item.k];
       }
       saveKanjiLearned(learnedMap);
       trackEvent('toggle_kanji_learned', { kanji: item.k, learned: isLearned });
@@ -543,22 +546,6 @@ function openKanjiDetailModal(item, options = {}) {
       } catch (e) {}
       closeModal();
       navigate(`/scripts/japanese/kanji/${targetDeck}/practice?char=${encodeURIComponent(item.k)}`);
-    });
-
-    overlay.querySelector('#kanji-modal-study-btn')?.addEventListener('click', () => {
-      const targetDeck = currentDeckId || activeDeckId;
-      try {
-        sessionStorage.setItem('kanji_modal_return_state', JSON.stringify({
-          route: originRoute,
-          kanji: item.k,
-          deckId: targetDeck,
-          searchQuery: originSearchQuery || '',
-          timestamp: Date.now()
-        }));
-        sessionStorage.setItem('kanji_sub_return_route', originRoute);
-      } catch (e) {}
-      closeModal();
-      navigate(`/scripts/japanese/kanji/${targetDeck}/study`);
     });
   }
 
