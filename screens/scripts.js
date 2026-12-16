@@ -1,6 +1,6 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_kun_word';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_kun_word';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_kun_word';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_chinese_meanings';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_chinese_meanings';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_chinese_meanings';
 
 const SCRIPT_LANGUAGES = [
   { code: 'ja', href: '/scripts/japanese', defaultName: 'Japanese', defaultNative: '日本語', defaultFlag: '🇯🇵' },

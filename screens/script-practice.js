@@ -1,16 +1,16 @@
-import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_kun_word';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_kun_word';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261221_kanji_kun_word';
+import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_chinese_meanings';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_chinese_meanings';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261221_kanji_chinese_meanings';
 const SCRIPT_PRACTICE_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_kanji_kun_word'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_kanji_kun_word'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_kanji_kun_word'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261221_kanji_kun_word'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_kanji_kun_word'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261221_kanji_kun_word'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_kanji_kun_word'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261221_kanji_kun_word'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_kanji_kun_word')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_kanji_chinese_meanings'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_kanji_chinese_meanings'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_kanji_chinese_meanings'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261221_kanji_chinese_meanings'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_kanji_chinese_meanings'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261221_kanji_chinese_meanings'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_kanji_chinese_meanings'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261221_kanji_chinese_meanings'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_kanji_chinese_meanings')
 };
 const loadedPracticeData = new Map();
 

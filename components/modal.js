@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261221_kanji_kun_word';
+import { t } from '../i18n.js?v=20261221_kanji_chinese_meanings';
 
 export const Modal = {
   activeOverlay: null,

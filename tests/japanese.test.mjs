@@ -26,10 +26,10 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } = await import('../components/japanese-word-modal.js?v=20261221_kanji_kun_word');
-const { Navbar } = await import('../components/navbar.js?v=20261221_kanji_kun_word');
-const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261221_kanji_kun_word');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_kanji_kun_word');
+const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } = await import('../components/japanese-word-modal.js?v=20261221_kanji_chinese_meanings');
+const { Navbar } = await import('../components/navbar.js?v=20261221_kanji_chinese_meanings');
+const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261221_kanji_chinese_meanings');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_kanji_chinese_meanings');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -221,9 +221,10 @@ test('8. Japanese Kanji On/Kun coloring classifies compounds, exceptions, jukuji
   assert.equal(ka.je?.[0], '果物');
 });
 
-test('9. Kanji reading glosses provide distinct meanings for kun readings across Joyo kanji', async () => {
-  const { KANJI_READING_GLOSSES } = await import('../scripts/data/kanji-reading-glosses.js');
+test('9. Kanji reading glosses provide distinct meanings for kun readings and Old/Modern Chinese across Joyo kanji', async () => {
+  const { KANJI_READING_GLOSSES, KANJI_CHINESE_MEANINGS } = await import('../scripts/data/kanji-reading-glosses.js');
   assert.ok(Object.keys(KANJI_READING_GLOSSES).length >= 1600, 'Should cover Joyo kanji with kun readings');
+  assert.equal(Object.keys(KANJI_CHINESE_MEANINGS).length, 2127, 'Should cover all 2,127 non-kokuji Joyo kanji');
 
   assert.match(KANJI_READING_GLOSSES['果'].k['はて'], /end/i);
   assert.match(KANJI_READING_GLOSSES['果'].k['はたす'], /accomplish|achieve/i);
@@ -235,6 +236,19 @@ test('9. Kanji reading glosses provide distinct meanings for kun readings across
   assert.match(KANJI_READING_GLOSSES['上'].k['あげる'], /raise/i);
   assert.match(KANJI_READING_GLOSSES['上'].k['あがる'], /rise/i);
   assert.match(KANJI_READING_GLOSSES['上'].k['うえ'], /above/i);
+
+  // Old vs Modern Chinese meanings
+  assert.match(KANJI_CHINESE_MEANINGS['走'][0], /run/i);
+  assert.match(KANJI_CHINESE_MEANINGS['走'][1], /walk/i);
+  assert.match(KANJI_CHINESE_MEANINGS['湯'][0], /hot/i);
+  assert.match(KANJI_CHINESE_MEANINGS['湯'][1], /soup/i);
+  assert.match(KANJI_CHINESE_MEANINGS['車'][0], /chariot/i);
+  assert.match(KANJI_CHINESE_MEANINGS['車'][1], /car|vehicle/i);
+  assert.match(KANJI_CHINESE_MEANINGS['本'][0], /trunk/i);
+  assert.match(KANJI_CHINESE_MEANINGS['本'][1], /root|origin/i);
+  assert.ok(KANJI_CHINESE_MEANINGS['気'] && KANJI_CHINESE_MEANINGS['駅'] && KANJI_CHINESE_MEANINGS['仏']);
+  assert.equal(KANJI_CHINESE_MEANINGS['働'], undefined, 'Kokuji should not have Chinese meanings');
+  assert.equal(KANJI_CHINESE_MEANINGS['畑'], undefined, 'Kokuji should not have Chinese meanings');
 });
 
 test('10. Kokuji (Japan-coined kanji) are classified as j and rendered in blue', async () => {
