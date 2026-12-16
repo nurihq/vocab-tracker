@@ -1,6 +1,6 @@
-import { escapeHtml, formatStudyTextHtml, parseKhmerWordTokens } from '../languages.js?v=20261221_kanji_card_polish';
-import { copyToClipboard, showCopiedTooltip, speakKhmer } from '../api.js?v=20261221_kanji_card_polish';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_card_polish';
+import { escapeHtml, formatStudyTextHtml, parseKhmerWordTokens } from '../languages.js?v=20261221_kanji_label_colors';
+import { copyToClipboard, showCopiedTooltip, speakKhmer } from '../api.js?v=20261221_kanji_label_colors';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_label_colors';
 
 export function getKhmerTokenSpeakText(tok) {
   if (!tok) return '';

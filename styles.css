@@ -6903,6 +6903,22 @@ body.is-script-practice-route .main-content {
   color: var(--text-secondary);
 }
 
+.kanji-reading-label.jp-kanji-kun {
+  color: #166534;
+}
+
+.kanji-reading-label.jp-kanji-on {
+  color: #c62828;
+}
+
+[data-theme="dark"] .kanji-reading-label.jp-kanji-kun {
+  color: #4ade80;
+}
+
+[data-theme="dark"] .kanji-reading-label.jp-kanji-on {
+  color: #f87171;
+}
+
 .kanji-reading-help-btn {
   width: 18px;
   height: 18px;

@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261221_kanji_card_polish';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_card_polish';
-import { Auth, Api } from '../api.js?v=20261221_kanji_card_polish';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_card_polish';
-import { navigate } from '../app.js?v=20261221_kanji_card_polish';
+import { CONFIG } from '../config.js?v=20261221_kanji_label_colors';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_label_colors';
+import { Auth, Api } from '../api.js?v=20261221_kanji_label_colors';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_label_colors';
+import { navigate } from '../app.js?v=20261221_kanji_label_colors';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();

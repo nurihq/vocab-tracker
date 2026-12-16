@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261221_kanji_card_polish';
-import { getI18nBaseLang } from './i18n.js?v=20261221_kanji_card_polish';
+import { CONFIG } from './config.js?v=20261221_kanji_label_colors';
+import { getI18nBaseLang } from './i18n.js?v=20261221_kanji_label_colors';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;

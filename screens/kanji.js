@@ -1,9 +1,9 @@
-import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_card_polish';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_card_polish';
-import { navigate, navigateBack } from '../app.js?v=20261221_kanji_card_polish';
-import { escapeHtml } from '../languages.js?v=20261221_kanji_card_polish';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_card_polish';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_card_polish';
+import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_label_colors';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_label_colors';
+import { navigate, navigateBack } from '../app.js?v=20261221_kanji_label_colors';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_label_colors';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_label_colors';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_label_colors';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -406,7 +406,7 @@ function openKanjiDetailModal(item, options = {}) {
           </div>
           <div class="kanji-reading-row">
             <div class="kanji-reading-label-wrap">
-              <span class="kanji-reading-label">Kun'yomi</span>
+              <span class="kanji-reading-label jp-kanji-kun">Kun'yomi</span>
               <button type="button"
                       class="kanji-reading-help-btn ${activeReadingHelp === 'kun' ? 'is-active' : ''}"
                       data-reading-help="kun"
@@ -418,7 +418,7 @@ function openKanjiDetailModal(item, options = {}) {
           </div>
           <div class="kanji-reading-row">
             <div class="kanji-reading-label-wrap">
-              <span class="kanji-reading-label">On'yomi</span>
+              <span class="kanji-reading-label jp-kanji-on">On'yomi</span>
               <button type="button"
                       class="kanji-reading-help-btn ${activeReadingHelp === 'on' ? 'is-active' : ''}"
                       data-reading-help="on"

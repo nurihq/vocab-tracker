@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_card_polish';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_card_polish';
-import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20261221_kanji_card_polish';
-import { Modal } from '../components/modal.js?v=20261221_kanji_card_polish';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_card_polish';
-import { navigate } from '../app.js?v=20261221_kanji_card_polish';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261221_kanji_card_polish';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_label_colors';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_label_colors';
+import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20261221_kanji_label_colors';
+import { Modal } from '../components/modal.js?v=20261221_kanji_label_colors';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_label_colors';
+import { navigate } from '../app.js?v=20261221_kanji_label_colors';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261221_kanji_label_colors';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;
