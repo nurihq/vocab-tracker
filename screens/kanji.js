@@ -1,9 +1,9 @@
-import { autoTranslateUi } from '../i18n.js?v=20261221_jp_kanji_colors';
-import { trackEvent } from '../analytics.js?v=20261221_jp_kanji_colors';
-import { navigate, navigateBack } from '../app.js?v=20261221_jp_kanji_colors';
-import { escapeHtml } from '../languages.js?v=20261221_jp_kanji_colors';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_jp_kanji_colors';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_jp_kanji_colors';
+import { autoTranslateUi } from '../i18n.js?v=20261221_dedup_readings';
+import { trackEvent } from '../analytics.js?v=20261221_dedup_readings';
+import { navigate, navigateBack } from '../app.js?v=20261221_dedup_readings';
+import { escapeHtml } from '../languages.js?v=20261221_dedup_readings';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_dedup_readings';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_dedup_readings';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -170,17 +170,41 @@ function getPreferredReadingInfo(item) {
   return { raw, display, clean, romaji, type };
 }
 
+function dedupeReadingEntries(readings = [], tierStr = '') {
+  const bySpeak = new Map();
+  readings.forEach((r, idx) => {
+    const speak = r.replace(/\./g, '').replace(/-/g, '');
+    if (!speak) return;
+    const tier = getReadingTier(tierStr, idx);
+    const isAffix = r.startsWith('-') || r.endsWith('-');
+    const existing = bySpeak.get(speak);
+    if (!existing) {
+      bySpeak.set(speak, {
+        raw: r,
+        display: r.replace(/\./g, '·'),
+        speak,
+        rom: hiraganaToRomaji(r),
+        tier,
+        isAffix
+      });
+    } else {
+      if (tier > existing.tier) existing.tier = tier;
+      // Prefer a non-affix display form if the earlier entry was hyphenated
+      if (existing.isAffix && !isAffix) {
+        existing.raw = r;
+        existing.display = r.replace(/\./g, '·');
+        existing.isAffix = false;
+      }
+    }
+  });
+  return Array.from(bySpeak.values());
+}
+
 function formatReadingsHtml(readings = [], tierStr = '', options = {}) {
   const { showAll = false, kind = 'kun' } = options;
   if (!readings || readings.length === 0) return '<span class="kanji-reading-empty">—</span>';
 
-  const entries = readings.map((r, idx) => ({
-    raw: r,
-    display: r.replace(/\./g, '·'),
-    speak: r.replace(/\./g, '').replace(/-/g, ''),
-    rom: hiraganaToRomaji(r),
-    tier: getReadingTier(tierStr, idx)
-  }));
+  const entries = dedupeReadingEntries(readings, tierStr);
 
   let visible = entries;
   let hiddenCount = 0;
@@ -217,7 +241,7 @@ function formatReadingsHtml(readings = [], tierStr = '', options = {}) {
 
 function formatReadingsInline(readings = []) {
   if (!readings || readings.length === 0) return '';
-  return readings.slice(0, 3).map(r => `${r.replace(/\./g, '·')} (${hiraganaToRomaji(r)})`).join(' · ');
+  return dedupeReadingEntries(readings).slice(0, 3).map(e => `${e.display} (${e.rom})`).join(' · ');
 }
 
 function getPreferredSpeechText(item) {

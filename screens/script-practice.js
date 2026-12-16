@@ -1,16 +1,16 @@
-import { autoTranslateUi } from '../i18n.js?v=20261221_jp_kanji_colors';
-import { trackEvent } from '../analytics.js?v=20261221_jp_kanji_colors';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261221_jp_kanji_colors';
+import { autoTranslateUi } from '../i18n.js?v=20261221_dedup_readings';
+import { trackEvent } from '../analytics.js?v=20261221_dedup_readings';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261221_dedup_readings';
 const SCRIPT_PRACTICE_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_jp_kanji_colors'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_jp_kanji_colors'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_jp_kanji_colors'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261221_jp_kanji_colors'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_jp_kanji_colors'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261221_jp_kanji_colors'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_jp_kanji_colors'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261221_jp_kanji_colors'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_jp_kanji_colors')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_dedup_readings'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_dedup_readings'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_dedup_readings'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261221_dedup_readings'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_dedup_readings'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261221_dedup_readings'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_dedup_readings'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261221_dedup_readings'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_dedup_readings')
 };
 const loadedPracticeData = new Map();
 
