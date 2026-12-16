@@ -26,9 +26,9 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens } = await import('../components/japanese-word-modal.js?v=20261221_kanji_readings');
-const { Navbar } = await import('../components/navbar.js?v=20261221_kanji_readings');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_kanji_readings');
+const { hasJapaneseScript, parseJapaneseWordTokens } = await import('../components/japanese-word-modal.js?v=20261221_nav_back_shortcut');
+const { Navbar } = await import('../components/navbar.js?v=20261221_nav_back_shortcut');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_nav_back_shortcut');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -99,36 +99,51 @@ test('4. parseJapaneseWordTokens respects user-moved Kanji decks and falls back 
   ls.clear();
 });
 
-test('5. Navbar back button on Kanji practice/study returns to exact origin route', () => {
+test('5. Navbar shows generic Back button on left and Japanese shortcut on right for Japanese script subpages', () => {
   const nav = new Navbar();
   ss.clear();
 
+  assert.equal(nav.getNavBackInfo('#/'), null);
+  assert.equal(nav.getNavRightShortcut('#/'), null);
+
   // Default fallback when opened directly
   assert.deepEqual(nav.getNavBackInfo('#/scripts/japanese/kanji/grade2/practice?char=食'), {
-    label: 'Deck',
-    target: '/scripts/japanese/kanji/grade2'
-  });
-
-  // Entered from Kanji Deck
-  ss.set('kanji_sub_return_route', '/scripts/japanese/kanji/grade2');
-  assert.deepEqual(nav.getNavBackInfo('#/scripts/japanese/kanji/grade2/practice'), {
-    label: 'Deck',
+    label: 'Back',
     target: '/scripts/japanese/kanji/grade2'
   });
 
   // Entered from Kanji Hub search
   ss.set('kanji_sub_return_route', '/scripts/japanese/kanji');
   assert.deepEqual(nav.getNavBackInfo('#/scripts/japanese/kanji/grade2/practice'), {
-    label: 'Kanji',
+    label: 'Back',
     target: '/scripts/japanese/kanji'
   });
 
   // Entered from Kanji Flashcards
   ss.set('kanji_sub_return_route', '/scripts/japanese/kanji/grade2/study');
   assert.deepEqual(nav.getNavBackInfo('#/scripts/japanese/kanji/grade2/practice'), {
-    label: 'Flashcards',
+    label: 'Back',
     target: '/scripts/japanese/kanji/grade2/study'
   });
+
+  // Right-side Japanese Scripts shortcut appears on Hiragana, Katakana, Kanji, and Kanji subpages
+  for (const r of [
+    '#/scripts/japanese/hiragana',
+    '#/scripts/japanese/katakana',
+    '#/scripts/japanese/kanji',
+    '#/scripts/japanese/kanji/grade2',
+    '#/scripts/japanese/kanji/grade2/practice'
+  ]) {
+    assert.deepEqual(nav.getNavRightShortcut(r), {
+      href: '/scripts/japanese',
+      icon: '🇯🇵',
+      label: 'Japanese',
+      title: 'Japanese Scripts'
+    });
+  }
+
+  // Not shown on the Japanese Scripts landing page itself
+  assert.equal(nav.getNavRightShortcut('#/scripts/japanese'), null);
 
   ss.clear();
 });

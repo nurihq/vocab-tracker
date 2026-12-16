@@ -1,9 +1,9 @@
-import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_readings';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_readings';
-import { navigate } from '../app.js?v=20261221_kanji_readings';
-import { escapeHtml } from '../languages.js?v=20261221_kanji_readings';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_readings';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_readings';
+import { autoTranslateUi } from '../i18n.js?v=20261221_nav_back_shortcut';
+import { trackEvent } from '../analytics.js?v=20261221_nav_back_shortcut';
+import { navigate, navigateBack } from '../app.js?v=20261221_nav_back_shortcut';
+import { escapeHtml } from '../languages.js?v=20261221_nav_back_shortcut';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_nav_back_shortcut';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_nav_back_shortcut';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -941,7 +941,7 @@ export function renderKanjiDeckScreen(container, deckId = 'grade1') {
     container.querySelector('#kanji-locator-back-btn')?.addEventListener('click', () => {
       const target = locatorReturnRoute;
       clearKanjiHighlight(true);
-      if (target) navigate(target);
+      if (target) navigateBack(target);
     });
 
     container.querySelector('#kanji-locator-dismiss-btn')?.addEventListener('click', () => {

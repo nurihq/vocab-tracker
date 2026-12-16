@@ -1,8 +1,8 @@
-import { LANGUAGES } from '../languages.js?v=20261221_kanji_readings';
-import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_readings';
-import { Auth, Api } from '../api.js?v=20261221_kanji_readings';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_readings';
-import { navigate, navigateBack } from '../app.js?v=20261221_kanji_readings';
+import { LANGUAGES } from '../languages.js?v=20261221_nav_back_shortcut';
+import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_nav_back_shortcut';
+import { Auth, Api } from '../api.js?v=20261221_nav_back_shortcut';
+import { trackEvent } from '../analytics.js?v=20261221_nav_back_shortcut';
+import { navigate, navigateBack } from '../app.js?v=20261221_nav_back_shortcut';
 
 export class Navbar {
   constructor(onBaseLangChange, onThemeChange, onSignOut) {
@@ -15,189 +15,104 @@ export class Navbar {
 
   getNavBackInfo(route) {
     const cleanRoute = (route || '').replace(/^#/, '').split('?')[0].replace(/\/+$/, '') || '/';
+    if (cleanRoute === '/' || cleanRoute === '') return null;
+
+    const backLabel = t('back') || 'Back';
 
     const studyMatch = cleanRoute.match(/^\/languages\/([^/]+)\/decks\/([^/]+)\/study$/);
     if (studyMatch) {
-      return {
-        label: t('deck'),
-        target: `#/languages/${studyMatch[1]}/decks/${studyMatch[2]}`
-      };
+      return { label: backLabel, target: `#/languages/${studyMatch[1]}/decks/${studyMatch[2]}` };
     }
 
     const deckWordsMatch = cleanRoute.match(/^\/languages\/([^/]+)\/decks\/([^/]+)$/);
     if (deckWordsMatch) {
-      return {
-        label: t('decks'),
-        target: `#/languages/${deckWordsMatch[1]}/decks`
-      };
+      return { label: backLabel, target: `#/languages/${deckWordsMatch[1]}/decks` };
     }
 
     const decksMatch = cleanRoute.match(/^\/languages\/([^/]+)\/decks$/);
     if (decksMatch) {
       const fromHome = sessionStorage.getItem('vocab_decks_back_source') === 'home';
-      if (fromHome) {
-        return {
-          label: t('home'),
-          target: '#/'
-        };
-      }
-      return {
-        label: t('languages'),
-        target: '#/languages'
-      };
+      return { label: backLabel, target: fromHome ? '#/' : '#/languages' };
     }
 
-    if (cleanRoute === '/languages') {
-      return {
-        label: t('home'),
-        target: '#/'
-      };
-    }
-
-    if (cleanRoute === '/signin') {
-      return {
-        label: t('home'),
-        target: '#/'
-      };
-    }
-
-    if (cleanRoute === '/about') {
-      return {
-        label: t('home'),
-        target: '#/'
-      };
+    if (cleanRoute === '/languages' || cleanRoute === '/signin' || cleanRoute === '/about' || cleanRoute === '/scripts') {
+      return { label: backLabel, target: '#/' };
     }
 
     if (cleanRoute === '/blog') {
-      return {
-        label: t('about') || 'About',
-        target: '#/about'
-      };
+      return { label: backLabel, target: '#/about' };
     }
 
     if (cleanRoute.startsWith('/blog/')) {
-      return {
-        label: 'Blog',
-        target: '/blog'
-      };
-    }
-
-    if (cleanRoute === '/scripts') {
-      return {
-        label: t('home'),
-        target: '#/'
-      };
+      return { label: backLabel, target: '/blog' };
     }
 
     const scriptPracticeBackMap = {
-      '/scripts/khmer/practice': { label: 'Khmer', target: '/scripts/khmer' },
-      '/scripts/thai/practice': { label: 'Thai', target: '/scripts/thai' },
-      '/scripts/vietnamese/practice': { label: 'Vietnamese', target: '/scripts/vietnamese' },
-      '/scripts/korean/practice': { label: 'Korean', target: '/scripts/korean' },
-      '/scripts/arabic/practice': { label: 'Arabic', target: '/scripts/arabic' },
-      '/scripts/russian/practice': { label: 'Russian', target: '/scripts/russian' },
-      '/scripts/georgian/practice': { label: 'Georgian', target: '/scripts/georgian' }
+      '/scripts/khmer/practice': '/scripts/khmer',
+      '/scripts/thai/practice': '/scripts/thai',
+      '/scripts/vietnamese/practice': '/scripts/vietnamese',
+      '/scripts/korean/practice': '/scripts/korean',
+      '/scripts/arabic/practice': '/scripts/arabic',
+      '/scripts/russian/practice': '/scripts/russian',
+      '/scripts/georgian/practice': '/scripts/georgian',
+      '/scripts/japanese/hiragana/practice': '/scripts/japanese/hiragana',
+      '/scripts/japanese/katakana/practice': '/scripts/japanese/katakana'
     };
     if (scriptPracticeBackMap[cleanRoute]) {
-      return scriptPracticeBackMap[cleanRoute];
-    }
-
-    if (cleanRoute === '/scripts/japanese/hiragana/practice') {
-      return {
-        label: 'Hiragana',
-        target: '/scripts/japanese/hiragana'
-      };
-    }
-
-    if (cleanRoute === '/scripts/japanese/katakana/practice') {
-      return {
-        label: 'Katakana',
-        target: '/scripts/japanese/katakana'
-      };
+      return { label: backLabel, target: scriptPracticeBackMap[cleanRoute] };
     }
 
     if (cleanRoute === '/scripts/japanese/hiragana' || cleanRoute === '/scripts/japanese/katakana' || cleanRoute === '/scripts/japanese/kanji') {
-      return {
-        label: 'Japanese',
-        target: '/scripts/japanese'
-      };
+      return { label: backLabel, target: '/scripts/japanese' };
     }
 
     const kanjiSubMatch = cleanRoute.match(/^\/scripts\/japanese\/kanji\/([^/]+)\/(study|practice)$/);
     if (kanjiSubMatch) {
       const subReturn = sessionStorage.getItem('kanji_sub_return_route');
-      if (subReturn && subReturn !== cleanRoute) {
-        const cleanSub = subReturn.replace(/^#/, '').split('?')[0].replace(/\/+$/, '');
-        const label = cleanSub === '/scripts/japanese/kanji'
-          ? 'Kanji'
-          : /\/study$/.test(cleanSub)
-          ? 'Flashcards'
-          : /^\/scripts\/japanese\/kanji\/[^/]+$/.test(cleanSub)
-          ? (t('deck') || 'Deck')
-          : (t('back') || 'Back');
-        return {
-          label,
-          target: subReturn
-        };
-      }
       return {
-        label: t('deck') || 'Deck',
-        target: `/scripts/japanese/kanji/${kanjiSubMatch[1]}`
+        label: backLabel,
+        target: (subReturn && subReturn !== cleanRoute) ? subReturn : `/scripts/japanese/kanji/${kanjiSubMatch[1]}`
       };
     }
 
     const kanjiDeckMatch = cleanRoute.match(/^\/scripts\/japanese\/kanji\/([^/]+)$/);
     if (kanjiDeckMatch) {
-      return {
-        label: 'Kanji',
-        target: '/scripts/japanese/kanji'
-      };
+      return { label: backLabel, target: '/scripts/japanese/kanji' };
     }
 
     if (cleanRoute === '/scripts/khmer') {
       const returnRoute = sessionStorage.getItem('khmer_kb_return_route');
-      return {
-        label: t('back') || 'Back',
-        target: returnRoute || '/scripts'
-      };
+      return { label: backLabel, target: returnRoute || '/scripts' };
     }
 
     if (cleanRoute === '/scripts/japanese') {
       const returnRoute = sessionStorage.getItem('japanese_scripts_return_route');
-      if (returnRoute) {
-        const cleanReturn = returnRoute.replace(/^#/, '').split('?')[0].replace(/\/+$/, '');
-        const label = /^\/languages\/[^/]+\/decks$/.test(cleanReturn)
-          ? (t('decks') || 'Decks')
-          : /^\/languages\/[^/]+\/decks\/[^/]+$/.test(cleanReturn)
-          ? (t('deck') || 'Deck')
-          : (t('back') || 'Back');
-        return {
-          label,
-          target: returnRoute
-        };
-      }
-      return {
-        label: t('scripts') || 'Scripts',
-        target: '/scripts'
-      };
+      return { label: backLabel, target: returnRoute || '/scripts' };
     }
 
     if (cleanRoute === '/settings') {
       const prevRoute = sessionStorage.getItem('vocab_settings_return_route');
-      return {
-        label: prevRoute && prevRoute !== '#/settings' ? (t('back') || 'Back') : t('home'),
-        target: prevRoute && prevRoute !== '#/settings' ? prevRoute : '#/'
-      };
+      return { label: backLabel, target: prevRoute && prevRoute !== '#/settings' ? prevRoute : '#/' };
     }
 
     const scriptMatch = cleanRoute.match(/^\/scripts\/([^/]+)\/?$/);
     if (scriptMatch) {
-      return {
-        label: t('scripts') || 'Scripts',
-        target: '/scripts'
-      };
+      return { label: backLabel, target: '/scripts' };
     }
 
+    return { label: backLabel, target: '#/' };
+  }
+
+  getNavRightShortcut(route) {
+    const cleanRoute = (route || '').replace(/^#/, '').split('?')[0].replace(/\/+$/, '') || '/';
+    if (cleanRoute.startsWith('/scripts/japanese/')) {
+      return {
+        href: '/scripts/japanese',
+        icon: '🇯🇵',
+        label: 'Japanese',
+        title: 'Japanese Scripts'
+      };
+    }
     return null;
   }
 
@@ -207,6 +122,7 @@ export class Navbar {
     const currentBase = getI18nBaseLang();
     const currentBaseLangObj = LANGUAGES.find(l => l.code === currentBase) || LANGUAGES[0];
     const backInfo = this.getNavBackInfo(currentRoute);
+    const rightShortcut = this.getNavRightShortcut(currentRoute);
     const cleanPath = (currentRoute || '').replace(/^#/, '').split('?')[0].replace(/\/+$/, '') || '/';
     const isHomeScreen = cleanPath === '/' || cleanPath === '';
     const isAboutScreen = cleanPath === '/about';
@@ -276,6 +192,13 @@ export class Navbar {
               </svg>
               <span class="nav-about-text">Contact Us</span>
             </button>
+          ` : ''}
+
+          ${rightShortcut ? `
+            <a href="${rightShortcut.href}" class="nav-about-btn nav-context-btn" id="nav-context-shortcut-btn" title="${rightShortcut.title}">
+              <span aria-hidden="true">${rightShortcut.icon}</span>
+              <span class="nav-context-text">${rightShortcut.label}</span>
+            </a>
           ` : ''}
 
           <div class="base-lang-wrapper" title="${t('baseLanguage')}">

@@ -1556,6 +1556,14 @@ body {
     justify-content: center;
   }
 
+  .nav-about-btn.nav-context-btn {
+    width: auto;
+    padding: 0.35rem 0.58rem;
+    gap: 0.3rem;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
   .nav-about-text {
     display: none;
   }

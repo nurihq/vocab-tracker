@@ -1,25 +1,25 @@
-import { Navbar } from './components/navbar.js?v=20261221_kanji_readings';
-import { Modal } from './components/modal.js?v=20261221_kanji_readings';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261221_kanji_readings';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261221_kanji_readings';
-import { setI18nBaseLang } from './i18n.js?v=20261221_kanji_readings';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261221_kanji_readings';
-import { trackPageView, trackEvent } from './analytics.js?v=20261221_kanji_readings';
+import { Navbar } from './components/navbar.js?v=20261221_nav_back_shortcut';
+import { Modal } from './components/modal.js?v=20261221_nav_back_shortcut';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261221_nav_back_shortcut';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261221_nav_back_shortcut';
+import { setI18nBaseLang } from './i18n.js?v=20261221_nav_back_shortcut';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261221_nav_back_shortcut';
+import { trackPageView, trackEvent } from './analytics.js?v=20261221_nav_back_shortcut';
 
 const SCREEN_LOADERS = {
-  home: () => import('./screens/home.js?v=20261221_kanji_readings'),
-  signin: () => import('./screens/signin.js?v=20261221_kanji_readings'),
-  studyLanguages: () => import('./screens/study-languages.js?v=20261221_kanji_readings'),
-  decks: () => import('./screens/decks.js?v=20261221_kanji_readings'),
-  deckWords: () => import('./screens/deck-words.js?v=20261221_kanji_readings'),
-  flashcards: () => import('./screens/flashcards.js?v=20261221_kanji_readings'),
-  about: () => import('./screens/about.js?v=20261221_kanji_readings'),
-  blog: () => import('./screens/blog.js?v=20261221_kanji_readings'),
-  scripts: () => import('./screens/scripts.js?v=20261221_kanji_readings'),
-  scriptInfo: () => import('./screens/script-info.js?v=20261221_kanji_readings'),
-  scriptPractice: () => import('./screens/script-practice.js?v=20261221_kanji_readings'),
-  kanji: () => import('./screens/kanji.js?v=20261221_kanji_readings'),
-  settings: () => import('./screens/settings.js?v=20261221_kanji_readings')
+  home: () => import('./screens/home.js?v=20261221_nav_back_shortcut'),
+  signin: () => import('./screens/signin.js?v=20261221_nav_back_shortcut'),
+  studyLanguages: () => import('./screens/study-languages.js?v=20261221_nav_back_shortcut'),
+  decks: () => import('./screens/decks.js?v=20261221_nav_back_shortcut'),
+  deckWords: () => import('./screens/deck-words.js?v=20261221_nav_back_shortcut'),
+  flashcards: () => import('./screens/flashcards.js?v=20261221_nav_back_shortcut'),
+  about: () => import('./screens/about.js?v=20261221_nav_back_shortcut'),
+  blog: () => import('./screens/blog.js?v=20261221_nav_back_shortcut'),
+  scripts: () => import('./screens/scripts.js?v=20261221_nav_back_shortcut'),
+  scriptInfo: () => import('./screens/script-info.js?v=20261221_nav_back_shortcut'),
+  scriptPractice: () => import('./screens/script-practice.js?v=20261221_nav_back_shortcut'),
+  kanji: () => import('./screens/kanji.js?v=20261221_nav_back_shortcut'),
+  settings: () => import('./screens/settings.js?v=20261221_nav_back_shortcut')
 };
 const loadedScreens = new Map();
 const pendingScreens = new Map();
@@ -110,17 +110,16 @@ export function navigate(to) {
   }
 }
 
-export function navigateBack(target) {
-  if (target) {
-    const targetPath = normalizeTargetToPath(target);
-    if (routeHistory.length >= 2 && routeHistory[routeHistory.length - 2] === targetPath) {
-      window.history.back();
-      return;
-    }
-    navigate(target);
+export function navigateBack(fallbackTarget) {
+  if (routeHistory.length >= 2) {
+    window.history.back();
     return;
   }
-  window.history.back();
+  if (fallbackTarget) {
+    navigate(fallbackTarget);
+    return;
+  }
+  navigate('#/');
 }
 
 let suppressClickUntil = 0;

@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261221_kanji_readings';
+import { t } from '../i18n.js?v=20261221_nav_back_shortcut';
 
 export const Modal = {
   activeOverlay: null,

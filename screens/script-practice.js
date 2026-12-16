@@ -1,16 +1,16 @@
-import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_readings';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_readings';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261221_kanji_readings';
+import { autoTranslateUi } from '../i18n.js?v=20261221_nav_back_shortcut';
+import { trackEvent } from '../analytics.js?v=20261221_nav_back_shortcut';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261221_nav_back_shortcut';
 const SCRIPT_PRACTICE_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_kanji_readings'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_kanji_readings'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_kanji_readings'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261221_kanji_readings'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_kanji_readings'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261221_kanji_readings'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_kanji_readings'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261221_kanji_readings'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_kanji_readings')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_nav_back_shortcut'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_nav_back_shortcut'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_nav_back_shortcut'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261221_nav_back_shortcut'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_nav_back_shortcut'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261221_nav_back_shortcut'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_nav_back_shortcut'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261221_nav_back_shortcut'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_nav_back_shortcut')
 };
 const loadedPracticeData = new Map();
 
