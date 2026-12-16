@@ -26,9 +26,9 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens } = await import('../components/japanese-word-modal.js?v=20261221_kanji_modal_ui');
-const { Navbar } = await import('../components/navbar.js?v=20261221_kanji_modal_ui');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_kanji_modal_ui');
+const { hasJapaneseScript, parseJapaneseWordTokens } = await import('../components/japanese-word-modal.js?v=20261221_kanji_readings');
+const { Navbar } = await import('../components/navbar.js?v=20261221_kanji_readings');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_kanji_readings');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -131,4 +131,37 @@ test('5. Navbar back button on Kanji practice/study returns to exact origin rout
   });
 
   ss.clear();
+});
+
+test('6. All 2,136 Joyo Kanji have valid prevalence tiers and primary reading markers', () => {
+  assert.equal(KANJI_LIST.length, 2136);
+  for (const item of KANJI_LIST) {
+    if (item.kun.length > 0) {
+      assert.equal(item.kr?.length, item.kun.length, `kr length mismatch for ${item.k}`);
+      assert.match(item.kr, /^[123]+$/, `invalid kr digits for ${item.k}`);
+    }
+    if (item.on.length > 0) {
+      assert.equal(item.or?.length, item.on.length, `or length mismatch for ${item.k}`);
+      assert.match(item.or, /^[123]+$/, `invalid or digits for ${item.k}`);
+    }
+    if (item.kun.length > 0 || item.on.length > 0) {
+      assert.ok(item.pt === 'k' || item.pt === 'o', `missing pt for ${item.k}`);
+    }
+  }
+
+  const ai = kanjiLookup.byChar.get('愛');
+  assert.equal(ai.pt, 'o');
+  assert.equal(ai.on[0], 'あい');
+  assert.equal(ai.or[0], '3');
+  assert.equal(ai.kr[0], '1');
+
+  const yama = kanjiLookup.byChar.get('山');
+  assert.equal(yama.pt, 'k');
+  assert.equal(yama.kun[0], 'やま');
+  assert.equal(yama.kr[0], '3');
+  assert.equal(yama.or[0], '3');
+
+  const hon = kanjiLookup.byChar.get('本');
+  assert.equal(hon.pt, 'o');
+  assert.equal(hon.on[0], 'ほん');
 });

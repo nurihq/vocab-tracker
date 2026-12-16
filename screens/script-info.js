@@ -1,18 +1,18 @@
-import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_modal_ui';
-import { escapeHtml } from '../languages.js?v=20261221_kanji_modal_ui';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_modal_ui';
-import { navigate } from '../app.js?v=20261221_kanji_modal_ui';
-import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261221_kanji_modal_ui';
+import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_readings';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_readings';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_readings';
+import { navigate } from '../app.js?v=20261221_kanji_readings';
+import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261221_kanji_readings';
 const SCRIPT_INFO_DATA_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_kanji_modal_ui'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_kanji_modal_ui'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_kanji_modal_ui'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261221_kanji_modal_ui'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_kanji_modal_ui'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261221_kanji_modal_ui'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_kanji_modal_ui'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261221_kanji_modal_ui'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_kanji_modal_ui')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_kanji_readings'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_kanji_readings'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_kanji_readings'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261221_kanji_readings'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_kanji_readings'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261221_kanji_readings'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_kanji_readings'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261221_kanji_readings'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_kanji_readings')
 };
 const loadedScriptInfoData = new Map();
 

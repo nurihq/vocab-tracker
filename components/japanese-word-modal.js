@@ -1,7 +1,7 @@
-import { escapeHtml } from '../languages.js?v=20261221_kanji_modal_ui';
-import { copyToClipboard, showCopiedTooltip, speakText } from '../api.js?v=20261221_kanji_modal_ui';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_modal_ui';
-import { navigate } from '../app.js?v=20261221_kanji_modal_ui';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_readings';
+import { copyToClipboard, showCopiedTooltip, speakText } from '../api.js?v=20261221_kanji_readings';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_readings';
+import { navigate } from '../app.js?v=20261221_kanji_readings';
 
 // Complete Hiragana -> Romaji table (basic, dakuten, handakuten, small kana)
 const HIRAGANA_ROMAJI = {
@@ -67,7 +67,7 @@ let kanjiLookupCache = null;
 async function loadKanjiLookup() {
   if (kanjiLookupCache) return kanjiLookupCache;
   if (!kanjiLookupPromise) {
-    kanjiLookupPromise = import('../scripts/data/kanji-data.js?v=20261221_kanji_modal_ui').then((mod) => {
+    kanjiLookupPromise = import('../scripts/data/kanji-data.js?v=20261221_kanji_readings').then((mod) => {
       const byChar = new Map();
       for (const item of (mod.KANJI_LIST || [])) {
         byChar.set(item.k, item);
@@ -98,10 +98,11 @@ function loadKanjiMoves() {
 
 function getKanjiPreferredSpeakText(item, fallbackChar) {
   if (!item) return fallbackChar;
-  const kun = (item.kun || [])[0];
-  if (kun) return kun.replace(/\./g, '').replace(/-/g, '');
-  const on = (item.on || [])[0];
-  if (on) return on.replace(/\./g, '').replace(/-/g, '');
+  const kuns = item.kun || [];
+  const ons = item.on || [];
+  const preferOn = item.pt === 'o' || (item.pt !== 'k' && kuns.length === 0);
+  const pick = preferOn ? (ons[0] || kuns[0]) : (kuns[0] || ons[0]);
+  if (pick) return pick.replace(/\./g, '').replace(/-/g, '');
   return item.k || fallbackChar;
 }
 

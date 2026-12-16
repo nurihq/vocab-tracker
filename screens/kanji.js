@@ -1,9 +1,9 @@
-import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_modal_ui';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_modal_ui';
-import { navigate } from '../app.js?v=20261221_kanji_modal_ui';
-import { escapeHtml } from '../languages.js?v=20261221_kanji_modal_ui';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_modal_ui';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_modal_ui';
+import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_readings';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_readings';
+import { navigate } from '../app.js?v=20261221_kanji_readings';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_readings';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_readings';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_readings';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -117,13 +117,102 @@ function getKanjiForDeck(deckId) {
   return KANJI_LIST.filter(item => getEffectiveDeckId(item, moves) === deckId);
 }
 
-function formatReadingsHtml(readings = []) {
-  if (!readings || readings.length === 0) return '<span style="opacity:0.5;">—</span>';
-  return readings.slice(0, 4).map(r => {
-    const clean = r.replace(/\./g, '·');
-    const rom = hiraganaToRomaji(r);
-    return `<span class="kanji-reading-chip"><span>${escapeHtml(clean)}</span> <span class="kanji-reading-rom">(${escapeHtml(rom)})</span></span>`;
+const SMALL_SPEAKER_SVG = `
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events: none; flex-shrink: 0;">
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+  </svg>
+`;
+
+const TIER_LABELS = {
+  3: 'Most common reading',
+  2: 'Common reading',
+  1: 'Less common / literary reading'
+};
+
+function getReadingTier(tierStr, index) {
+  if (tierStr && index < tierStr.length) {
+    const val = Number(tierStr[index]);
+    if (val === 3 || val === 2 || val === 1) return val;
+  }
+  return index === 0 ? 2 : 1;
+}
+
+function getPreferredReadingInfo(item) {
+  if (!item) return { raw: '', display: '', clean: '', romaji: '', type: 'on' };
+  const kuns = item.kun || [];
+  const ons = item.on || [];
+  const preferOn = item.pt === 'o' || (item.pt !== 'k' && kuns.length === 0);
+
+  const pickBest = (list, tierStr) => {
+    if (!list.length) return '';
+    // Avoid leading/trailing hyphen affix as top spoken form if a non-affix tier 2/3 reading exists
+    const first = list[0];
+    if (!first.startsWith('-') && !first.endsWith('-')) return first;
+    const better = list.find((r, idx) => !r.startsWith('-') && !r.endsWith('-') && getReadingTier(tierStr, idx) >= 2);
+    return better || first;
+  };
+
+  let raw = '';
+  let type = preferOn ? 'on' : 'kun';
+  if (preferOn) {
+    raw = pickBest(ons, item.or) || pickBest(kuns, item.kr);
+    if (!ons.length && kuns.length) type = 'kun';
+  } else {
+    raw = pickBest(kuns, item.kr) || pickBest(ons, item.or);
+    if (!kuns.length && ons.length) type = 'on';
+  }
+
+  const display = raw ? raw.replace(/\./g, '·') : item.k;
+  const clean = raw ? raw.replace(/\./g, '').replace(/-/g, '') : item.k;
+  const romaji = raw ? hiraganaToRomaji(raw) : '';
+  return { raw, display, clean, romaji, type };
+}
+
+function formatReadingsHtml(readings = [], tierStr = '', options = {}) {
+  const { showAll = false, kind = 'kun' } = options;
+  if (!readings || readings.length === 0) return '<span class="kanji-reading-empty">—</span>';
+
+  const entries = readings.map((r, idx) => ({
+    raw: r,
+    display: r.replace(/\./g, '·'),
+    speak: r.replace(/\./g, '').replace(/-/g, ''),
+    rom: hiraganaToRomaji(r),
+    tier: getReadingTier(tierStr, idx)
+  }));
+
+  let visible = entries;
+  let hiddenCount = 0;
+  if (!showAll && entries.length > 5) {
+    // Always show all Tier 3 and Tier 2 readings (up to 6), plus up to 1 Tier 1 if room
+    const prominent = entries.filter(e => e.tier >= 2);
+    const limit = Math.max(4, Math.min(6, prominent.length + 1));
+    visible = entries.slice(0, limit);
+    hiddenCount = entries.length - visible.length;
+  }
+
+  const chipsHtml = visible.map(entry => {
+    const tierLabel = TIER_LABELS[entry.tier] || TIER_LABELS[1];
+    return `
+      <button type="button"
+              class="kanji-reading-chip is-tier-${entry.tier}"
+              data-speak-reading="${escapeHtml(entry.speak)}"
+              data-reading-kind="${kind}"
+              title="Listen to ${escapeHtml(entry.display)} (${escapeHtml(entry.rom)}) — ${tierLabel}"
+              aria-label="Listen to ${escapeHtml(entry.display)}, ${escapeHtml(entry.rom)}">
+        ${SMALL_SPEAKER_SVG}
+        <span class="kanji-reading-kana">${escapeHtml(entry.display)}</span>
+        <span class="kanji-reading-rom">(${escapeHtml(entry.rom)})</span>
+      </button>
+    `;
   }).join('');
+
+  const moreBtn = hiddenCount > 0
+    ? `<button type="button" class="kanji-reading-more-btn" data-expand-readings="${kind}">+${hiddenCount} more</button>`
+    : '';
+
+  return chipsHtml + moreBtn;
 }
 
 function formatReadingsInline(readings = []) {
@@ -132,11 +221,7 @@ function formatReadingsInline(readings = []) {
 }
 
 function getPreferredSpeechText(item) {
-  const kun = (item.kun || [])[0];
-  if (kun) return kun.replace(/\./g, '').replace(/-/g, '');
-  const on = (item.on || [])[0];
-  if (on) return on.replace(/\./g, '').replace(/-/g, '');
-  return item.k;
+  return getPreferredReadingInfo(item).clean || item.k;
 }
 
 // Shared Big Kanji Modal
@@ -157,6 +242,9 @@ function openKanjiDetailModal(item, options = {}) {
   let activeDeckId = getEffectiveDeckId(item, movesMap);
   let modalStrokePaths = kanjiStrokeCache.get(item.k) || [];
   let isClosed = false;
+  let activeReadingHelp = null; // null | 'kun' | 'on'
+  let expandKun = false;
+  let expandOn = false;
 
   const speakerSvg = `
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events: none;">
@@ -184,7 +272,29 @@ function openKanjiDetailModal(item, options = {}) {
 
   function renderModalContent() {
     const deckMeta = KANJI_DECKS.find(d => d.id === activeDeckId) || KANJI_DECKS[0];
-    const speechText = getPreferredSpeechText(item);
+    const preferred = getPreferredReadingInfo(item);
+    const speechText = preferred.clean || item.k;
+    const preferredTypeLabel = preferred.type === 'kun' ? "Kun'yomi" : "On'yomi";
+
+    const helpBoxHtml = activeReadingHelp === 'kun' ? `
+      <div class="kanji-reading-help-box" role="note">
+        <div class="kanji-reading-help-header">
+          <strong>Kun'yomi (訓読み) — Native Japanese</strong>
+          <button type="button" class="kanji-reading-help-close" id="kanji-reading-help-close" aria-label="Close">✕</button>
+        </div>
+        <p>The native Japanese word tied to this kanji's meaning. Most often used when the kanji stands <strong>alone</strong> or has <strong>hiragana endings</strong> (e.g. 山 <em>yama</em> "mountain", 食べる <em>taberu</em> "eat"). A middle dot (<code>·</code>) separates the kanji stem from its hiragana ending.</p>
+        <p class="kanji-reading-help-note">Tap any reading chip to hear it. Colors show real-world frequency across Japanese vocabulary: <strong>green</strong> = most common, <strong>amber</strong> = common, <strong>grey</strong> = rare/literary.</p>
+      </div>
+    ` : activeReadingHelp === 'on' ? `
+      <div class="kanji-reading-help-box" role="note">
+        <div class="kanji-reading-help-header">
+          <strong>On'yomi (音読み) — Chinese-origin</strong>
+          <button type="button" class="kanji-reading-help-close" id="kanji-reading-help-close" aria-label="Close">✕</button>
+        </div>
+        <p>The historical Chinese pronunciation borrowed alongside the kanji. Most often used in <strong>multi-kanji compound words</strong> (e.g. 食事 <em>shokuji</em> "meal", 電車 <em>densha</em> "train").</p>
+        <p class="kanji-reading-help-note">Tap any reading chip to hear it. Colors show real-world frequency across Japanese vocabulary: <strong>green</strong> = most common, <strong>amber</strong> = common, <strong>grey</strong> = rare/literary.</p>
+      </div>
+    ` : '';
 
     overlay.innerHTML = `
       <div class="modal-box kanji-detail-box" role="dialog" aria-modal="true">
@@ -202,8 +312,8 @@ function openKanjiDetailModal(item, options = {}) {
               <button type="button"
                       class="tile-action-btn kanji-modal-sound-btn"
                       id="kanji-modal-sound-btn"
-                      title="Hear how to say ${item.k} (${escapeHtml(speechText)})"
-                      aria-label="Play audio">
+                      title="Most common reading (${preferredTypeLabel}): ${escapeHtml(preferred.display)}${preferred.romaji ? ` (${escapeHtml(preferred.romaji)})` : ''}"
+                      aria-label="Play most common reading">
                 ${speakerSvg}
               </button>
             </div>
@@ -211,14 +321,36 @@ function openKanjiDetailModal(item, options = {}) {
         </div>
 
         <div class="kanji-modal-readings">
-          <div class="kanji-reading-row">
-            <span class="kanji-reading-label">Kun'yomi (ひらがな):</span>
-            <div class="kanji-reading-list">${formatReadingsHtml(item.kun)}</div>
+          <div class="kanji-readings-legend" aria-label="Reading prevalence color key">
+            <span class="kanji-legend-item"><span class="kanji-legend-dot is-tier-3"></span>Most common</span>
+            <span class="kanji-legend-item"><span class="kanji-legend-dot is-tier-2"></span>Common</span>
+            <span class="kanji-legend-item"><span class="kanji-legend-dot is-tier-1"></span>Rare</span>
           </div>
           <div class="kanji-reading-row">
-            <span class="kanji-reading-label">On'yomi (ひらがな):</span>
-            <div class="kanji-reading-list">${formatReadingsHtml(item.on)}</div>
+            <div class="kanji-reading-label-wrap">
+              <span class="kanji-reading-label">Kun'yomi</span>
+              <button type="button"
+                      class="kanji-reading-help-btn ${activeReadingHelp === 'kun' ? 'is-active' : ''}"
+                      data-reading-help="kun"
+                      title="What is Kun'yomi?"
+                      aria-label="What is Kun'yomi?"
+                      aria-expanded="${activeReadingHelp === 'kun' ? 'true' : 'false'}">?</button>
+            </div>
+            <div class="kanji-reading-list">${formatReadingsHtml(item.kun, item.kr, { showAll: expandKun, kind: 'kun' })}</div>
           </div>
+          <div class="kanji-reading-row">
+            <div class="kanji-reading-label-wrap">
+              <span class="kanji-reading-label">On'yomi</span>
+              <button type="button"
+                      class="kanji-reading-help-btn ${activeReadingHelp === 'on' ? 'is-active' : ''}"
+                      data-reading-help="on"
+                      title="What is On'yomi?"
+                      aria-label="What is On'yomi?"
+                      aria-expanded="${activeReadingHelp === 'on' ? 'true' : 'false'}">?</button>
+            </div>
+            <div class="kanji-reading-list">${formatReadingsHtml(item.on, item.or, { showAll: expandOn, kind: 'on' })}</div>
+          </div>
+          ${helpBoxHtml}
         </div>
 
         <div class="kanji-modal-origin">
@@ -267,6 +399,43 @@ function openKanjiDetailModal(item, options = {}) {
       speakText(speechText, 'ja', btn);
     };
     overlay.querySelector('#kanji-modal-sound-btn')?.addEventListener('click', (e) => playAudio(e.currentTarget));
+
+    overlay.querySelectorAll('.kanji-reading-chip[data-speak-reading]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const readingText = btn.getAttribute('data-speak-reading');
+        const kind = btn.getAttribute('data-reading-kind') || '';
+        if (readingText) {
+          trackEvent('speak_kanji_reading', { kanji: item.k, kind, reading: readingText });
+          speakText(readingText, 'ja', btn);
+        }
+      });
+    });
+
+    overlay.querySelectorAll('[data-reading-help]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const kind = btn.getAttribute('data-reading-help');
+        activeReadingHelp = activeReadingHelp === kind ? null : kind;
+        renderModalContent();
+      });
+    });
+
+    overlay.querySelector('#kanji-reading-help-close')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      activeReadingHelp = null;
+      renderModalContent();
+    });
+
+    overlay.querySelectorAll('[data-expand-readings]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const kind = btn.getAttribute('data-expand-readings');
+        if (kind === 'kun') expandKun = true;
+        if (kind === 'on') expandOn = true;
+        renderModalContent();
+      });
+    });
 
     overlay.querySelector('#kanji-modal-toggle-learned')?.addEventListener('click', () => {
       learnedMap = loadKanjiLearned();
@@ -462,7 +631,7 @@ export function renderKanjiHubScreen(container) {
               <button type="button" class="kanji-card ${learnedMap[item.k] ? 'is-learned' : ''}" data-kanji="${item.k}">
                 <span class="kanji-card-glyph">${item.k}</span>
                 <span class="kanji-card-meaning">${escapeHtml(item.m[0] || '')}</span>
-                <span class="kanji-card-reading">${escapeHtml((item.kun[0] || item.on[0] || '').replace(/\./g, '·'))}</span>
+                <span class="kanji-card-reading">${escapeHtml(getPreferredReadingInfo(item).display)}</span>
               </button>
             `).join('')}
           </div>
@@ -749,7 +918,7 @@ export function renderKanjiDeckScreen(container, deckId = 'grade1') {
                     ${isTarget ? 'data-locator-target="true"' : ''}>
               <span class="kanji-card-glyph">${item.k}</span>
               <span class="kanji-card-meaning">${escapeHtml(item.m[0] || '')}</span>
-              <span class="kanji-card-reading">${escapeHtml((item.kun[0] || item.on[0] || '').replace(/\./g, '·'))}</span>
+              <span class="kanji-card-reading">${escapeHtml(getPreferredReadingInfo(item).display)}</span>
             </button>
             `;
           }).join('')}
