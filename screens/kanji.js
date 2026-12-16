@@ -1,10 +1,10 @@
-import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_on_copy2';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_on_copy2';
-import { navigate, navigateBack } from '../app.js?v=20261221_kanji_on_copy2';
-import { escapeHtml } from '../languages.js?v=20261221_kanji_on_copy2';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_on_copy2';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_on_copy2';
-import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261221_kanji_on_copy2';
+import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_kun_heading';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_kun_heading';
+import { navigate, navigateBack } from '../app.js?v=20261221_kanji_kun_heading';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_kun_heading';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_kun_heading';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_kun_heading';
+import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261221_kanji_kun_heading';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -209,7 +209,7 @@ let readingGlossI18nCache = null;
 async function loadKanjiReadingGlosses() {
   if (readingGlossesCache) return readingGlossesCache;
   if (!readingGlossesPromise) {
-    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_on_copy2')
+    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_kun_heading')
       .then((mod) => {
         readingGlossesCache = mod.KANJI_READING_GLOSSES || {};
         return readingGlossesCache;
@@ -419,7 +419,7 @@ function openKanjiDetailModal(item, options = {}) {
     const helpBoxHtml = activeReadingHelp === 'kun' ? `
       <div class="kanji-reading-help-box" role="note">
         <div class="kanji-reading-help-header">
-          <strong><span class="jp-kanji-kun">●</span> Kun'yomi (訓読み) — Native Japanese</strong>
+          <strong><span class="jp-kanji-kun">●</span> Kun'yomi (訓読み) — ${isKokuji ? 'Native Japanese (Kokuji)' : 'Chinese Meaning, Japanese Pronunciation'}</strong>
           <button type="button" class="kanji-reading-help-close" id="kanji-reading-help-close" aria-label="Close">✕</button>
         </div>
         <p>${kunDescHtml}</p>
