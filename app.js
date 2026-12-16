@@ -1,25 +1,25 @@
-import { Navbar } from './components/navbar.js?v=20261221_kanji_word_totals';
-import { Modal } from './components/modal.js?v=20261221_kanji_word_totals';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261221_kanji_word_totals';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261221_kanji_word_totals';
-import { setI18nBaseLang } from './i18n.js?v=20261221_kanji_word_totals';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261221_kanji_word_totals';
-import { trackPageView, trackEvent } from './analytics.js?v=20261221_kanji_word_totals';
+import { Navbar } from './components/navbar.js?v=20261221_jp_kanji_colors';
+import { Modal } from './components/modal.js?v=20261221_jp_kanji_colors';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261221_jp_kanji_colors';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261221_jp_kanji_colors';
+import { setI18nBaseLang } from './i18n.js?v=20261221_jp_kanji_colors';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261221_jp_kanji_colors';
+import { trackPageView, trackEvent } from './analytics.js?v=20261221_jp_kanji_colors';
 
 const SCREEN_LOADERS = {
-  home: () => import('./screens/home.js?v=20261221_kanji_word_totals'),
-  signin: () => import('./screens/signin.js?v=20261221_kanji_word_totals'),
-  studyLanguages: () => import('./screens/study-languages.js?v=20261221_kanji_word_totals'),
-  decks: () => import('./screens/decks.js?v=20261221_kanji_word_totals'),
-  deckWords: () => import('./screens/deck-words.js?v=20261221_kanji_word_totals'),
-  flashcards: () => import('./screens/flashcards.js?v=20261221_kanji_word_totals'),
-  about: () => import('./screens/about.js?v=20261221_kanji_word_totals'),
-  blog: () => import('./screens/blog.js?v=20261221_kanji_word_totals'),
-  scripts: () => import('./screens/scripts.js?v=20261221_kanji_word_totals'),
-  scriptInfo: () => import('./screens/script-info.js?v=20261221_kanji_word_totals'),
-  scriptPractice: () => import('./screens/script-practice.js?v=20261221_kanji_word_totals'),
-  kanji: () => import('./screens/kanji.js?v=20261221_kanji_word_totals'),
-  settings: () => import('./screens/settings.js?v=20261221_kanji_word_totals')
+  home: () => import('./screens/home.js?v=20261221_jp_kanji_colors'),
+  signin: () => import('./screens/signin.js?v=20261221_jp_kanji_colors'),
+  studyLanguages: () => import('./screens/study-languages.js?v=20261221_jp_kanji_colors'),
+  decks: () => import('./screens/decks.js?v=20261221_jp_kanji_colors'),
+  deckWords: () => import('./screens/deck-words.js?v=20261221_jp_kanji_colors'),
+  flashcards: () => import('./screens/flashcards.js?v=20261221_jp_kanji_colors'),
+  about: () => import('./screens/about.js?v=20261221_jp_kanji_colors'),
+  blog: () => import('./screens/blog.js?v=20261221_jp_kanji_colors'),
+  scripts: () => import('./screens/scripts.js?v=20261221_jp_kanji_colors'),
+  scriptInfo: () => import('./screens/script-info.js?v=20261221_jp_kanji_colors'),
+  scriptPractice: () => import('./screens/script-practice.js?v=20261221_jp_kanji_colors'),
+  kanji: () => import('./screens/kanji.js?v=20261221_jp_kanji_colors'),
+  settings: () => import('./screens/settings.js?v=20261221_jp_kanji_colors')
 };
 const loadedScreens = new Map();
 const pendingScreens = new Map();

@@ -26,10 +26,10 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens } = await import('../components/japanese-word-modal.js?v=20261221_kanji_word_totals');
-const { Navbar } = await import('../components/navbar.js?v=20261221_kanji_word_totals');
-const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261221_kanji_word_totals');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_kanji_word_totals');
+const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } = await import('../components/japanese-word-modal.js?v=20261221_jp_kanji_colors');
+const { Navbar } = await import('../components/navbar.js?v=20261221_jp_kanji_colors');
+const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261221_jp_kanji_colors');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_jp_kanji_colors');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -192,4 +192,31 @@ test('7. Learned kanji count towards Japanese word totals but not other language
   assert.equal(getLanguageTotalWordCount('ja', 12), 15);
   assert.equal(getLanguageTotalWordCount('km', 12), 12);
   ls.clear();
+});
+
+test('8. Japanese Kanji On/Kun coloring classifies compounds, exceptions, jukujikun, and phrases accurately', async () => {
+  await ensureJapaneseReadingTypesLoaded();
+
+  const typesOf = (w) => getJapaneseKanjiReadingTypes(w).filter(Boolean).join('');
+  assert.equal(typesOf('食べる'), 'k');
+  assert.equal(typesOf('食事'), 'oo');
+  assert.equal(typesOf('果物'), 'kk');
+  assert.equal(typesOf('日本語'), 'ooo');
+  assert.equal(typesOf('手紙'), 'kk');
+  assert.equal(typesOf('場所'), 'ko');
+  assert.equal(typesOf('仕事'), 'ok');
+  assert.equal(typesOf('水曜日'), 'ook');
+  assert.equal(typesOf('本'), 'o');
+  assert.equal(typesOf('山'), 'k');
+  assert.equal(typesOf('果物を食べる'), 'kkk');
+
+  const html = formatJapaneseStudyTextHtml('本屋', true);
+  assert.match(html, /class="jp-kanji-on">本<\/span>/);
+  assert.match(html, /class="jp-kanji-kun">屋<\/span>/);
+
+  // Per-kanji modal examples exist for key kanji
+  const ka = kanjiLookup.byChar.get('果');
+  assert.ok(Array.isArray(ka.ke) && ka.ke[0].includes('果'));
+  assert.ok(Array.isArray(ka.oe) && ka.oe[0].includes('果'));
+  assert.equal(ka.je?.[0], '果物');
 });

@@ -1,12 +1,12 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261221_kanji_word_totals';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261221_kanji_word_totals';
-import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261221_kanji_word_totals';
-import { Modal } from '../components/modal.js?v=20261221_kanji_word_totals';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_word_totals';
-import { navigate } from '../app.js?v=20261221_kanji_word_totals';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261221_kanji_word_totals';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261221_kanji_word_totals';
-import { openJapaneseWordZoomModal, hasJapaneseScript } from '../components/japanese-word-modal.js?v=20261221_kanji_word_totals';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261221_jp_kanji_colors';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261221_jp_kanji_colors';
+import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, shouldColorJapanese, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261221_jp_kanji_colors';
+import { Modal } from '../components/modal.js?v=20261221_jp_kanji_colors';
+import { trackEvent } from '../analytics.js?v=20261221_jp_kanji_colors';
+import { navigate } from '../app.js?v=20261221_jp_kanji_colors';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261221_jp_kanji_colors';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261221_jp_kanji_colors';
+import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20261221_jp_kanji_colors';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -61,6 +61,11 @@ export function renderDeckWordsScreen(container, params = {}) {
 
   // Render immediately on frame 0 (0ms latency!)
   render();
+  if (langCode === 'ja' || words.some(w => hasJapaneseScript(w.studyWord))) {
+    ensureJapaneseReadingTypesLoaded().then((loaded) => {
+      if (loaded && isStillMounted()) render();
+    });
+  }
   translateWordMeanings();
 
   // If opened from the Decks page search button, focus the search input synchronously
@@ -292,7 +297,7 @@ export function renderDeckWordsScreen(container, params = {}) {
                 <div class="word-main-row">
                   <div class="word-content edit-word-trigger" data-word-id="${w.wordId}" title="${t('editWord')} (Click to edit)">
                     <div class="word-study-row">
-                      <span class="word-study" data-study-text="${escapeHtml(w.studyWord)}">${formatStudyTextHtml(w.studyWord)}</span>
+                      <span class="word-study" data-study-text="${escapeHtml(w.studyWord)}">${(langCode === 'ja' || hasJapaneseScript(w.studyWord)) ? formatJapaneseStudyTextHtml(w.studyWord, shouldColorJapanese()) : formatStudyTextHtml(w.studyWord)}</span>
                       ${pronHtml ? `<span class="word-pronunciation">${pronHtml}</span>` : ''}
                     </div>
                     <div class="word-base" data-word-base-id="${w.wordId}">${initialMeaning}</div>

@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_word_totals';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_word_totals';
-import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20261221_kanji_word_totals';
-import { Modal } from '../components/modal.js?v=20261221_kanji_word_totals';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_word_totals';
-import { navigate } from '../app.js?v=20261221_kanji_word_totals';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261221_kanji_word_totals';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_jp_kanji_colors';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_jp_kanji_colors';
+import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20261221_jp_kanji_colors';
+import { Modal } from '../components/modal.js?v=20261221_jp_kanji_colors';
+import { trackEvent } from '../analytics.js?v=20261221_jp_kanji_colors';
+import { navigate } from '../app.js?v=20261221_jp_kanji_colors';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261221_jp_kanji_colors';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;

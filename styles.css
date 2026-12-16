@@ -5241,6 +5241,59 @@ body.is-script-practice-route .main-content {
   color: #d97706;
 }
 
+/* Kanji On'yomi (Chinese = red) vs Kun'yomi (Japanese = dark green) colors */
+.jp-kanji-on {
+  color: #c62828;
+}
+
+.jp-kanji-kun {
+  color: #166534;
+}
+
+[data-theme="dark"] .jp-kanji-on {
+  color: #f87171;
+}
+
+[data-theme="dark"] .jp-kanji-kun {
+  color: #4ade80;
+}
+
+.jp-zoom-token-pill.is-jp-kanji-o {
+  border-color: rgba(198, 40, 40, 0.45);
+  background: rgba(198, 40, 40, 0.08);
+}
+.jp-zoom-token-pill.is-jp-kanji-o .jp-zoom-token-glyph,
+.jp-zoom-token-pill.is-jp-kanji-o .jp-zoom-token-kind {
+  color: #c62828;
+}
+
+.jp-zoom-token-pill.is-jp-kanji-k {
+  border-color: rgba(22, 101, 52, 0.45);
+  background: rgba(22, 101, 52, 0.08);
+}
+.jp-zoom-token-pill.is-jp-kanji-k .jp-zoom-token-glyph,
+.jp-zoom-token-pill.is-jp-kanji-k .jp-zoom-token-kind {
+  color: #166534;
+}
+
+[data-theme="dark"] .jp-zoom-token-pill.is-jp-kanji-o {
+  border-color: rgba(248, 113, 113, 0.45);
+  background: rgba(248, 113, 113, 0.12);
+}
+[data-theme="dark"] .jp-zoom-token-pill.is-jp-kanji-o .jp-zoom-token-glyph,
+[data-theme="dark"] .jp-zoom-token-pill.is-jp-kanji-o .jp-zoom-token-kind {
+  color: #f87171;
+}
+
+[data-theme="dark"] .jp-zoom-token-pill.is-jp-kanji-k {
+  border-color: rgba(74, 222, 128, 0.45);
+  background: rgba(74, 222, 128, 0.12);
+}
+[data-theme="dark"] .jp-zoom-token-pill.is-jp-kanji-k .jp-zoom-token-glyph,
+[data-theme="dark"] .jp-zoom-token-pill.is-jp-kanji-k .jp-zoom-token-kind {
+  color: #4ade80;
+}
+
 [data-theme="dark"] .jp-zoom-token-pill.is-jp-hiragana .jp-zoom-token-kind {
   color: #a5b4fc;
 }
@@ -6820,6 +6873,64 @@ body.is-script-practice-route .main-content {
 .kanji-reading-help-note {
   margin-top: 0.45rem !important;
   font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.kanji-help-example-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.kanji-help-example-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.kanji-help-example-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: 'Noto Sans JP', var(--font-sans);
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.kanji-help-example-btn:hover {
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.kanji-help-example-btn.is-speaking {
+  border-color: var(--primary);
+}
+
+.kanji-help-example-btn.is-speaking svg {
+  animation: speakerPulse 0.9s ease-in-out infinite;
+}
+
+.kanji-help-example-word {
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.kanji-help-example-meta {
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.kanji-help-example-gloss {
+  font-size: 0.8rem;
   color: var(--text-secondary);
 }
 

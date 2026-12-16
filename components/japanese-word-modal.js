@@ -1,7 +1,7 @@
-import { escapeHtml } from '../languages.js?v=20261221_kanji_word_totals';
-import { copyToClipboard, showCopiedTooltip, speakText } from '../api.js?v=20261221_kanji_word_totals';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_word_totals';
-import { navigate } from '../app.js?v=20261221_kanji_word_totals';
+import { escapeHtml } from '../languages.js?v=20261221_jp_kanji_colors';
+import { copyToClipboard, showCopiedTooltip, speakText, shouldColorJapanese } from '../api.js?v=20261221_jp_kanji_colors';
+import { trackEvent } from '../analytics.js?v=20261221_jp_kanji_colors';
+import { navigate } from '../app.js?v=20261221_jp_kanji_colors';
 
 // Complete Hiragana -> Romaji table (basic, dakuten, handakuten, small kana)
 const HIRAGANA_ROMAJI = {
@@ -63,11 +63,122 @@ const KANJI_MOVES_KEY = 'kanji-deck-moves';
 
 let kanjiLookupPromise = null;
 let kanjiLookupCache = null;
+let readingTypesPromise = null;
+let readingTypesCache = null;
+
+export async function ensureJapaneseReadingTypesLoaded() {
+  if (readingTypesCache) return readingTypesCache;
+  if (!readingTypesPromise) {
+    readingTypesPromise = import('../scripts/data/japanese-reading-types.js?v=20261221_jp_kanji_colors').then((mod) => {
+      readingTypesCache = {
+        onOnly: mod.ON_ONLY_KANJI || new Set(),
+        kunOnly: mod.KUN_ONLY_KANJI || new Set(),
+        standaloneOn: mod.STANDALONE_ON_KANJI || new Set(),
+        exceptions: mod.JAPANESE_READING_EXCEPTIONS || {}
+      };
+      return readingTypesCache;
+    }).catch((err) => {
+      readingTypesPromise = null;
+      console.error('Failed to load Japanese reading types:', err);
+      return null;
+    });
+  }
+  return readingTypesPromise;
+}
+
+function isKanjiCodePoint(ch) {
+  return /[\u4E00-\u9FFF\u3400-\u4DBF]/.test(ch);
+}
+
+function isHiraganaChar(ch) {
+  return /[\u3040-\u309F]/.test(ch);
+}
+
+export function getJapaneseKanjiReadingTypes(text, dictOverride = null) {
+  const chars = Array.from(String(text || ''));
+  const result = new Array(chars.length).fill(null);
+  const dict = dictOverride || readingTypesCache;
+  const exceptions = dict?.exceptions || null;
+  const onOnly = dict?.onOnly || null;
+  const kunOnly = dict?.kunOnly || null;
+  const standaloneOn = dict?.standaloneOn || null;
+
+  let i = 0;
+  while (i < chars.length) {
+    if (exceptions) {
+      let matchedLen = 0;
+      let matchedPat = null;
+      const maxLen = Math.min(8, chars.length - i);
+      for (let len = maxLen; len >= 1; len--) {
+        const sub = chars.slice(i, i + len).join('');
+        if (Object.prototype.hasOwnProperty.call(exceptions, sub)) {
+          matchedLen = len;
+          matchedPat = exceptions[sub];
+          break;
+        }
+      }
+      if (matchedPat) {
+        let pIdx = 0;
+        for (let j = i; j < i + matchedLen; j++) {
+          if (isKanjiCodePoint(chars[j])) {
+            result[j] = matchedPat[pIdx] || 'o';
+            pIdx++;
+          }
+        }
+        i += matchedLen;
+        continue;
+      }
+    }
+
+    const ch = chars[i];
+    if (isKanjiCodePoint(ch)) {
+      if (onOnly?.has(ch)) {
+        result[i] = 'o';
+      } else if (kunOnly?.has(ch)) {
+        result[i] = 'k';
+      } else {
+        const prevK = i > 0 && isKanjiCodePoint(chars[i - 1]);
+        const nextK = i + 1 < chars.length && isKanjiCodePoint(chars[i + 1]);
+        const nextH = i + 1 < chars.length && isHiraganaChar(chars[i + 1]);
+        if (prevK || nextK) {
+          result[i] = 'o';
+        } else if (nextH) {
+          result[i] = 'k';
+        } else {
+          result[i] = standaloneOn?.has(ch) ? 'o' : 'k';
+        }
+      }
+    }
+    i++;
+  }
+
+  return result;
+}
+
+export function formatJapaneseStudyTextHtml(text, colorEnabled = null, dictOverride = null) {
+  const str = String(text || '');
+  const useColor = colorEnabled === null ? shouldColorJapanese() : Boolean(colorEnabled);
+  if (!useColor || !/[\u4E00-\u9FFF\u3400-\u4DBF]/.test(str)) {
+    return escapeHtml(str);
+  }
+  const chars = Array.from(str);
+  const types = getJapaneseKanjiReadingTypes(str, dictOverride);
+  return chars.map((ch, idx) => {
+    const t = types[idx];
+    if (t === 'o') {
+      return `<span class="jp-kanji-on">${escapeHtml(ch)}</span>`;
+    }
+    if (t === 'k') {
+      return `<span class="jp-kanji-kun">${escapeHtml(ch)}</span>`;
+    }
+    return escapeHtml(ch);
+  }).join('');
+}
 
 async function loadKanjiLookup() {
   if (kanjiLookupCache) return kanjiLookupCache;
   if (!kanjiLookupPromise) {
-    kanjiLookupPromise = import('../scripts/data/kanji-data.js?v=20261221_kanji_word_totals').then((mod) => {
+    kanjiLookupPromise = import('../scripts/data/kanji-data.js?v=20261221_jp_kanji_colors').then((mod) => {
       const byChar = new Map();
       for (const item of (mod.KANJI_LIST || [])) {
         byChar.set(item.k, item);
@@ -112,10 +223,12 @@ export function hasJapaneseScript(text) {
 
 export function parseJapaneseWordTokens(text, kanjiLookup = null) {
   const chars = Array.from(String(text || ''));
+  const kanjiTypes = getJapaneseKanjiReadingTypes(text);
   const moves = kanjiLookup ? loadKanjiMoves() : {};
   const tokens = [];
 
-  for (const ch of chars) {
+  for (let idx = 0; idx < chars.length; idx++) {
+    const ch = chars[idx];
     // Hiragana (U+3040..U+309F)
     if (/[\u3040-\u309F]/.test(ch)) {
       const keyboardChar = HIRAGANA_SMALL_TO_BASE[ch] || ch;
@@ -163,6 +276,7 @@ export function parseJapaneseWordTokens(text, kanjiLookup = null) {
         char: ch,
         display: ch,
         kind: 'kanji',
+        readingType: kanjiTypes[idx] || null, // 'o' (Chinese/On) | 'k' (Japanese/Kun)
         subLabel: primaryMeaning || 'Kanji',
         scriptLabel: deckMeta ? deckMeta.name : 'Kanji',
         deckId,
@@ -287,13 +401,15 @@ export function openJapaneseWordZoomModal(word, options = {}) {
     return `
       <div class="khmer-zoom-tokens jp-zoom-tokens" aria-label="Tap any character to locate it in Hiragana, Katakana, or Kanji">
         ${tokens.map((tok, idx) => {
+          const rTypeClass = tok.kind === 'kanji' && tok.readingType ? ` is-jp-kanji-${tok.readingType}` : '';
+          const rTypeText = tok.readingType === 'o' ? "On'yomi" : tok.readingType === 'k' ? "Kun'yomi" : '';
           const titleText = tok.kind === 'kanji'
-            ? (tok.deckName ? `Locate ${tok.display} in ${tok.deckName} Kanji deck` : `Explore ${tok.display} in Kanji`)
+            ? (tok.deckName ? `Locate ${tok.display}${rTypeText ? ` (${rTypeText})` : ''} in ${tok.deckName} Kanji deck` : `Explore ${tok.display} in Kanji`)
             : `Locate ${tok.display} on ${tok.scriptLabel} keyboard`;
           return `
             <div class="khmer-zoom-token-item">
               <button type="button"
-                      class="khmer-zoom-token-pill jp-zoom-token-pill is-jp-${tok.kind}"
+                      class="khmer-zoom-token-pill jp-zoom-token-pill is-jp-${tok.kind}${rTypeClass}"
                       data-jp-token-index="${idx}"
                       title="${escapeHtml(titleText)}">
                 <span class="jp-zoom-token-kind">${escapeHtml(tok.scriptLabel)}</span>
@@ -325,7 +441,7 @@ export function openJapaneseWordZoomModal(word, options = {}) {
         <button type="button" class="khmer-zoom-close-btn" id="jp-zoom-close-btn" aria-label="Close">✕</button>
         <div class="khmer-zoom-word-row">
           <div class="khmer-zoom-word jp-zoom-word" data-study-text="${escapeHtml(word.studyWord)}">
-            ${escapeHtml(word.studyWord)}
+            ${formatJapaneseStudyTextHtml(word.studyWord)}
           </div>
           <div style="display: flex; gap: 0.4rem; align-items: center; flex-shrink: 0;">
             <button type="button"
@@ -417,11 +533,17 @@ export function openJapaneseWordZoomModal(word, options = {}) {
   renderContent();
   document.body.appendChild(overlay);
 
-  // Lazy-hydrate Kanji deck names & meanings if the word contains any Kanji
-  if (!activeLookup && /[\u4E00-\u9FFF\u3400-\u4DBF\u3005]/.test(word.studyWord)) {
-    loadKanjiLookup().then((lookup) => {
-      activeLookup = lookup;
-      renderContent();
-    });
+  // Lazy-hydrate Kanji deck names, meanings, and exact On/Kun reading types if the word contains Kanji
+  if (/[\u4E00-\u9FFF\u3400-\u4DBF\u3005]/.test(word.studyWord)) {
+    const tasks = [];
+    if (!activeLookup) {
+      tasks.push(loadKanjiLookup().then((lookup) => { activeLookup = lookup; }));
+    }
+    if (!readingTypesCache) {
+      tasks.push(ensureJapaneseReadingTypesLoaded());
+    }
+    if (tasks.length > 0) {
+      Promise.all(tasks).then(() => renderContent());
+    }
   }
 }

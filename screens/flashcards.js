@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261221_kanji_word_totals';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261221_kanji_word_totals';
-import { Api, getLocalStore, speakText } from '../api.js?v=20261221_kanji_word_totals';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_word_totals';
-import { navigate } from '../app.js?v=20261221_kanji_word_totals';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261221_kanji_word_totals';
-import { openJapaneseWordZoomModal } from '../components/japanese-word-modal.js?v=20261221_kanji_word_totals';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261221_jp_kanji_colors';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261221_jp_kanji_colors';
+import { Api, getLocalStore, speakText, shouldColorJapanese } from '../api.js?v=20261221_jp_kanji_colors';
+import { trackEvent } from '../analytics.js?v=20261221_jp_kanji_colors';
+import { navigate } from '../app.js?v=20261221_jp_kanji_colors';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261221_jp_kanji_colors';
+import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20261221_jp_kanji_colors';
 
 export function renderFlashcardsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -51,6 +51,11 @@ export function renderFlashcardsScreen(container, params = {}) {
   } catch (e) {}
 
   render();
+  if (langCode === 'ja' || words.some(w => hasJapaneseScript(w.studyWord))) {
+    ensureJapaneseReadingTypesLoaded().then((loaded) => {
+      if (loaded && isStillMounted()) render();
+    });
+  }
 
   // Reopen Khmer or Japanese word zoom modal if returning from scripts/keyboards/kanji
   try {
@@ -383,11 +388,14 @@ export function renderFlashcardsScreen(container, params = {}) {
         ${speakerOutlineSvg}
       </button>
     ` : '';
-    const frontWord = isStudyFront ? formatStudyTextHtml(currentWord.studyWord) : formatStudyTextHtml(initialBaseMeaning);
+    const studyWordHtml = (langCode === 'ja' || hasJapaneseScript(currentWord.studyWord))
+      ? formatJapaneseStudyTextHtml(currentWord.studyWord, shouldColorJapanese())
+      : formatStudyTextHtml(currentWord.studyWord);
+    const frontWord = isStudyFront ? studyWordHtml : formatStudyTextHtml(initialBaseMeaning);
     const frontPronunciation = isStudyFront ? studyPronHtml : '';
     const frontTag = isStudyFront ? `${langInfo.flag} ${localizedStudyName}` : localizedBaseName;
 
-    const backWord = isStudyFront ? formatStudyTextHtml(initialBaseMeaning) : formatStudyTextHtml(currentWord.studyWord);
+    const backWord = isStudyFront ? formatStudyTextHtml(initialBaseMeaning) : studyWordHtml;
     const backPronunciation = !isStudyFront ? studyPronHtml : '';
     const backTag = !isStudyFront ? `${langInfo.flag} ${localizedStudyName}` : localizedBaseName;
 

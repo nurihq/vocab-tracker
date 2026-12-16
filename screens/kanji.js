@@ -1,9 +1,9 @@
-import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_word_totals';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_word_totals';
-import { navigate, navigateBack } from '../app.js?v=20261221_kanji_word_totals';
-import { escapeHtml } from '../languages.js?v=20261221_kanji_word_totals';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_word_totals';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_word_totals';
+import { autoTranslateUi } from '../i18n.js?v=20261221_jp_kanji_colors';
+import { trackEvent } from '../analytics.js?v=20261221_jp_kanji_colors';
+import { navigate, navigateBack } from '../app.js?v=20261221_jp_kanji_colors';
+import { escapeHtml } from '../languages.js?v=20261221_jp_kanji_colors';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_jp_kanji_colors';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_jp_kanji_colors';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -276,23 +276,67 @@ function openKanjiDetailModal(item, options = {}) {
     const speechText = preferred.clean || item.k;
     const preferredTypeLabel = preferred.type === 'kun' ? "Kun'yomi" : "On'yomi";
 
+    const renderHelpExample = (exArr, labelText, colorClass) => {
+      if (!exArr || !exArr[0]) return '';
+      const [exWord, exReading, exGloss] = exArr;
+      const exRom = hiraganaToRomaji(exReading || '');
+      const coloredWord = Array.from(exWord).map(ch =>
+        ch === item.k ? `<span class="${colorClass}">${escapeHtml(ch)}</span>` : escapeHtml(ch)
+      ).join('');
+      return `
+        <div class="kanji-help-example-row">
+          <span class="kanji-help-example-label">${labelText}:</span>
+          <button type="button"
+                  class="kanji-help-example-btn"
+                  data-speak-reading="${escapeHtml(exReading || exWord)}"
+                  data-reading-kind="example"
+                  title="Listen to ${escapeHtml(exWord)} (${escapeHtml(exRom)})">
+            ${SMALL_SPEAKER_SVG}
+            <strong class="kanji-help-example-word">${coloredWord}</strong>
+            <span class="kanji-help-example-meta">${escapeHtml(exReading)}${exRom ? ` (${escapeHtml(exRom)})` : ''}</span>
+          </button>
+          ${exGloss ? `<span class="kanji-help-example-gloss">— ${escapeHtml(exGloss)}</span>` : ''}
+        </div>
+      `;
+    };
+
+    const kunExHtml = item.ke
+      ? renderHelpExample(item.ke, `Example with ${item.k}`, 'jp-kanji-kun')
+      : (item.kun && item.kun.length > 0
+          ? `<div class="kanji-help-example-row"><span class="kanji-help-example-gloss"><strong>${escapeHtml(item.k)}</strong> rarely uses its Kun'yomi in everyday vocabulary — its On'yomi is much more common.</span></div>`
+          : `<div class="kanji-help-example-row"><span class="kanji-help-example-gloss"><strong>${escapeHtml(item.k)}</strong> has no Kun'yomi — it is only read with its Chinese-origin On'yomi.</span></div>`);
+
+    const onExHtml = item.oe
+      ? renderHelpExample(item.oe, `Example with ${item.k}`, 'jp-kanji-on')
+      : (item.on && item.on.length > 0
+          ? `<div class="kanji-help-example-row"><span class="kanji-help-example-gloss"><strong>${escapeHtml(item.k)}</strong> rarely uses its On'yomi in everyday vocabulary — its Kun'yomi is much more common.</span></div>`
+          : `<div class="kanji-help-example-row"><span class="kanji-help-example-gloss"><strong>${escapeHtml(item.k)}</strong> has no On'yomi — it is only read with its native Japanese Kun'yomi.</span></div>`);
+
+    const jukuExHtml = item.je
+      ? renderHelpExample(item.je, 'Special compound (jukujikun)', 'jp-kanji-kun')
+      : '';
+
     const helpBoxHtml = activeReadingHelp === 'kun' ? `
       <div class="kanji-reading-help-box" role="note">
         <div class="kanji-reading-help-header">
-          <strong>Kun'yomi (訓読み) — Native Japanese</strong>
+          <strong><span class="jp-kanji-kun">●</span> Kun'yomi (訓読み) — Native Japanese</strong>
           <button type="button" class="kanji-reading-help-close" id="kanji-reading-help-close" aria-label="Close">✕</button>
         </div>
-        <p>The native Japanese word tied to this kanji's meaning. Most often used when the kanji stands <strong>alone</strong> or has <strong>hiragana endings</strong> (e.g. 山 <em>yama</em> "mountain", 食べる <em>taberu</em> "eat"). A middle dot (<code>·</code>) separates the kanji stem from its hiragana ending.</p>
-        <p class="kanji-reading-help-note">Tap any reading chip to hear it. Colors show real-world frequency across Japanese vocabulary: <strong>green</strong> = most common, <strong>amber</strong> = common, <strong>grey</strong> = rare/literary.</p>
+        <p>The native Japanese word tied to this kanji's meaning — usually when it stands <strong>alone</strong> or has <strong>hiragana endings</strong>. A middle dot (<code>·</code>) separates the kanji stem from its hiragana ending.</p>
+        ${kunExHtml}
+        ${jukuExHtml}
+        <p class="kanji-reading-help-note">In your words list, Kun'yomi kanji are colored <strong class="jp-kanji-kun">dark green</strong> and On'yomi kanji are <strong class="jp-kanji-on">red</strong>. Chip colors above show reading frequency: green = most common, amber = common, grey = rare.</p>
       </div>
     ` : activeReadingHelp === 'on' ? `
       <div class="kanji-reading-help-box" role="note">
         <div class="kanji-reading-help-header">
-          <strong>On'yomi (音読み) — Chinese-origin</strong>
+          <strong><span class="jp-kanji-on">●</span> On'yomi (音読み) — Chinese-origin</strong>
           <button type="button" class="kanji-reading-help-close" id="kanji-reading-help-close" aria-label="Close">✕</button>
         </div>
-        <p>The historical Chinese pronunciation borrowed alongside the kanji. Most often used in <strong>multi-kanji compound words</strong> (e.g. 食事 <em>shokuji</em> "meal", 電車 <em>densha</em> "train").</p>
-        <p class="kanji-reading-help-note">Tap any reading chip to hear it. Colors show real-world frequency across Japanese vocabulary: <strong>green</strong> = most common, <strong>amber</strong> = common, <strong>grey</strong> = rare/literary.</p>
+        <p>The historical Chinese pronunciation borrowed alongside the kanji — most often used in <strong>multi-kanji compound words</strong>.</p>
+        ${onExHtml}
+        ${jukuExHtml}
+        <p class="kanji-reading-help-note">In your words list, On'yomi kanji are colored <strong class="jp-kanji-on">red</strong> and Kun'yomi kanji are <strong class="jp-kanji-kun">dark green</strong>. Chip colors above show reading frequency: green = most common, amber = common, grey = rare.</p>
       </div>
     ` : '';
 
@@ -400,7 +444,7 @@ function openKanjiDetailModal(item, options = {}) {
     };
     overlay.querySelector('#kanji-modal-sound-btn')?.addEventListener('click', (e) => playAudio(e.currentTarget));
 
-    overlay.querySelectorAll('.kanji-reading-chip[data-speak-reading]').forEach(btn => {
+    overlay.querySelectorAll('[data-speak-reading]').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const readingText = btn.getAttribute('data-speak-reading');

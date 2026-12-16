@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261221_kanji_word_totals';
-import { getI18nBaseLang } from './i18n.js?v=20261221_kanji_word_totals';
+import { CONFIG } from './config.js?v=20261221_jp_kanji_colors';
+import { getI18nBaseLang } from './i18n.js?v=20261221_jp_kanji_colors';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -494,6 +494,13 @@ export function shouldColorKhmer() {
   if (s.globalColorsOverride === 'force_off') return false;
   if (s.allLanguagesColors === false) return false;
   return s.khmerConsonantColors !== false;
+}
+
+export function shouldColorJapanese() {
+  const s = getAppSettings();
+  if (s.globalColorsOverride === 'force_on') return true;
+  if (s.globalColorsOverride === 'force_off') return false;
+  return s.allLanguagesColors !== false;
 }
 
 export function shouldAutoRomaniseKhmer() {
