@@ -26,10 +26,10 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } = await import('../components/japanese-word-modal.js?v=20261221_kanji_kun_copy');
-const { Navbar } = await import('../components/navbar.js?v=20261221_kanji_kun_copy');
-const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261221_kanji_kun_copy');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_kanji_kun_copy');
+const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } = await import('../components/japanese-word-modal.js?v=20261221_kanji_on_copy2');
+const { Navbar } = await import('../components/navbar.js?v=20261221_kanji_on_copy2');
+const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261221_kanji_on_copy2');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_kanji_on_copy2');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),

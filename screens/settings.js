@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261221_kanji_kun_copy';
-import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldAutoRomaniseKhmer, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261221_kanji_kun_copy';
-import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261221_kanji_kun_copy';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_kun_copy';
+import { t, autoTranslateUi } from '../i18n.js?v=20261221_kanji_on_copy2';
+import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldAutoRomaniseKhmer, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261221_kanji_on_copy2';
+import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261221_kanji_on_copy2';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_on_copy2';
 
 function escapeHtml(str) {
   return String(str || '')

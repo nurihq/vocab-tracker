@@ -1,6 +1,6 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_kun_copy';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_kun_copy';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_kun_copy';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_on_copy2';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_on_copy2';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_on_copy2';
 
 const SCRIPT_LANGUAGES = [
   { code: 'ja', href: '/scripts/japanese', defaultName: 'Japanese', defaultNative: '日本語', defaultFlag: '🇯🇵' },

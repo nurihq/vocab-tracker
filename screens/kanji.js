@@ -1,10 +1,10 @@
-import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_kun_copy';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_kun_copy';
-import { navigate, navigateBack } from '../app.js?v=20261221_kanji_kun_copy';
-import { escapeHtml } from '../languages.js?v=20261221_kanji_kun_copy';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_kun_copy';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_kun_copy';
-import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261221_kanji_kun_copy';
+import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_on_copy2';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_on_copy2';
+import { navigate, navigateBack } from '../app.js?v=20261221_kanji_on_copy2';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_on_copy2';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_on_copy2';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_on_copy2';
+import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261221_kanji_on_copy2';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -209,7 +209,7 @@ let readingGlossI18nCache = null;
 async function loadKanjiReadingGlosses() {
   if (readingGlossesCache) return readingGlossesCache;
   if (!readingGlossesPromise) {
-    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_kun_copy')
+    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_on_copy2')
       .then((mod) => {
         readingGlossesCache = mod.KANJI_READING_GLOSSES || {};
         return readingGlossesCache;
@@ -413,8 +413,8 @@ function openKanjiDetailModal(item, options = {}) {
       : `The native Japanese spoken word that conveys the same meaning as the Classical Chinese kanji.<br>Usually used when it stands alone or has hiragana endings.`;
 
     const onDescHtml = isKokuji
-      ? `This kanji is a <strong>kokuji</strong> (coined in Japan rather than borrowed from China). Any On'yomi listed was assigned later in Japan by analogy with similar characters for use in <strong>multi-kanji compound words</strong>.`
-      : `The historical Middle Chinese pronunciation.<br>Most often used in multi-kanji compound words.`;
+      ? `This kanji is a kokuji (coined in Japan rather than borrowed from China).<br>Any On'yomi listed was assigned later in Japan by analogy with similar characters for use in multi-kanji compound words.`
+      : `The historical Middle Chinese pronunciation and meaning.<br>Most often used in multi-kanji compound words.`;
 
     const helpBoxHtml = activeReadingHelp === 'kun' ? `
       <div class="kanji-reading-help-box" role="note">

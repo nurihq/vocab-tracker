@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_kun_copy';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_kun_copy';
-import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20261221_kanji_kun_copy';
-import { Modal } from '../components/modal.js?v=20261221_kanji_kun_copy';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_kun_copy';
-import { navigate } from '../app.js?v=20261221_kanji_kun_copy';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261221_kanji_kun_copy';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_on_copy2';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_on_copy2';
+import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20261221_kanji_on_copy2';
+import { Modal } from '../components/modal.js?v=20261221_kanji_on_copy2';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_on_copy2';
+import { navigate } from '../app.js?v=20261221_kanji_on_copy2';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261221_kanji_on_copy2';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;
