@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_learned_align';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_learned_align';
-import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20261221_kanji_learned_align';
-import { Modal } from '../components/modal.js?v=20261221_kanji_learned_align';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_learned_align';
-import { navigate } from '../app.js?v=20261221_kanji_learned_align';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261221_kanji_learned_align';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_footer_swap';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_footer_swap';
+import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20261221_kanji_footer_swap';
+import { Modal } from '../components/modal.js?v=20261221_kanji_footer_swap';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_footer_swap';
+import { navigate } from '../app.js?v=20261221_kanji_footer_swap';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261221_kanji_footer_swap';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;

@@ -7199,38 +7199,66 @@ body.is-script-practice-route .main-content {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-top: 1.1rem;
-  padding-top: 0.95rem;
+  margin-top: 1.15rem;
+  padding-top: 1.05rem;
   border-top: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
   flex-wrap: wrap;
 }
 
 .kanji-modal-deck-control {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  flex-wrap: nowrap;
 }
 
 .kanji-move-label {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--text-secondary);
+  position: absolute;
+  top: -0.52rem;
+  left: 0.65rem;
+  padding: 0 0.3rem;
+  background: var(--bg-surface);
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  line-height: 1.1;
+  pointer-events: none;
   white-space: nowrap;
+  z-index: 1;
+}
+
+.kanji-modal-deck-control:focus-within .kanji-move-label {
+  color: var(--primary);
 }
 
 .kanji-deck-select {
   width: auto !important;
-  min-width: 0;
-  max-width: 175px;
-  padding: 0.42rem 1.85rem 0.42rem 0.65rem !important;
-  font-size: 0.82rem !important;
+  min-width: 152px;
+  max-width: 195px;
+  height: 40px;
+  padding: 0.48rem 1.85rem 0.38rem 0.7rem !important;
+  font-size: 0.84rem !important;
+  color: var(--text-primary);
   border-radius: 10px !important;
+  background-color: var(--bg-surface) !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.kanji-deck-select:hover {
+  border-color: var(--text-muted);
+}
+
+.kanji-deck-select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
 }
 
 .kanji-practice-cta {
   white-space: nowrap;
-  padding: 0.55rem 1.05rem;
+  height: 40px;
+  padding: 0 1rem;
 }
 
 @media (max-width: 480px) {
@@ -7238,9 +7266,8 @@ body.is-script-practice-route .main-content {
     gap: 0.65rem;
   }
 
-  .kanji-practice-cta {
-    width: 100%;
-    justify-content: center;
+  .kanji-deck-select {
+    min-width: 138px;
   }
 }
 
