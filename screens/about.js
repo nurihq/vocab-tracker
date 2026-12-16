@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261221_kanji_kun_tooltips_only';
-import { Auth } from '../api.js?v=20261221_kanji_kun_tooltips_only';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_kun_tooltips_only';
-import { navigate } from '../app.js?v=20261221_kanji_kun_tooltips_only';
+import { t, autoTranslateUi } from '../i18n.js?v=20261221_kanji_help_trim';
+import { Auth } from '../api.js?v=20261221_kanji_help_trim';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_help_trim';
+import { navigate } from '../app.js?v=20261221_kanji_help_trim';
 
 const CONTACT_ENDPOINT = 'https://5osdsd7re7htcmddembdmucjv40ikqlo.lambda-url.us-east-1.on.aws/';
 const CONTACT_DOMAIN = 'monogenesis.org';

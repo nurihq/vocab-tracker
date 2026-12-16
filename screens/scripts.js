@@ -1,6 +1,6 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_kun_tooltips_only';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_kun_tooltips_only';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_kun_tooltips_only';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_help_trim';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_help_trim';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_help_trim';
 
 const SCRIPT_LANGUAGES = [
   { code: 'ja', href: '/scripts/japanese', defaultName: 'Japanese', defaultNative: '日本語', defaultFlag: '🇯🇵' },

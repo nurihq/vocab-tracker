@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_kun_tooltips_only';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_kun_tooltips_only';
-import { Api, getLocalStore } from '../api.js?v=20261221_kanji_kun_tooltips_only';
-import { Modal } from '../components/modal.js?v=20261221_kanji_kun_tooltips_only';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_kun_tooltips_only';
-import { navigate } from '../app.js?v=20261221_kanji_kun_tooltips_only';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261221_kanji_kun_tooltips_only';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_help_trim';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_help_trim';
+import { Api, getLocalStore } from '../api.js?v=20261221_kanji_help_trim';
+import { Modal } from '../components/modal.js?v=20261221_kanji_help_trim';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_help_trim';
+import { navigate } from '../app.js?v=20261221_kanji_help_trim';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261221_kanji_help_trim';
 
 export function renderDecksScreen(container, params = {}) {
   const langCode = params.code || 'ja';

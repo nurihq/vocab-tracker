@@ -1,9 +1,9 @@
-import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_kun_tooltips_only';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_kun_tooltips_only';
-import { navigate, navigateBack } from '../app.js?v=20261221_kanji_kun_tooltips_only';
-import { escapeHtml } from '../languages.js?v=20261221_kanji_kun_tooltips_only';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_kun_tooltips_only';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_kun_tooltips_only';
+import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_help_trim';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_help_trim';
+import { navigate, navigateBack } from '../app.js?v=20261221_kanji_help_trim';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_help_trim';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText } from '../api.js?v=20261221_kanji_help_trim';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_help_trim';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -208,7 +208,7 @@ let readingGlossI18nCache = null;
 async function loadKanjiReadingGlosses() {
   if (readingGlossesCache) return readingGlossesCache;
   if (!readingGlossesPromise) {
-    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_kun_tooltips_only')
+    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_help_trim')
       .then((mod) => {
         readingGlossesCache = mod.KANJI_READING_GLOSSES || {};
         return readingGlossesCache;
@@ -415,7 +415,6 @@ function openKanjiDetailModal(item, options = {}) {
         <p>The native Japanese word tied to this kanji's meaning — usually when it stands <strong>alone</strong> or has <strong>hiragana endings</strong>. A middle dot (<code>·</code>) separates the kanji stem from its hiragana ending.</p>
         ${kunExHtml}
         ${jukuExHtml}
-        <p class="kanji-reading-help-note">In your words list, Kun'yomi kanji are colored <strong class="jp-kanji-kun">dark green</strong>, On'yomi kanji are <strong class="jp-kanji-on">red</strong>, and Kokuji (Japan-coined) kanji are <strong class="jp-kanji-kokuji">blue</strong>. Chip colors above show reading frequency: green = most common, amber = common, grey = rare.</p>
       </div>
     ` : activeReadingHelp === 'on' ? `
       <div class="kanji-reading-help-box" role="note">
@@ -426,7 +425,6 @@ function openKanjiDetailModal(item, options = {}) {
         <p>The historical Chinese pronunciation borrowed alongside the kanji — most often used in <strong>multi-kanji compound words</strong>.</p>
         ${onExHtml}
         ${jukuExHtml}
-        <p class="kanji-reading-help-note">In your words list, On'yomi kanji are colored <strong class="jp-kanji-on">red</strong>, Kun'yomi kanji are <strong class="jp-kanji-kun">dark green</strong>, and Kokuji (Japan-coined) kanji are <strong class="jp-kanji-kokuji">blue</strong>. Chip colors above show reading frequency: green = most common, amber = common, grey = rare.</p>
       </div>
     ` : '';
 

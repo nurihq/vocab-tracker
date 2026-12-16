@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261221_kanji_kun_tooltips_only';
+import { t } from '../i18n.js?v=20261221_kanji_help_trim';
 
 export const Modal = {
   activeOverlay: null,

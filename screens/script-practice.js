@@ -1,16 +1,16 @@
-import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_kun_tooltips_only';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_kun_tooltips_only';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261221_kanji_kun_tooltips_only';
+import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_help_trim';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_help_trim';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261221_kanji_help_trim';
 const SCRIPT_PRACTICE_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_kanji_kun_tooltips_only'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_kanji_kun_tooltips_only'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_kanji_kun_tooltips_only'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261221_kanji_kun_tooltips_only'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_kanji_kun_tooltips_only'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261221_kanji_kun_tooltips_only'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_kanji_kun_tooltips_only'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261221_kanji_kun_tooltips_only'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_kanji_kun_tooltips_only')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_kanji_help_trim'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_kanji_help_trim'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_kanji_help_trim'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261221_kanji_help_trim'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_kanji_help_trim'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261221_kanji_help_trim'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_kanji_help_trim'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261221_kanji_help_trim'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_kanji_help_trim')
 };
 const loadedPracticeData = new Map();
 
