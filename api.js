@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261218_lazy_load_screens';
-import { getI18nBaseLang } from './i18n.js?v=20261218_lazy_load_screens';
+import { CONFIG } from './config.js?v=20261219_lazy_load_screens';
+import { getI18nBaseLang } from './i18n.js?v=20261219_lazy_load_screens';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -540,6 +540,8 @@ export async function getTranslationCandidates(text, targetLang = 'km', sourceLa
         s = s.replace(/[!?,.:;។៕\s]+$/, '').trim();
       }
       if (!s || s.length > 65 || s.toLowerCase().startsWith('invalid') || seen.has(s)) continue;
+      // Drop dictionary compound-prefix fragments like "mango-" / "manga-"
+      if (s.endsWith('-') && s.length > 1) continue;
       if (cleanTo === 'km') {
         // Must contain Khmer script and not contain untranslated English words (e.g. "spinach ទឹក")
         if (!/[\u1780-\u17FF]/.test(s)) continue;
@@ -610,8 +612,10 @@ export async function getTranslationCandidates(text, targetLang = 'km', sourceLa
         addToBucket(medPri, prim);
       }
 
-      // Alternative translations (dt=at)
-      if (data && data[5] && Array.isArray(data[5])) {
+      // Alternative translations (dt=at): Google's NMT beam-search hypotheses frequently
+      // hallucinate neighboring nouns in well-resourced languages (e.g. "the peach" -> "de peer",
+      // "the mango" -> "de mangosteen"), so only include dt=at for low-resource Khmer.
+      if (cleanTo === 'km' && data && data[5] && Array.isArray(data[5])) {
         for (const altGroup of data[5]) {
           if (altGroup && Array.isArray(altGroup[2])) {
             for (const a of altGroup[2]) {
@@ -651,10 +655,13 @@ export async function getTranslationCandidates(text, targetLang = 'km', sourceLa
       if (data && Array.isArray(data.matches)) {
         for (const m of data.matches) {
           const seg = String(m?.segment || '').trim().toLowerCase();
+          const quality = Number(m?.quality ?? 0);
           if (m && m.translation) {
             if (variantSet.has(seg)) {
-              addToBucket(mmExact, m.translation);
-            } else if (seg.length <= trimmed.length + 18) {
+              if (cleanTo === 'km' || quality >= 68) {
+                addToBucket(mmExact, m.translation);
+              }
+            } else if (cleanTo === 'km' && seg.length <= trimmed.length + 18) {
               addToBucket(lowPri, m.translation);
             }
           }
