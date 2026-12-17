@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261221_kanji_heading_scale';
+import { t } from '../i18n.js?v=20261221_kanji_ancient_evolution';
 
 export const Modal = {
   activeOverlay: null,

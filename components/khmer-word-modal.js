@@ -1,6 +1,6 @@
-import { escapeHtml, formatStudyTextHtml, parseKhmerWordTokens } from '../languages.js?v=20261221_kanji_heading_scale';
-import { copyToClipboard, showCopiedTooltip, speakKhmer } from '../api.js?v=20261221_kanji_heading_scale';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_heading_scale';
+import { escapeHtml, formatStudyTextHtml, parseKhmerWordTokens } from '../languages.js?v=20261221_kanji_ancient_evolution';
+import { copyToClipboard, showCopiedTooltip, speakKhmer } from '../api.js?v=20261221_kanji_ancient_evolution';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_ancient_evolution';
 
 export function getKhmerTokenSpeakText(tok) {
   if (!tok) return '';

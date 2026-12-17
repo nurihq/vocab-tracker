@@ -1,10 +1,10 @@
-import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_heading_scale';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_heading_scale';
-import { navigate, navigateBack } from '../app.js?v=20261221_kanji_heading_scale';
-import { escapeHtml } from '../languages.js?v=20261221_kanji_heading_scale';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText, shouldExpandKanjiChineseByDefault } from '../api.js?v=20261221_kanji_heading_scale';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_heading_scale';
-import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261221_kanji_heading_scale';
+import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_ancient_evolution';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_ancient_evolution';
+import { navigate, navigateBack } from '../app.js?v=20261221_kanji_ancient_evolution';
+import { escapeHtml } from '../languages.js?v=20261221_kanji_ancient_evolution';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText, shouldExpandKanjiChineseByDefault } from '../api.js?v=20261221_kanji_ancient_evolution';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_ancient_evolution';
+import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261221_kanji_ancient_evolution';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -206,13 +206,83 @@ let readingGlossesCache = null;
 let chineseMeaningsCache = null;
 let readingGlossesPromise = null;
 let readingGlossI18nCache = null;
+const ancientShardCache = new Map();
+const ancientGlyphCache = new Map();
+
+async function fetchAncientGlyphStages(hlChar) {
+  if (!hlChar) return null;
+  if (ancientGlyphCache.has(hlChar)) return ancientGlyphCache.get(hlChar);
+  const bucket = hlChar.codePointAt(0) % 512;
+  let shardPromise = ancientShardCache.get(bucket);
+  if (!shardPromise) {
+    const url = `https://cdn.jsdelivr.net/gh/luoke-ai/hanzi-life@main/data/g/${bucket}.json`;
+    shardPromise = fetch(url)
+      .then(r => (r.ok ? r.json() : {}))
+      .catch(() => ({}));
+    ancientShardCache.set(bucket, shardPromise);
+  }
+  const shard = await shardPromise;
+  const rec = shard && shard[hlChar] ? shard[hlChar] : null;
+  const stages = rec ? {
+    o: rec.o || null,
+    b: rec.b || null,
+    s: rec.s || null,
+    l: rec.l || null
+  } : null;
+  ancientGlyphCache.set(hlChar, stages);
+  return stages;
+}
+
+function renderAncientSvg(pathD, label) {
+  return `
+    <svg class="kanji-ancient-svg" viewBox="0 0 1000 1000" role="img" aria-label="${escapeHtml(label)}">
+      <path d="${pathD}" fill="currentColor" />
+    </svg>
+  `;
+}
+
+function buildEvolutionStripHtml(stages, itemChar, tradChar) {
+  if (!stages) return '';
+  const steps = [];
+  if (stages.o) steps.push({ key: 'o', label: 'Oracle', era: '~1200 BCE', d: stages.o });
+  if (stages.b) steps.push({ key: 'b', label: 'Bronze', era: '~1000 BCE', d: stages.b });
+  if (stages.s) steps.push({ key: 's', label: 'Seal', era: '~220 BCE', d: stages.s });
+  if (steps.length === 0) return '';
+
+  const ancientHtml = steps.map((st) => `
+    <div class="kanji-evo-step" title="${st.label} Script (${st.era})">
+      <div class="kanji-evo-glyph">${renderAncientSvg(st.d, `${itemChar} in ${st.label} script`)}</div>
+      <span class="kanji-evo-label">${st.label}</span>
+    </div>
+  `).join('<span class="kanji-evo-arrow" aria-hidden="true">→</span>');
+
+  const tradStep = (tradChar && tradChar !== itemChar) ? `
+    <span class="kanji-evo-arrow" aria-hidden="true">→</span>
+    <div class="kanji-evo-step" title="Traditional Chinese (${tradChar})">
+      <div class="kanji-evo-glyph kanji-evo-glyph-text" lang="zh-Hant">${escapeHtml(tradChar)}</div>
+      <span class="kanji-evo-label">Trad.</span>
+    </div>
+  ` : '';
+
+  return `
+    <div class="kanji-evolution-strip" aria-label="Historical script evolution">
+      ${ancientHtml}
+      ${tradStep}
+      <span class="kanji-evo-arrow" aria-hidden="true">→</span>
+      <div class="kanji-evo-step is-current" title="Modern Japanese (${itemChar})">
+        <div class="kanji-evo-glyph kanji-evo-glyph-text">${escapeHtml(itemChar)}</div>
+        <span class="kanji-evo-label">Modern</span>
+      </div>
+    </div>
+  `;
+}
 
 async function loadKanjiReadingGlosses() {
   if (readingGlossesCache && chineseMeaningsCache) {
     return { glosses: readingGlossesCache, chinese: chineseMeaningsCache };
   }
   if (!readingGlossesPromise) {
-    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_heading_scale')
+    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_ancient_evolution')
       .then((mod) => {
         readingGlossesCache = mod.KANJI_READING_GLOSSES || {};
         chineseMeaningsCache = mod.KANJI_CHINESE_MEANINGS || {};
@@ -334,6 +404,8 @@ function openKanjiDetailModal(item, options = {}) {
   let isLearned = Boolean(learnedMap[item.k]);
   let activeDeckId = getEffectiveDeckId(item, movesMap);
   let modalStrokePaths = kanjiStrokeCache.get(item.k) || [];
+  const initialHlKey = chineseMeaningsCache && chineseMeaningsCache[item.k] ? chineseMeaningsCache[item.k][4] : null;
+  let ancientStages = initialHlKey && ancientGlyphCache.has(initialHlKey) ? ancientGlyphCache.get(initialHlKey) : null;
   let isClosed = false;
   let openKunHelp = false;
   let openOnHelp = false;
@@ -542,16 +614,27 @@ function openKanjiDetailModal(item, options = {}) {
                 const modText = pair && pair[1] ? getLocalizedReadingTooltip(pair[1]) : '…';
                 const oldChar = (pair && pair[2]) || item.k;
                 const modChar = (pair && pair[3]) || item.k;
+                const oldestStage = ancientStages
+                  ? (ancientStages.o ? { d: ancientStages.o, title: 'Oracle Bone Script (~1200 BCE)' }
+                    : ancientStages.b ? { d: ancientStages.b, title: 'Bronze Script (~1000 BCE)' }
+                    : ancientStages.s ? { d: ancientStages.s, title: 'Small Seal Script (~220 BCE)' }
+                    : null)
+                  : null;
                 return `
                   <div class="kanji-chinese-rows">
                     <div class="kanji-chinese-row">
                       <span class="kanji-chinese-label">Old Chinese</span>
-                      <span class="kanji-chinese-glyph" lang="zh-Hant" data-zh-char="old">${escapeHtml(oldChar)}</span>
+                      <span class="kanji-chinese-glyph ${oldestStage ? 'is-ancient-svg' : ''}"
+                            lang="zh-Hant"
+                            data-zh-char="old"
+                            title="${escapeHtml(oldestStage ? `${oldestStage.title} (${oldChar})` : `Traditional Chinese (${oldChar})`)}">
+                        ${oldestStage ? renderAncientSvg(oldestStage.d, `${oldChar} in ${oldestStage.title}`) : escapeHtml(oldChar)}
+                      </span>
                       <span class="kanji-chinese-val" data-zh-slot="old">${escapeHtml(oldText)}</span>
                     </div>
                     <div class="kanji-chinese-row">
                       <span class="kanji-chinese-label">Modern Chinese</span>
-                      <span class="kanji-chinese-glyph" lang="zh-Hans" data-zh-char="modern">${escapeHtml(modChar)}</span>
+                      <span class="kanji-chinese-glyph" lang="zh-Hans" data-zh-char="modern" title="Modern Chinese (${escapeHtml(modChar)})">${escapeHtml(modChar)}</span>
                       <span class="kanji-chinese-val" data-zh-slot="modern">${escapeHtml(modText)}</span>
                     </div>
                   </div>
@@ -564,6 +647,7 @@ function openKanjiDetailModal(item, options = {}) {
         <div class="kanji-modal-origin">
           <div class="kanji-origin-title">📜 Origin & Structure</div>
           <p class="kanji-origin-text">${escapeHtml(item.o)}</p>
+          <div id="kanji-evolution-slot">${buildEvolutionStripHtml(ancientStages, item.k, chineseMeaningsCache?.[item.k]?.[2])}</div>
           ${item.rad && item.rad.length > 0 ? `
             <div class="kanji-radicals-row">
               ${item.rad.map(r => `<span class="kanji-radical-chip">${escapeHtml(r)}</span>`).join('')}
@@ -769,8 +853,11 @@ function openKanjiDetailModal(item, options = {}) {
     if (zhPair) {
       const zhOldCharEl = overlay.querySelector('[data-zh-char="old"]');
       const zhModCharEl = overlay.querySelector('[data-zh-char="modern"]');
-      if (zhOldCharEl && zhPair[2]) zhOldCharEl.textContent = zhPair[2];
-      if (zhModCharEl && zhPair[3]) zhModCharEl.textContent = zhPair[3];
+      if (zhOldCharEl && zhPair[2] && !ancientStages) zhOldCharEl.textContent = zhPair[2];
+      if (zhModCharEl && zhPair[3]) {
+        zhModCharEl.textContent = zhPair[3];
+        zhModCharEl.setAttribute('title', `Modern Chinese (${zhPair[3]})`);
+      }
       if (zhOldEl && zhPair[0]) {
         zhOldEl.textContent = getLocalizedReadingTooltip(zhPair[0]);
         if (baseLang !== 'en' && !cache[`${baseLang}:${zhPair[0]}`]) pendingTexts.add(zhPair[0]);
@@ -778,6 +865,29 @@ function openKanjiDetailModal(item, options = {}) {
       if (zhModEl && zhPair[1]) {
         zhModEl.textContent = getLocalizedReadingTooltip(zhPair[1]);
         if (baseLang !== 'en' && !cache[`${baseLang}:${zhPair[1]}`]) pendingTexts.add(zhPair[1]);
+      }
+
+      // Lazy-load ancient Oracle Bone / Bronze / Seal SVG paths from hanzi-life CDN
+      const hlKey = zhPair[4];
+      if (hlKey && !ancientStages) {
+        fetchAncientGlyphStages(hlKey).then((stages) => {
+          if (isClosed || !stages) return;
+          ancientStages = stages;
+          const oldest = stages.o ? { d: stages.o, title: 'Oracle Bone Script (~1200 BCE)' }
+            : stages.b ? { d: stages.b, title: 'Bronze Script (~1000 BCE)' }
+            : stages.s ? { d: stages.s, title: 'Small Seal Script (~220 BCE)' }
+            : null;
+          const curOldCharEl = overlay.querySelector('[data-zh-char="old"]');
+          if (curOldCharEl && oldest) {
+            curOldCharEl.classList.add('is-ancient-svg');
+            curOldCharEl.setAttribute('title', `${oldest.title} (${zhPair[2] || item.k})`);
+            curOldCharEl.innerHTML = renderAncientSvg(oldest.d, `${zhPair[2] || item.k} in ${oldest.title}`);
+          }
+          const evoSlot = overlay.querySelector('#kanji-evolution-slot');
+          if (evoSlot) {
+            evoSlot.innerHTML = buildEvolutionStripHtml(stages, item.k, zhPair[2]);
+          }
+        }).catch(() => {});
       }
     }
 

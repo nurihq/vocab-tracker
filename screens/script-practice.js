@@ -1,16 +1,16 @@
-import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_heading_scale';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_heading_scale';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261221_kanji_heading_scale';
+import { autoTranslateUi } from '../i18n.js?v=20261221_kanji_ancient_evolution';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_ancient_evolution';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261221_kanji_ancient_evolution';
 const SCRIPT_PRACTICE_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_kanji_heading_scale'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_kanji_heading_scale'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_kanji_heading_scale'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261221_kanji_heading_scale'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_kanji_heading_scale'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261221_kanji_heading_scale'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_kanji_heading_scale'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261221_kanji_heading_scale'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_kanji_heading_scale')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261221_kanji_ancient_evolution'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261221_kanji_ancient_evolution'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261221_kanji_ancient_evolution'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261221_kanji_ancient_evolution'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261221_kanji_ancient_evolution'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261221_kanji_ancient_evolution'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261221_kanji_ancient_evolution'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261221_kanji_ancient_evolution'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261221_kanji_ancient_evolution')
 };
 const loadedPracticeData = new Map();
 

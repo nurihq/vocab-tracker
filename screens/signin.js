@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261221_kanji_heading_scale';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_heading_scale';
-import { Auth, Api } from '../api.js?v=20261221_kanji_heading_scale';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_heading_scale';
-import { navigate } from '../app.js?v=20261221_kanji_heading_scale';
+import { CONFIG } from '../config.js?v=20261221_kanji_ancient_evolution';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_ancient_evolution';
+import { Auth, Api } from '../api.js?v=20261221_kanji_ancient_evolution';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_ancient_evolution';
+import { navigate } from '../app.js?v=20261221_kanji_ancient_evolution';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();

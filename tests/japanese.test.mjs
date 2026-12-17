@@ -26,10 +26,10 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } = await import('../components/japanese-word-modal.js?v=20261221_kanji_heading_scale');
-const { Navbar } = await import('../components/navbar.js?v=20261221_kanji_heading_scale');
-const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261221_kanji_heading_scale');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_kanji_heading_scale');
+const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } = await import('../components/japanese-word-modal.js?v=20261221_kanji_ancient_evolution');
+const { Navbar } = await import('../components/navbar.js?v=20261221_kanji_ancient_evolution');
+const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261221_kanji_ancient_evolution');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_kanji_ancient_evolution');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -252,6 +252,9 @@ test('9. Kanji reading glosses provide distinct meanings for kun readings and Ol
   assert.equal(KANJI_CHINESE_MEANINGS['駅'][3], '驿');
   assert.equal(KANJI_CHINESE_MEANINGS['気'][2], '氣');
   assert.equal(KANJI_CHINESE_MEANINGS['気'][3], '气');
+  assert.equal(KANJI_CHINESE_MEANINGS['家'][2], '家');
+  assert.equal(KANJI_CHINESE_MEANINGS['牛'][4], '牛');
+  assert.match(kanjiLookup.byChar.get('牛').o, /horned head/i);
   assert.match(KANJI_CHINESE_MEANINGS['本'][0], /trunk/i);
   assert.match(KANJI_CHINESE_MEANINGS['本'][1], /root|origin/i);
   assert.ok(KANJI_CHINESE_MEANINGS['気'] && KANJI_CHINESE_MEANINGS['駅'] && KANJI_CHINESE_MEANINGS['仏']);

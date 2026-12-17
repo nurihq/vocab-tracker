@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_heading_scale';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_heading_scale';
-import { Api, getLocalStore } from '../api.js?v=20261221_kanji_heading_scale';
-import { Modal } from '../components/modal.js?v=20261221_kanji_heading_scale';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_heading_scale';
-import { navigate } from '../app.js?v=20261221_kanji_heading_scale';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261221_kanji_heading_scale';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261221_kanji_ancient_evolution';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261221_kanji_ancient_evolution';
+import { Api, getLocalStore } from '../api.js?v=20261221_kanji_ancient_evolution';
+import { Modal } from '../components/modal.js?v=20261221_kanji_ancient_evolution';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_ancient_evolution';
+import { navigate } from '../app.js?v=20261221_kanji_ancient_evolution';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261221_kanji_ancient_evolution';
 
 export function renderDecksScreen(container, params = {}) {
   const langCode = params.code || 'ja';

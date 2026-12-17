@@ -1,6 +1,6 @@
-import { Auth } from '../api.js?v=20261221_kanji_heading_scale';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_heading_scale';
-import { navigate } from '../app.js?v=20261221_kanji_heading_scale';
+import { Auth } from '../api.js?v=20261221_kanji_ancient_evolution';
+import { trackEvent } from '../analytics.js?v=20261221_kanji_ancient_evolution';
+import { navigate } from '../app.js?v=20261221_kanji_ancient_evolution';
 
 export const BLOG_POSTS = [
   {
@@ -149,7 +149,7 @@ function renderHowItWorksPost(container) {
             Hit <strong>Practice</strong> to draw each character stroke by stroke. Numbered circles and directional arrows show where each stroke begins and which way to draw, while section progress bars track what you have learned across the entire script.
           </p>
           <figure class="blog-figure">
-            <img src="/assets/blog/khmer-stroke-practice.jpg?v=20261221_kanji_heading_scale" alt="Khmer stroke order practice screen showing completed strokes in green, active stroke 3 guide, and section progress bars" loading="lazy" />
+            <img src="/assets/blog/khmer-stroke-practice.jpg?v=20261221_kanji_ancient_evolution" alt="Khmer stroke order practice screen showing completed strokes in green, active stroke 3 guide, and section progress bars" loading="lazy" />
             <figcaption>Interactive stroke-order practice with numbered guides, directional arrows, and live progress tracking.</figcaption>
           </figure>
         </section>
