@@ -26,10 +26,11 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } = await import('../components/japanese-word-modal.js?v=20261221_kanji_ancient_evolution');
-const { Navbar } = await import('../components/navbar.js?v=20261221_kanji_ancient_evolution');
-const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261221_kanji_ancient_evolution');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261221_kanji_ancient_evolution');
+const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261226_kanji_all_collections');
+const { Navbar } = await import('../components/navbar.js?v=20261226_kanji_all_collections');
+const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261226_kanji_all_collections');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261226_kanji_all_collections');
+const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261226_kanji_all_collections');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -297,4 +298,63 @@ test('11. Kanji Chinese Meaning defaults to expanded and respects user preferenc
   updateAppSettings({ kanjiChineseExpandedByDefault: true });
   assert.equal(shouldExpandKanjiChineseByDefault(), true);
   ls.clear();
+});
+
+test('12. Extended Jinmeiyo and Hyogai collections cover 6,973 kanji and resolve word modal drill-down routes', async () => {
+  assert.equal(KANJI_COLLECTIONS.length, 3);
+  assert.deepEqual(KANJI_COLLECTIONS.map(c => c.id), ['joyo', 'jinmeiyo', 'hyogai']);
+  assert.equal(ALL_KANJI_DECKS.length, 29);
+  assert.equal(getCollectionForDeckId('grade1'), 'joyo');
+  assert.equal(getCollectionForDeckId('jinmeiyo3'), 'jinmeiyo');
+  assert.equal(getCollectionForDeckId('jinmeiyo-all'), 'jinmeiyo');
+  assert.equal(getCollectionForDeckId('hyogai-common'), 'hyogai');
+  assert.equal(getCollectionForDeckId('hyogai12'), 'hyogai');
+  assert.equal(getCollectionForDeckId('hyogai-all'), 'hyogai');
+
+  const fullLookup = await loadExtendedKanjiLookup();
+  assert.equal(fullLookup.byChar.size, 6973);
+
+  // Non-Joyo words resolve to exact Jinmeiyo / Hyogai decks
+  const ringo = parseJapaneseWordTokens('林檎', fullLookup);
+  assert.equal(ringo[0].deckId, 'grade1'); // 林 is Joyo
+  assert.equal(ringo[1].char, '檎');
+  assert.equal(ringo[1].deckId, 'jinmeiyo3');
+  assert.equal(ringo[1].route, '/scripts/japanese/kanji/jinmeiyo3');
+
+  const budo = parseJapaneseWordTokens('葡萄', fullLookup);
+  assert.ok(budo[0].deckId.startsWith('jinmeiyo'));
+  assert.ok(budo[1].deckId.startsWith('jinmeiyo'));
+
+  const ichigo = parseJapaneseWordTokens('苺', fullLookup);
+  assert.equal(ichigo[0].deckId, 'jinmeiyo1');
+  assert.equal(ichigo[0].subLabel, 'Strawberry');
+
+  const sake = parseJapaneseWordTokens('鮭', fullLookup);
+  assert.equal(sake[0].deckId, 'hyogai-common');
+  assert.equal(sake[0].route, '/scripts/japanese/kanji/hyogai-common');
+  assert.equal(sake[0].subLabel, 'Salmon');
+
+  const bara = parseJapaneseWordTokens('薔薇', fullLookup);
+  assert.equal(bara[0].deckId, 'hyogai-common');
+  assert.equal(bara[1].deckId, 'hyogai-common');
+
+  const men = parseJapaneseWordTokens('麵', fullLookup);
+  assert.equal(men[0].deckId, 'hyogai-common');
+
+  // Extended reading glosses & Chinese meanings exist for non-Joyo kanji
+  const { EXTENDED_KANJI_READING_GLOSSES, EXTENDED_KANJI_CHINESE_MEANINGS } = await import('../scripts/data/kanji-extended-glosses.js');
+  assert.ok(Object.keys(EXTENDED_KANJI_READING_GLOSSES).length >= 1500);
+  assert.ok(Object.keys(EXTENDED_KANJI_CHINESE_MEANINGS).length >= 4400);
+  assert.ok(EXTENDED_KANJI_CHINESE_MEANINGS['鮭'], 'Salmon should have Chinese meanings');
+  assert.equal(EXTENDED_KANJI_CHINESE_MEANINGS['辻'], undefined, 'Kokuji 辻 should not have Chinese meanings');
+
+  // Navbar Back fallback routes for collections and decks
+  const nav = new Navbar();
+  ss.clear();
+  assert.equal(nav.getNavBackInfo('#/scripts/japanese/kanji/joyo').target, '/scripts/japanese/kanji');
+  assert.equal(nav.getNavBackInfo('#/scripts/japanese/kanji/jinmeiyo').target, '/scripts/japanese/kanji');
+  assert.equal(nav.getNavBackInfo('#/scripts/japanese/kanji/hyogai').target, '/scripts/japanese/kanji');
+  assert.equal(nav.getNavBackInfo('#/scripts/japanese/kanji/grade2').target, '/scripts/japanese/kanji/joyo');
+  assert.equal(nav.getNavBackInfo('#/scripts/japanese/kanji/jinmeiyo1').target, '/scripts/japanese/kanji/jinmeiyo');
+  assert.equal(nav.getNavBackInfo('#/scripts/japanese/kanji/hyogai-common').target, '/scripts/japanese/kanji/hyogai');
 });

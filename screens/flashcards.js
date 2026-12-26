@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261221_kanji_ancient_evolution';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261221_kanji_ancient_evolution';
-import { Api, getLocalStore, speakText, shouldColorJapanese } from '../api.js?v=20261221_kanji_ancient_evolution';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_ancient_evolution';
-import { navigate } from '../app.js?v=20261221_kanji_ancient_evolution';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261221_kanji_ancient_evolution';
-import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20261221_kanji_ancient_evolution';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261226_kanji_all_collections';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261226_kanji_all_collections';
+import { Api, getLocalStore, speakText, shouldColorJapanese } from '../api.js?v=20261226_kanji_all_collections';
+import { trackEvent } from '../analytics.js?v=20261226_kanji_all_collections';
+import { navigate } from '../app.js?v=20261226_kanji_all_collections';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261226_kanji_all_collections';
+import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20261226_kanji_all_collections';
 
 export function renderFlashcardsScreen(container, params = {}) {
   const langCode = params.code || 'ja';

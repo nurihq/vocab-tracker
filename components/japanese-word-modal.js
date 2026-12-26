@@ -1,7 +1,8 @@
-import { escapeHtml } from '../languages.js?v=20261221_kanji_ancient_evolution';
-import { speakText, shouldColorJapanese } from '../api.js?v=20261221_kanji_ancient_evolution';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_ancient_evolution';
-import { navigate } from '../app.js?v=20261221_kanji_ancient_evolution';
+import { escapeHtml } from '../languages.js?v=20261226_kanji_all_collections';
+import { speakText, shouldColorJapanese } from '../api.js?v=20261226_kanji_all_collections';
+import { trackEvent } from '../analytics.js?v=20261226_kanji_all_collections';
+import { navigate } from '../app.js?v=20261226_kanji_all_collections';
+import { ALL_KANJI_DECKS } from '../scripts/data/kanji-collections.js?v=20261226_kanji_all_collections';
 
 // Complete Hiragana -> Romaji table (basic, dakuten, handakuten, small kana)
 const HIRAGANA_ROMAJI = {
@@ -62,6 +63,7 @@ const KATAKANA_SMALL_TO_BASE = {
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
 
 let kanjiLookupPromise = null;
+let kanjiExtendedLookupPromise = null;
 let kanjiLookupCache = null;
 let readingTypesPromise = null;
 let readingTypesCache = null;
@@ -69,7 +71,7 @@ let readingTypesCache = null;
 export async function ensureJapaneseReadingTypesLoaded() {
   if (readingTypesCache) return readingTypesCache;
   if (!readingTypesPromise) {
-    readingTypesPromise = import('../scripts/data/japanese-reading-types.js?v=20261221_kanji_ancient_evolution').then((mod) => {
+    readingTypesPromise = import('../scripts/data/japanese-reading-types.js?v=20261226_kanji_all_collections').then((mod) => {
       readingTypesCache = {
         onOnly: mod.ON_ONLY_KANJI || new Set(),
         kunOnly: mod.KUN_ONLY_KANJI || new Set(),
@@ -193,24 +195,59 @@ export function formatJapaneseStudyTextHtml(text, colorEnabled = null, dictOverr
 async function loadKanjiLookup() {
   if (kanjiLookupCache) return kanjiLookupCache;
   if (!kanjiLookupPromise) {
-    kanjiLookupPromise = import('../scripts/data/kanji-data.js?v=20261221_kanji_ancient_evolution').then((mod) => {
+    kanjiLookupPromise = import('../scripts/data/kanji-data.js?v=20261226_kanji_all_collections').then((mod) => {
       const byChar = new Map();
       for (const item of (mod.KANJI_LIST || [])) {
         byChar.set(item.k, item);
       }
       const decksById = new Map();
-      for (const deck of (mod.KANJI_DECKS || [])) {
+      for (const deck of (ALL_KANJI_DECKS || mod.KANJI_DECKS || [])) {
         decksById.set(deck.id, deck);
       }
-      kanjiLookupCache = { byChar, decksById };
+      kanjiLookupCache = { byChar, decksById, extendedLoaded: false };
       return kanjiLookupCache;
     }).catch((err) => {
       kanjiLookupPromise = null;
       console.error('Failed to load kanji data for word modal:', err);
-      return { byChar: new Map(), decksById: new Map() };
+      return { byChar: new Map(), decksById: new Map(), extendedLoaded: false };
     });
   }
   return kanjiLookupPromise;
+}
+
+export async function loadExtendedKanjiLookup() {
+  const base = await loadKanjiLookup();
+  if (base.extendedLoaded) return base;
+  if (!kanjiExtendedLookupPromise) {
+    kanjiExtendedLookupPromise = Promise.all([
+      import('../scripts/data/kanji-jinmeiyo-data.js?v=20261226_kanji_all_collections'),
+      import('../scripts/data/kanji-hyogai-data.js?v=20261226_kanji_all_collections')
+    ]).then(([jinMod, hyoMod]) => {
+      for (const item of (jinMod.JINMEIYO_LIST || [])) {
+        if (!base.byChar.has(item.k)) base.byChar.set(item.k, item);
+      }
+      for (const item of (hyoMod.HYOGAI_LIST || [])) {
+        if (!base.byChar.has(item.k)) base.byChar.set(item.k, item);
+      }
+      base.extendedLoaded = true;
+      return base;
+    }).catch((err) => {
+      kanjiExtendedLookupPromise = null;
+      console.error('Failed to load extended kanji data for word modal:', err);
+      return base;
+    });
+  }
+  return kanjiExtendedLookupPromise;
+}
+
+function hasUnmatchedKanji(text, lookup) {
+  if (!lookup || !lookup.byChar) return true;
+  for (const ch of Array.from(String(text || ''))) {
+    if (ch !== '々' && isKanjiCodePoint(ch) && !lookup.byChar.has(ch)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 function loadKanjiMoves() {
@@ -350,12 +387,22 @@ export function openJapaneseWordZoomModal(word, options = {}) {
   window.addEventListener('keydown', onEsc);
 
   async function locateToken(tok) {
-    // If kanji data wasn't hydrated yet when user tapped a kanji pill, load it now so we go to the exact deck
+    // If kanji data wasn't hydrated yet (or kanji is Jinmeiyō/Hyōgai), load it now so we drill to the exact deck
     let resolvedTok = tok;
-    if (tok.kind === 'kanji' && !activeLookup) {
-      activeLookup = await loadKanjiLookup();
-      const refreshed = parseJapaneseWordTokens(word.studyWord, activeLookup);
-      resolvedTok = refreshed.find(t => t.char === tok.char && t.kind === 'kanji') || tok;
+    if (tok.kind === 'kanji' && tok.char !== '々') {
+      let needsRefresh = false;
+      if (!activeLookup) {
+        activeLookup = await loadKanjiLookup();
+        needsRefresh = true;
+      }
+      if (!activeLookup.byChar.has(tok.char) && !activeLookup.extendedLoaded) {
+        activeLookup = await loadExtendedKanjiLookup();
+        needsRefresh = true;
+      }
+      if (needsRefresh || !tok.deckId) {
+        const refreshed = parseJapaneseWordTokens(word.studyWord, activeLookup);
+        resolvedTok = refreshed.find(t => t.char === tok.char && t.kind === 'kanji') || tok;
+      }
     }
 
     const curPath = getCurrentRoutePath();
@@ -544,15 +591,24 @@ export function openJapaneseWordZoomModal(word, options = {}) {
 
   // Lazy-hydrate Kanji deck names, meanings, and exact On/Kun reading types if the word contains Kanji
   if (/[\u4E00-\u9FFF\u3400-\u4DBF\u3005]/.test(word.studyWord)) {
-    const tasks = [];
-    if (!activeLookup) {
-      tasks.push(loadKanjiLookup().then((lookup) => { activeLookup = lookup; }));
-    }
-    if (!readingTypesCache) {
-      tasks.push(ensureJapaneseReadingTypesLoaded());
-    }
-    if (tasks.length > 0) {
-      Promise.all(tasks).then(() => renderContent());
-    }
+    const hydrate = async () => {
+      const tasks = [];
+      if (!activeLookup) {
+        tasks.push(loadKanjiLookup().then((lookup) => { activeLookup = lookup; }));
+      }
+      if (!readingTypesCache) {
+        tasks.push(ensureJapaneseReadingTypesLoaded());
+      }
+      if (tasks.length > 0) {
+        await Promise.all(tasks);
+        renderContent();
+      }
+      // If any kanji in this word is outside Jōyō (Jinmeiyō or Hyōgai), lazy-load extended datasets
+      if (activeLookup && !activeLookup.extendedLoaded && hasUnmatchedKanji(word.studyWord, activeLookup)) {
+        activeLookup = await loadExtendedKanjiLookup();
+        renderContent();
+      }
+    };
+    hydrate();
   }
 }

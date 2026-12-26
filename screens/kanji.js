@@ -1,15 +1,94 @@
-import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261221_kanji_ancient_evolution';
-import { trackEvent } from '../analytics.js?v=20261221_kanji_ancient_evolution';
-import { navigate, navigateBack } from '../app.js?v=20261221_kanji_ancient_evolution';
-import { escapeHtml } from '../languages.js?v=20261221_kanji_ancient_evolution';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText, shouldExpandKanjiChineseByDefault } from '../api.js?v=20261221_kanji_ancient_evolution';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261221_kanji_ancient_evolution';
-import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261221_kanji_ancient_evolution';
+import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261226_kanji_all_collections';
+import { trackEvent } from '../analytics.js?v=20261226_kanji_all_collections';
+import { navigate, navigateBack } from '../app.js?v=20261226_kanji_all_collections';
+import { escapeHtml } from '../languages.js?v=20261226_kanji_all_collections';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText, shouldExpandKanjiChineseByDefault } from '../api.js?v=20261226_kanji_all_collections';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261226_kanji_all_collections';
+import { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } from '../scripts/data/kanji-collections.js?v=20261226_kanji_all_collections';
+import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261226_kanji_all_collections';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
 
 const KANJI_BY_CHAR = new Map(KANJI_LIST.map(item => [item.k, item]));
+const ALL_KANJI_BY_CHAR = new Map(KANJI_LIST.map(item => [item.k, item]));
+const LOADED_COLLECTIONS = { joyo: KANJI_LIST };
+const COLLECTION_LOAD_PROMISES = {};
+
+async function loadCollectionKanji(collectionId) {
+  if (collectionId === 'joyo') return KANJI_LIST;
+  if (collectionId === 'all') {
+    const [jin, hyo] = await Promise.all([
+      loadCollectionKanji('jinmeiyo'),
+      loadCollectionKanji('hyogai')
+    ]);
+    return [...KANJI_LIST, ...jin, ...hyo];
+  }
+  if (LOADED_COLLECTIONS[collectionId]) return LOADED_COLLECTIONS[collectionId];
+  if (!COLLECTION_LOAD_PROMISES[collectionId]) {
+    const loader = collectionId === 'jinmeiyo'
+      ? import('../scripts/data/kanji-jinmeiyo-data.js?v=20261226_kanji_all_collections').then(m => m.JINMEIYO_LIST || [])
+      : collectionId === 'hyogai'
+        ? import('../scripts/data/kanji-hyogai-data.js?v=20261226_kanji_all_collections').then(m => m.HYOGAI_LIST || [])
+        : Promise.resolve([]);
+    COLLECTION_LOAD_PROMISES[collectionId] = loader.then((list) => {
+      LOADED_COLLECTIONS[collectionId] = list;
+      for (const item of list) {
+        if (!ALL_KANJI_BY_CHAR.has(item.k)) {
+          ALL_KANJI_BY_CHAR.set(item.k, item);
+        }
+      }
+      return list;
+    }).catch((err) => {
+      delete COLLECTION_LOAD_PROMISES[collectionId];
+      console.error(`Failed to load ${collectionId} kanji collection:`, err);
+      return [];
+    });
+  }
+  return COLLECTION_LOAD_PROMISES[collectionId];
+}
+
+function getDeckMeta(deckId) {
+  if (deckId === 'all' || deckId === 'joyo-all') {
+    return { id: 'all', name: 'All 2,136 Jōyō Kanji', icon: '📚', desc: 'Complete Jōyō Kanji collection', collection: 'joyo' };
+  }
+  if (deckId === 'jinmeiyo-all') {
+    return { id: 'jinmeiyo-all', name: 'All 863 Jinmeiyō Kanji', icon: '🌸', desc: 'Complete Jinmeiyō Kanji collection', collection: 'jinmeiyo' };
+  }
+  if (deckId === 'hyogai-all') {
+    return { id: 'hyogai-all', name: 'All 3,974 Hyōgai Kanji', icon: '📜', desc: 'Complete Hyōgai Kanji collection', collection: 'hyogai' };
+  }
+  return ALL_KANJI_DECKS.find(d => d.id === deckId) || ALL_KANJI_DECKS[0];
+}
+
+function isAllCollectionDeck(deckId) {
+  return deckId === 'all' || deckId === 'joyo-all' || deckId === 'jinmeiyo-all' || deckId === 'hyogai-all';
+}
+
+function buildGroupedDeckOptionsHtml(selectedDeckId, excludeDeckId = null) {
+  return KANJI_COLLECTIONS.map(col => {
+    const decks = ALL_KANJI_DECKS.filter(d => d.collection === col.id && d.id !== excludeDeckId);
+    if (!decks.length) return '';
+    return `
+      <optgroup label="${escapeHtml(col.name)}">
+        ${decks.map(d => `
+          <option value="${d.id}" ${d.id === selectedDeckId ? 'selected' : ''}>${d.icon} ${escapeHtml(d.name)}</option>
+        `).join('')}
+      </optgroup>
+    `;
+  }).join('');
+}
+
+async function ensureKanjiForDeckLoaded(deckId) {
+  const colId = getCollectionForDeckId(deckId);
+  await loadCollectionKanji(colId);
+  // If any character was manually moved into this deck from another unloaded collection, load all collections
+  const moves = loadKanjiMoves();
+  const hasUnloadedMovedIn = Object.entries(moves).some(([ch, info]) => info?.deckId === deckId && !ALL_KANJI_BY_CHAR.has(ch));
+  if (hasUnloadedMovedIn) {
+    await loadCollectionKanji('all');
+  }
+}
 
 // Hiragana -> Romaji converter for Japanese Kanji readings
 const HIRA_DIGRAPHS = {
@@ -114,8 +193,11 @@ function getEffectiveDeckId(item, movesMap) {
 
 function getKanjiForDeck(deckId) {
   const moves = loadKanjiMoves();
-  if (deckId === 'all') return [...KANJI_LIST];
-  return KANJI_LIST.filter(item => getEffectiveDeckId(item, moves) === deckId);
+  if (deckId === 'all' || deckId === 'joyo-all') return [...KANJI_LIST];
+  if (deckId === 'jinmeiyo-all') return [...(LOADED_COLLECTIONS.jinmeiyo || [])];
+  if (deckId === 'hyogai-all') return [...(LOADED_COLLECTIONS.hyogai || [])];
+  const pool = Array.from(ALL_KANJI_BY_CHAR.values());
+  return pool.filter(item => getEffectiveDeckId(item, moves) === deckId);
 }
 
 const SMALL_SPEAKER_SVG = `
@@ -205,9 +287,19 @@ const READING_GLOSS_I18N_KEY = 'kanji_reading_gloss_i18n_v1';
 let readingGlossesCache = null;
 let chineseMeaningsCache = null;
 let readingGlossesPromise = null;
+let extendedGlossesCache = null;
+let extendedChineseCache = null;
+let extendedGlossesPromise = null;
 let readingGlossI18nCache = null;
 const ancientShardCache = new Map();
 const ancientGlyphCache = new Map();
+
+function getCachedChineseMeaning(ch) {
+  if (!ch) return null;
+  if (chineseMeaningsCache && chineseMeaningsCache[ch]) return chineseMeaningsCache[ch];
+  if (extendedChineseCache && extendedChineseCache[ch]) return extendedChineseCache[ch];
+  return null;
+}
 
 async function fetchAncientGlyphStages(hlChar) {
   if (!hlChar) return null;
@@ -277,12 +369,32 @@ function buildEvolutionStripHtml(stages, itemChar, tradChar) {
   `;
 }
 
-async function loadKanjiReadingGlosses() {
+async function loadKanjiReadingGlosses(forChar = '') {
+  const needsExtended = Boolean(forChar && !KANJI_BY_CHAR.has(forChar));
+  if (needsExtended) {
+    if (extendedGlossesCache && extendedChineseCache) {
+      return { glosses: extendedGlossesCache, chinese: extendedChineseCache };
+    }
+    if (!extendedGlossesPromise) {
+      extendedGlossesPromise = import('../scripts/data/kanji-extended-glosses.js?v=20261226_kanji_all_collections')
+        .then((mod) => {
+          extendedGlossesCache = mod.EXTENDED_KANJI_READING_GLOSSES || {};
+          extendedChineseCache = mod.EXTENDED_KANJI_CHINESE_MEANINGS || {};
+          return { glosses: extendedGlossesCache, chinese: extendedChineseCache };
+        })
+        .catch(() => {
+          extendedGlossesPromise = null;
+          return { glosses: {}, chinese: {} };
+        });
+    }
+    return extendedGlossesPromise;
+  }
+
   if (readingGlossesCache && chineseMeaningsCache) {
     return { glosses: readingGlossesCache, chinese: chineseMeaningsCache };
   }
   if (!readingGlossesPromise) {
-    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261221_kanji_ancient_evolution')
+    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261226_kanji_all_collections')
       .then((mod) => {
         readingGlossesCache = mod.KANJI_READING_GLOSSES || {};
         chineseMeaningsCache = mod.KANJI_CHINESE_MEANINGS || {};
@@ -319,8 +431,10 @@ function saveReadingGlossI18nCache() {
 
 function getReadingRawGlossEn(kanjiItem, speak, kind, glossMapOverride = null) {
   if (kind !== 'kun') return '';
-  const glosses = glossMapOverride || readingGlossesCache;
-  const entry = glosses && kanjiItem ? glosses[kanjiItem.k] : null;
+  const ch = kanjiItem ? kanjiItem.k : '';
+  const entry = (glossMapOverride && ch ? glossMapOverride[ch] : null)
+    || (readingGlossesCache && ch ? readingGlossesCache[ch] : null)
+    || (extendedGlossesCache && ch ? extendedGlossesCache[ch] : null);
   const bucket = entry ? (entry.k || entry) : null;
   if (bucket && typeof bucket[speak] === 'string') return bucket[speak];
   if (kanjiItem && Array.isArray(kanjiItem.m) && kanjiItem.m.length > 0) {
@@ -404,7 +518,8 @@ function openKanjiDetailModal(item, options = {}) {
   let isLearned = Boolean(learnedMap[item.k]);
   let activeDeckId = getEffectiveDeckId(item, movesMap);
   let modalStrokePaths = kanjiStrokeCache.get(item.k) || [];
-  const initialHlKey = chineseMeaningsCache && chineseMeaningsCache[item.k] ? chineseMeaningsCache[item.k][4] : null;
+  const initialZhPair = getCachedChineseMeaning(item.k);
+  const initialHlKey = initialZhPair ? initialZhPair[4] : null;
   let ancientStages = initialHlKey && ancientGlyphCache.has(initialHlKey) ? ancientGlyphCache.get(initialHlKey) : null;
   let isClosed = false;
   let openKunHelp = false;
@@ -439,7 +554,7 @@ function openKanjiDetailModal(item, options = {}) {
   overlay.className = 'modal-overlay kanji-detail-overlay is-active';
 
   function renderModalContent() {
-    const deckMeta = KANJI_DECKS.find(d => d.id === activeDeckId) || KANJI_DECKS[0];
+    const deckMeta = getDeckMeta(activeDeckId);
     const preferred = getPreferredReadingInfo(item);
     const speechText = preferred.clean || item.k;
     const preferredTypeLabel = preferred.type === 'kun' ? "Kun'yomi" : "On'yomi";
@@ -609,7 +724,7 @@ function openKanjiDetailModal(item, options = {}) {
               ${isKokuji ? `
                 <p class="kanji-origin-text kanji-chinese-kokuji-note">None — coined in Japan (<span class="jp-kanji-kokuji">kokuji</span>).</p>
               ` : (() => {
-                const pair = chineseMeaningsCache ? chineseMeaningsCache[item.k] : null;
+                const pair = getCachedChineseMeaning(item.k);
                 const oldText = pair && pair[0] ? getLocalizedReadingTooltip(pair[0]) : '…';
                 const modText = pair && pair[1] ? getLocalizedReadingTooltip(pair[1]) : '…';
                 const oldChar = (pair && pair[2]) || item.k;
@@ -647,7 +762,7 @@ function openKanjiDetailModal(item, options = {}) {
         <div class="kanji-modal-origin">
           <div class="kanji-origin-title">📜 Origin & Structure</div>
           <p class="kanji-origin-text">${escapeHtml(item.o)}</p>
-          <div id="kanji-evolution-slot">${buildEvolutionStripHtml(ancientStages, item.k, chineseMeaningsCache?.[item.k]?.[2])}</div>
+          <div id="kanji-evolution-slot">${buildEvolutionStripHtml(ancientStages, item.k, getCachedChineseMeaning(item.k)?.[2])}</div>
           ${item.rad && item.rad.length > 0 ? `
             <div class="kanji-radicals-row">
               ${item.rad.map(r => `<span class="kanji-radical-chip">${escapeHtml(r)}</span>`).join('')}
@@ -663,9 +778,7 @@ function openKanjiDetailModal(item, options = {}) {
           <div class="kanji-modal-deck-control">
             <label for="kanji-modal-deck-select" class="kanji-move-label">Change Deck</label>
             <select id="kanji-modal-deck-select" class="move-select kanji-deck-select">
-              ${KANJI_DECKS.map(d => `
-                <option value="${d.id}" ${d.id === activeDeckId ? 'selected' : ''}>${d.icon} ${d.name}</option>
-              `).join('')}
+              ${buildGroupedDeckOptionsHtml(activeDeckId)}
             </select>
           </div>
         </div>
@@ -826,7 +939,7 @@ function openKanjiDetailModal(item, options = {}) {
   });
 
   async function refreshReadingTooltips() {
-    const { glosses, chinese } = await loadKanjiReadingGlosses();
+    const { glosses, chinese } = await loadKanjiReadingGlosses(item.k);
     if (isClosed) return;
 
     const chips = Array.from(overlay.querySelectorAll('.kanji-reading-chip[data-reading-kind="kun"]'));
@@ -942,14 +1055,33 @@ function openKanjiDetailModal(item, options = {}) {
 }
 
 // ============================================================================
-// 1. `/scripts/japanese/kanji` — Kanji Decks Hub
+// 1. `/scripts/japanese/kanji` — Kanji Collections Hub (Jōyō, Jinmeiyō, Hyōgai)
 // ============================================================================
+
+const COLLECTION_CARDS_META = {
+  joyo: {
+    glyph: '常',
+    tag: 'Official Everyday Kanji',
+    longDesc: 'The 2,136 kanji taught across Japanese elementary and secondary school — required for newspapers, books, and daily literacy.'
+  },
+  jinmeiyo: {
+    glyph: '名',
+    tag: 'Names, Nature & Literature',
+    longDesc: '863 additional official kanji used in given names, traditional foods, plants, animals, and everyday vocabulary like 苺 (strawberry) and 葡萄 (grape).'
+  },
+  hyogai: {
+    glyph: '外',
+    tag: 'Extended Dictionary & JIS',
+    longDesc: '3,974 extended kanji outside the official lists — covering common foods, idioms, and classic vocabulary like 鮭 (salmon), 鮪 (tuna), 嘘 (lie), and 薔薇 (rose).'
+  }
+};
 
 export function renderKanjiHubScreen(container) {
   const mountToken = Symbol('kanji-hub');
   container.__mountToken = mountToken;
   let searchQuery = '';
-  let nonJoyoNoticeChar = null;
+  let isSearchingExtended = false;
+  let unknownNoticeChar = null;
   let hubReturnRoute = null;
   let hubSourceWord = null;
 
@@ -960,7 +1092,7 @@ export function renderKanjiHubScreen(container) {
       if (raw) parsed = JSON.parse(raw);
     }
     if (parsed && !parsed.deckId && parsed.char && (Date.now() - (parsed.timestamp || 0) < 15000)) {
-      nonJoyoNoticeChar = parsed.char;
+      unknownNoticeChar = parsed.char;
       hubReturnRoute = parsed.returnRoute || null;
       hubSourceWord = parsed.sourceWord || null;
       window.__activeKanjiHighlight = null;
@@ -968,130 +1100,150 @@ export function renderKanjiHubScreen(container) {
     }
   } catch (e) {}
 
+  const totalKanjiCount = KANJI_COLLECTIONS.reduce((sum, c) => sum + c.count, 0);
+  const totalDeckCount = ALL_KANJI_DECKS.length;
+
+  function ensureExtendedForSearch() {
+    if (LOADED_COLLECTIONS.jinmeiyo && LOADED_COLLECTIONS.hyogai) return;
+    if (isSearchingExtended) return;
+    isSearchingExtended = true;
+    loadCollectionKanji('all').then(() => {
+      isSearchingExtended = false;
+      if (container.__mountToken === mountToken) render();
+    });
+  }
+
   function render() {
     if (container.__mountToken !== mountToken) return;
     const learnedMap = loadKanjiLearned();
-    const movesMap = loadKanjiMoves();
+    const totalLearnedAll = Object.values(learnedMap).filter(Boolean).length;
 
-    const deckCounts = {};
-    const deckLearned = {};
-    for (const d of KANJI_DECKS) {
-      deckCounts[d.id] = 0;
-      deckLearned[d.id] = 0;
-    }
-
-    let totalLearned = 0;
-    for (const item of KANJI_LIST) {
-      const dId = getEffectiveDeckId(item, movesMap);
-      if (deckCounts[dId] !== undefined) deckCounts[dId]++;
-      if (learnedMap[item.k]) {
-        totalLearned++;
-        if (deckLearned[dId] !== undefined) deckLearned[dId]++;
+    const colLearnedCounts = {};
+    for (const col of KANJI_COLLECTIONS) {
+      const list = LOADED_COLLECTIONS[col.id];
+      if (list) {
+        let cnt = 0;
+        for (const item of list) {
+          if (learnedMap[item.k]) cnt++;
+        }
+        colLearnedCounts[col.id] = cnt;
+      } else {
+        colLearnedCounts[col.id] = null;
       }
     }
 
     const q = searchQuery.trim().toLowerCase();
-    const searchMatches = q
-      ? KANJI_LIST.filter(item => {
-          if (item.k.includes(q)) return true;
-          if (item.m.some(m => m.toLowerCase().includes(q))) return true;
-          const allReadings = [...item.kun, ...item.on];
-          return allReadings.some(r => r.includes(q) || hiraganaToRomaji(r).includes(q));
-        }).slice(0, 60)
-      : [];
+    let searchMatches = [];
+    if (q) {
+      ensureExtendedForSearch();
+      const orderedPool = [
+        ...KANJI_LIST,
+        ...(LOADED_COLLECTIONS.jinmeiyo || []),
+        ...(LOADED_COLLECTIONS.hyogai || [])
+      ];
+      searchMatches = orderedPool.filter(item => {
+        if (item.k.includes(q)) return true;
+        if (item.m.some(m => m.toLowerCase().includes(q))) return true;
+        const allReadings = [...item.kun, ...item.on];
+        return allReadings.some(r => r.includes(q) || hiraganaToRomaji(r).includes(q));
+      }).slice(0, 60);
+    }
 
     container.innerHTML = `
-      <div class="screen-header">
-        <div class="screen-title-group">
-          <div class="screen-lang-tag">🇯🇵 Japanese · 漢字</div>
-          <h1 class="screen-title">2,136 Jōyō Kanji</h1>
-          <p class="screen-subtitle">${totalLearned} / ${KANJI_LIST.length} learned · Organized into study decks</p>
-        </div>
-        <div class="screen-actions">
-          <a href="/scripts/japanese/kanji/all/study" class="btn btn-primary">🃏 Study All (Flippy)</a>
-        </div>
-      </div>
-
-      ${nonJoyoNoticeChar ? `
-        <div class="khmer-locator-banner jp-locator-banner" id="kanji-hub-locator-banner" style="margin-bottom: 1rem;">
-          <span class="khmer-locator-pulse-dot" aria-hidden="true"></span>
-          <span class="khmer-locator-text">
-            <strong>${escapeHtml(nonJoyoNoticeChar)}</strong> is not in the 2,136 Jōyō Kanji decks.
-          </span>
-          ${hubReturnRoute ? `
-            <button type="button" class="khmer-locator-sub-btn" id="kanji-hub-locator-back-btn">
-              ← Back${hubSourceWord ? ` to ${escapeHtml(hubSourceWord)}` : ''}
-            </button>
-          ` : ''}
-          <button type="button" class="khmer-locator-dismiss-btn" id="kanji-hub-locator-dismiss-btn" aria-label="Dismiss">✕</button>
-        </div>
-      ` : ''}
-
-      <div class="word-list-toolbar" style="margin-bottom: 1.25rem;">
-        <div class="word-search-wrapper" style="width: 100%; max-width: 480px;">
-          <input type="text" id="kanji-global-search" class="word-search-input"
-                 placeholder="Search any of 2,136 kanji (e.g. 鳥, bird, tori)..."
-                 value="${escapeHtml(searchQuery)}" autocomplete="off" />
-        </div>
-      </div>
-
-      ${q ? `
-        <div style="margin-bottom: 1.5rem;">
-          <h3 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: var(--text-secondary);">
-            Search Results (${searchMatches.length}${searchMatches.length === 60 ? '+' : ''})
-          </h3>
-          <div class="kanji-grid">
-            ${searchMatches.map(item => `
-              <div role="button" tabindex="0" class="kanji-card ${learnedMap[item.k] ? 'is-learned' : ''}" data-kanji="${item.k}">
-                <span class="kanji-card-glyph">${item.k}</span>
-                <span class="kanji-card-meaning">${escapeHtml(item.m[0] || '')}</span>
-                <span class="kanji-card-reading">${escapeHtml(getPreferredReadingInfo(item).display)}</span>
-              </div>
-            `).join('')}
+      <div class="scripts-hub-container">
+        <div class="screen-header">
+          <div class="screen-title-group">
+            <div class="screen-lang-tag">🇯🇵 Japanese · 漢字</div>
+            <h1 class="screen-title">Japanese Kanji</h1>
+            <p class="screen-subtitle">${totalLearnedAll} / ${totalKanjiCount.toLocaleString()} learned · ${KANJI_COLLECTIONS.length} collections · ${totalDeckCount} decks</p>
           </div>
-          ${searchMatches.length === 0 ? `<p style="color: var(--text-muted);">No matching kanji found.</p>` : ''}
         </div>
-      ` : ''}
 
-      <div class="tiles-grid" id="kanji-decks-grid">
-        ${KANJI_DECKS.map(d => {
-          const count = deckCounts[d.id] || 0;
-          const learned = deckLearned[d.id] || 0;
-          return `
-            <a href="/scripts/japanese/kanji/${d.id}" class="tile" data-kanji-deck="${d.id}">
-              <div class="tile-top">
-                <span class="tile-flag">${d.icon}</span>
-                <span class="tile-badge">${learned}/${count} learned</span>
-              </div>
-              <div class="tile-bottom">
-                <div class="tile-title">${d.name}</div>
-                <div class="tile-subtitle">${d.desc}</div>
-              </div>
-            </a>
-          `;
-        }).join('')}
-        <a href="/scripts/japanese/kanji/all" class="tile" data-kanji-deck="all">
-          <div class="tile-top">
-            <span class="tile-flag">📚</span>
-            <span class="tile-badge">${totalLearned}/${KANJI_LIST.length} learned</span>
+        ${unknownNoticeChar ? `
+          <div class="khmer-locator-banner jp-locator-banner" id="kanji-hub-locator-banner" style="margin-bottom: 1rem;">
+            <span class="khmer-locator-pulse-dot" aria-hidden="true"></span>
+            <span class="khmer-locator-text">
+              <strong>${escapeHtml(unknownNoticeChar)}</strong> was not found in the ${totalKanjiCount.toLocaleString()} Kanji decks.
+            </span>
+            ${hubReturnRoute ? `
+              <button type="button" class="khmer-locator-sub-btn" id="kanji-hub-locator-back-btn">
+                ← Back${hubSourceWord ? ` to ${escapeHtml(hubSourceWord)}` : ''}
+              </button>
+            ` : ''}
+            <button type="button" class="khmer-locator-dismiss-btn" id="kanji-hub-locator-dismiss-btn" aria-label="Dismiss">✕</button>
           </div>
-          <div class="tile-bottom">
-            <div class="tile-title">All Kanji</div>
-            <div class="tile-subtitle">Browse all 2,136 Jōyō kanji</div>
+        ` : ''}
+
+        <div class="word-list-toolbar" style="margin-bottom: 1.25rem;">
+          <div class="word-search-wrapper" style="width: 100%; max-width: 520px;">
+            <input type="text" id="kanji-global-search" class="word-search-input"
+                   placeholder="Search all ${totalKanjiCount.toLocaleString()} kanji (e.g. 鳥, 苺, 鮭, bird, salmon)..."
+                   value="${escapeHtml(searchQuery)}" autocomplete="off" />
           </div>
-        </a>
+        </div>
+
+        ${q ? `
+          <div style="margin-bottom: 1.75rem;">
+            <h3 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: var(--text-secondary);">
+              Search Results (${searchMatches.length}${searchMatches.length === 60 ? '+' : ''})${isSearchingExtended ? ' · loading extended kanji…' : ''}
+            </h3>
+            <div class="kanji-grid">
+              ${searchMatches.map(item => `
+                <div role="button" tabindex="0" class="kanji-card ${learnedMap[item.k] ? 'is-learned' : ''}" data-kanji="${item.k}">
+                  <span class="kanji-card-glyph">${item.k}</span>
+                  <span class="kanji-card-meaning">${escapeHtml(item.m[0] || '')}</span>
+                  <span class="kanji-card-reading">${escapeHtml(getPreferredReadingInfo(item).display)}</span>
+                </div>
+              `).join('')}
+            </div>
+            ${searchMatches.length === 0 && !isSearchingExtended ? `<p style="color: var(--text-muted);">No matching kanji found.</p>` : ''}
+          </div>
+        ` : ''}
+
+        <div class="scripts-cards-grid" id="kanji-collections-grid">
+          ${KANJI_COLLECTIONS.map(col => {
+            const ui = COLLECTION_CARDS_META[col.id] || { glyph: col.icon, tag: col.name, longDesc: col.desc };
+            const learned = colLearnedCounts[col.id];
+            const progressText = learned !== null
+              ? `${learned} / ${col.count.toLocaleString()} learned · ${col.deckIds.length} decks`
+              : `${col.count.toLocaleString()} characters · ${col.deckIds.length} decks`;
+            return `
+              <a href="/scripts/japanese/kanji/${col.id}" class="script-hub-card" data-kanji-collection="${col.id}">
+                <div class="script-hub-card-top">
+                  <div class="script-hub-glyph" aria-hidden="true">${ui.glyph}</div>
+                  <div class="script-hub-meta">
+                    <div class="script-hub-lang-tag">
+                      <span>${escapeHtml(ui.tag)}</span>
+                    </div>
+                    <h2 class="script-hub-title">${escapeHtml(col.name)}</h2>
+                    <div class="script-hub-native">${escapeHtml(col.jpName)} · ${col.count.toLocaleString()} characters</div>
+                  </div>
+                </div>
+
+                <p class="script-hub-desc">${escapeHtml(ui.longDesc)}</p>
+
+                <div class="script-hub-footer">
+                  <div class="script-hub-progress-info">
+                    <span>${progressText}</span>
+                  </div>
+                  <span class="script-hub-cta">Explore →</span>
+                </div>
+              </a>
+            `;
+          }).join('')}
+        </div>
       </div>
     `;
 
     const searchInput = container.querySelector('#kanji-global-search');
     container.querySelector('#kanji-hub-locator-back-btn')?.addEventListener('click', () => {
       const target = hubReturnRoute;
-      nonJoyoNoticeChar = null;
+      unknownNoticeChar = null;
       hubReturnRoute = null;
-      if (target) navigate(target);
+      if (target) navigateBack(target);
     });
     container.querySelector('#kanji-hub-locator-dismiss-btn')?.addEventListener('click', () => {
-      nonJoyoNoticeChar = null;
+      unknownNoticeChar = null;
       hubReturnRoute = null;
       container.querySelector('#kanji-hub-locator-banner')?.remove();
     });
@@ -1111,7 +1263,7 @@ export function renderKanjiHubScreen(container) {
     container.querySelectorAll('.kanji-card[data-kanji]').forEach(btn => {
       const openCard = () => {
         const ch = btn.getAttribute('data-kanji');
-        const item = KANJI_BY_CHAR.get(ch);
+        const item = ALL_KANJI_BY_CHAR.get(ch);
         if (item) {
           openKanjiDetailModal(item, {
             currentDeckId: getEffectiveDeckId(item, loadKanjiMoves()),
@@ -1157,15 +1309,236 @@ export function renderKanjiHubScreen(container) {
   render();
 
   if (modalToReopen) {
-    const reopenItem = KANJI_BY_CHAR.get(modalToReopen.kanji);
-    if (reopenItem) {
-      openKanjiDetailModal(reopenItem, {
-        currentDeckId: modalToReopen.deckId || getEffectiveDeckId(reopenItem, loadKanjiMoves()),
-        originRoute: '/scripts/japanese/kanji',
-        originSearchQuery: searchQuery,
-        onStateChange: render
+    const openReopenModal = () => {
+      if (container.__mountToken !== mountToken) return;
+      const reopenItem = ALL_KANJI_BY_CHAR.get(modalToReopen.kanji);
+      if (reopenItem) {
+        openKanjiDetailModal(reopenItem, {
+          currentDeckId: modalToReopen.deckId || getEffectiveDeckId(reopenItem, loadKanjiMoves()),
+          originRoute: '/scripts/japanese/kanji',
+          originSearchQuery: searchQuery,
+          onStateChange: render
+        });
+      }
+    };
+    if (ALL_KANJI_BY_CHAR.has(modalToReopen.kanji)) {
+      openReopenModal();
+    } else {
+      loadCollectionKanji('all').then(() => {
+        render();
+        openReopenModal();
       });
     }
+  }
+}
+
+// ============================================================================
+// 1B. `/scripts/japanese/kanji/:collectionId` — Kanji Collection Decks Hub
+// ============================================================================
+
+export function renderKanjiCollectionScreen(container, collectionId = 'joyo') {
+  const mountToken = Symbol(`kanji-collection-${collectionId}`);
+  container.__mountToken = mountToken;
+  const colMeta = KANJI_COLLECTIONS.find(c => c.id === collectionId) || KANJI_COLLECTIONS[0];
+  const colDecks = ALL_KANJI_DECKS.filter(d => d.collection === colMeta.id);
+  const collectionRoute = `/scripts/japanese/kanji/${colMeta.id}`;
+  let searchQuery = '';
+
+  function render() {
+    if (container.__mountToken !== mountToken) return;
+    const colList = LOADED_COLLECTIONS[colMeta.id];
+    if (!colList) {
+      container.innerHTML = `
+        <div class="screen-header">
+          <div class="screen-title-group">
+            <div class="screen-lang-tag">🇯🇵 Japanese · ${escapeHtml(colMeta.jpName)}</div>
+            <h1 class="screen-title">${escapeHtml(colMeta.name)}</h1>
+            <p class="screen-subtitle">Loading ${colMeta.count.toLocaleString()} kanji…</p>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    const learnedMap = loadKanjiLearned();
+    const movesMap = loadKanjiMoves();
+
+    const deckCounts = {};
+    const deckLearned = {};
+    for (const d of colDecks) {
+      deckCounts[d.id] = 0;
+      deckLearned[d.id] = 0;
+    }
+
+    let totalLearned = 0;
+    for (const item of colList) {
+      const dId = getEffectiveDeckId(item, movesMap);
+      if (deckCounts[dId] !== undefined) deckCounts[dId]++;
+      if (learnedMap[item.k]) {
+        totalLearned++;
+        if (deckLearned[dId] !== undefined) deckLearned[dId]++;
+      }
+    }
+
+    const q = searchQuery.trim().toLowerCase();
+    const searchMatches = q
+      ? colList.filter(item => {
+          if (item.k.includes(q)) return true;
+          if (item.m.some(m => m.toLowerCase().includes(q))) return true;
+          const allReadings = [...item.kun, ...item.on];
+          return allReadings.some(r => r.includes(q) || hiraganaToRomaji(r).includes(q));
+        }).slice(0, 60)
+      : [];
+
+    container.innerHTML = `
+      <div class="screen-header">
+        <div class="screen-title-group">
+          <div class="screen-lang-tag">🇯🇵 Japanese · ${escapeHtml(colMeta.jpName)}</div>
+          <h1 class="screen-title">${colMeta.count.toLocaleString()} ${escapeHtml(colMeta.name)}</h1>
+          <p class="screen-subtitle">${totalLearned} / ${colList.length.toLocaleString()} learned · ${colDecks.length} study decks</p>
+        </div>
+        <div class="screen-actions">
+          <a href="/scripts/japanese/kanji/${colMeta.allDeckId}/study" class="btn btn-primary">🃏 Study All (Flippy)</a>
+        </div>
+      </div>
+
+      <div class="word-list-toolbar" style="margin-bottom: 1.25rem;">
+        <div class="word-search-wrapper" style="width: 100%; max-width: 480px;">
+          <input type="text" id="kanji-collection-search" class="word-search-input"
+                 placeholder="Search ${colList.length.toLocaleString()} ${escapeHtml(colMeta.name)}..."
+                 value="${escapeHtml(searchQuery)}" autocomplete="off" />
+        </div>
+      </div>
+
+      ${q ? `
+        <div style="margin-bottom: 1.5rem;">
+          <h3 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: var(--text-secondary);">
+            Search Results (${searchMatches.length}${searchMatches.length === 60 ? '+' : ''})
+          </h3>
+          <div class="kanji-grid">
+            ${searchMatches.map(item => `
+              <div role="button" tabindex="0" class="kanji-card ${learnedMap[item.k] ? 'is-learned' : ''}" data-kanji="${item.k}">
+                <span class="kanji-card-glyph">${item.k}</span>
+                <span class="kanji-card-meaning">${escapeHtml(item.m[0] || '')}</span>
+                <span class="kanji-card-reading">${escapeHtml(getPreferredReadingInfo(item).display)}</span>
+              </div>
+            `).join('')}
+          </div>
+          ${searchMatches.length === 0 ? `<p style="color: var(--text-muted);">No matching kanji found.</p>` : ''}
+        </div>
+      ` : ''}
+
+      <div class="tiles-grid" id="kanji-decks-grid">
+        ${colDecks.map(d => {
+          const count = deckCounts[d.id] || 0;
+          const learned = deckLearned[d.id] || 0;
+          return `
+            <a href="/scripts/japanese/kanji/${d.id}" class="tile" data-kanji-deck="${d.id}">
+              <div class="tile-top">
+                <span class="tile-flag">${d.icon}</span>
+                <span class="tile-badge">${learned}/${count} learned</span>
+              </div>
+              <div class="tile-bottom">
+                <div class="tile-title">${escapeHtml(d.name)}</div>
+                <div class="tile-subtitle">${escapeHtml(d.desc)}</div>
+              </div>
+            </a>
+          `;
+        }).join('')}
+        <a href="/scripts/japanese/kanji/${colMeta.allDeckId}" class="tile" data-kanji-deck="${colMeta.allDeckId}">
+          <div class="tile-top">
+            <span class="tile-flag">📚</span>
+            <span class="tile-badge">${totalLearned}/${colList.length.toLocaleString()} learned</span>
+          </div>
+          <div class="tile-bottom">
+            <div class="tile-title">All ${escapeHtml(colMeta.name)}</div>
+            <div class="tile-subtitle">Browse all ${colList.length.toLocaleString()} ${escapeHtml(colMeta.name.toLowerCase())}</div>
+          </div>
+        </a>
+      </div>
+    `;
+
+    const searchInput = container.querySelector('#kanji-collection-search');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        const pos = e.target.selectionStart;
+        render();
+        const nextInput = container.querySelector('#kanji-collection-search');
+        if (nextInput) {
+          nextInput.focus();
+          try { nextInput.setSelectionRange(pos, pos); } catch (_) {}
+        }
+      });
+    }
+
+    container.querySelectorAll('.kanji-card[data-kanji]').forEach(btn => {
+      const openCard = () => {
+        const ch = btn.getAttribute('data-kanji');
+        const item = ALL_KANJI_BY_CHAR.get(ch);
+        if (item) {
+          openKanjiDetailModal(item, {
+            currentDeckId: getEffectiveDeckId(item, loadKanjiMoves()),
+            originRoute: collectionRoute,
+            originSearchQuery: searchQuery,
+            onStateChange: render
+          });
+        }
+      };
+      btn.addEventListener('click', () => {
+        const sel = window.getSelection();
+        if (sel && sel.toString().trim().length > 0) return;
+        openCard();
+      });
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openCard();
+        }
+      });
+    });
+
+    autoTranslateUi(container);
+  }
+
+  const onSync = () => render();
+  window.addEventListener('vocab-scripts-synced', onSync);
+  syncScriptsProgress().then(changed => { if (changed) render(); }).catch(() => {});
+
+  let modalToReopen = null;
+  try {
+    const rawModalReturn = sessionStorage.getItem('kanji_modal_return_state');
+    if (rawModalReturn) {
+      const parsed = JSON.parse(rawModalReturn);
+      if (parsed && parsed.route === collectionRoute && parsed.kanji) {
+        sessionStorage.removeItem('kanji_modal_return_state');
+        if (parsed.searchQuery) searchQuery = parsed.searchQuery;
+        modalToReopen = parsed;
+      }
+    }
+  } catch (e) {}
+
+  const finishMount = () => {
+    if (container.__mountToken !== mountToken) return;
+    render();
+    if (modalToReopen) {
+      const reopenItem = ALL_KANJI_BY_CHAR.get(modalToReopen.kanji);
+      if (reopenItem) {
+        openKanjiDetailModal(reopenItem, {
+          currentDeckId: modalToReopen.deckId || getEffectiveDeckId(reopenItem, loadKanjiMoves()),
+          originRoute: collectionRoute,
+          originSearchQuery: searchQuery,
+          onStateChange: render
+        });
+      }
+    }
+  };
+
+  if (LOADED_COLLECTIONS[colMeta.id]) {
+    finishMount();
+  } else {
+    render();
+    loadCollectionKanji(colMeta.id).then(finishMount);
   }
 }
 
@@ -1176,9 +1549,9 @@ export function renderKanjiHubScreen(container) {
 export function renderKanjiDeckScreen(container, deckId = 'grade1') {
   const mountToken = Symbol('kanji-deck');
   container.__mountToken = mountToken;
-  const deckMeta = deckId === 'all'
-    ? { id: 'all', name: 'All 2,136 Kanji', icon: '📚', desc: 'Complete Jōyō Kanji collection' }
-    : (KANJI_DECKS.find(d => d.id === deckId) || KANJI_DECKS[0]);
+  const deckMeta = getDeckMeta(deckId);
+  const colMeta = KANJI_COLLECTIONS.find(c => c.id === getCollectionForDeckId(deckMeta.id)) || KANJI_COLLECTIONS[0];
+  let isDeckLoaded = Boolean(LOADED_COLLECTIONS[colMeta.id]);
 
   let filterText = '';
   let highlightedKanji = null;
@@ -1267,6 +1640,19 @@ export function renderKanjiDeckScreen(container, deckId = 'grade1') {
 
   function render() {
     if (container.__mountToken !== mountToken) return;
+    if (!isDeckLoaded) {
+      container.innerHTML = `
+        <div class="screen-header">
+          <div class="screen-title-group">
+            <div class="screen-lang-tag">${deckMeta.icon} ${escapeHtml(colMeta.name)} Deck</div>
+            <h1 class="screen-title">${escapeHtml(deckMeta.name)}</h1>
+            <p class="screen-subtitle">Loading kanji deck…</p>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
     const learnedMap = loadKanjiLearned();
     const deckKanji = getKanjiForDeck(deckMeta.id);
     const learnedCount = deckKanji.filter(item => learnedMap[item.k]).length;
@@ -1280,14 +1666,14 @@ export function renderKanjiDeckScreen(container, deckId = 'grade1') {
         })
       : deckKanji;
 
-    const locatedItem = locatedKanjiOutline ? KANJI_BY_CHAR.get(locatedKanjiOutline) : null;
+    const locatedItem = locatedKanjiOutline ? ALL_KANJI_BY_CHAR.get(locatedKanjiOutline) : null;
     const showLocatorBanner = Boolean(locatedKanjiOutline || locatorReturnRoute);
 
     container.innerHTML = `
       <div class="screen-header">
         <div class="screen-title-group">
-          <div class="screen-lang-tag">${deckMeta.icon} Jōyō Kanji Deck</div>
-          <h1 class="screen-title">${deckMeta.name}</h1>
+          <div class="screen-lang-tag">${deckMeta.icon} ${escapeHtml(colMeta.name)} Deck</div>
+          <h1 class="screen-title">${escapeHtml(deckMeta.name)}</h1>
           <p class="screen-subtitle">${learnedCount} / ${deckKanji.length} learned</p>
         </div>
         <div class="screen-actions">
@@ -1393,7 +1779,7 @@ export function renderKanjiDeckScreen(container, deckId = 'grade1') {
       const openCard = () => {
         clearKanjiHighlight(false);
         const ch = btn.getAttribute('data-kanji');
-        const item = KANJI_BY_CHAR.get(ch);
+        const item = ALL_KANJI_BY_CHAR.get(ch);
         if (item) {
           openKanjiDetailModal(item, {
             currentDeckId: deckMeta.id,
@@ -1437,25 +1823,36 @@ export function renderKanjiDeckScreen(container, deckId = 'grade1') {
     }
   } catch (e) {}
 
-  render();
-  if (modalToReopen) {
-    const reopenItem = KANJI_BY_CHAR.get(modalToReopen.kanji);
-    if (reopenItem) {
-      const cardEl = container.querySelector(`.kanji-card[data-kanji="${modalToReopen.kanji}"]`);
-      if (cardEl) {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => cardEl.scrollIntoView({ behavior: 'auto', block: 'center' }));
+  const finishDeckMount = () => {
+    if (container.__mountToken !== mountToken) return;
+    isDeckLoaded = true;
+    render();
+    if (modalToReopen) {
+      const reopenItem = ALL_KANJI_BY_CHAR.get(modalToReopen.kanji);
+      if (reopenItem) {
+        const cardEl = container.querySelector(`.kanji-card[data-kanji="${modalToReopen.kanji}"]`);
+        if (cardEl) {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => cardEl.scrollIntoView({ behavior: 'auto', block: 'center' }));
+          });
+        }
+        openKanjiDetailModal(reopenItem, {
+          currentDeckId: deckMeta.id,
+          originRoute: deckRoutePath,
+          originSearchQuery: filterText,
+          onStateChange: render
         });
       }
-      openKanjiDetailModal(reopenItem, {
-        currentDeckId: deckMeta.id,
-        originRoute: deckRoutePath,
-        originSearchQuery: filterText,
-        onStateChange: render
-      });
+    } else if (highlightedKanji) {
+      startKanjiHighlightTimer();
     }
-  } else if (highlightedKanji) {
-    startKanjiHighlightTimer();
+  };
+
+  if (isDeckLoaded) {
+    ensureKanjiForDeckLoaded(deckMeta.id).then(finishDeckMount);
+  } else {
+    render();
+    ensureKanjiForDeckLoaded(deckMeta.id).then(finishDeckMount);
   }
 }
 
@@ -1464,15 +1861,16 @@ export function renderKanjiDeckScreen(container, deckId = 'grade1') {
 // ============================================================================
 
 export function renderKanjiFlashcardsScreen(container, deckId = 'grade1') {
-  const deckMeta = deckId === 'all'
-    ? { id: 'all', name: 'All 2,136 Kanji', icon: '📚' }
-    : (KANJI_DECKS.find(d => d.id === deckId) || KANJI_DECKS[0]);
+  const mountToken = Symbol('kanji-study');
+  container.__mountToken = mountToken;
+  const deckMeta = getDeckMeta(deckId);
 
-  let cards = getKanjiForDeck(deckMeta.id);
+  let cards = [];
   let currentIndex = 0;
   let isFlipped = false;
 
   function render() {
+    if (container.__mountToken !== mountToken) return;
     if (cards.length === 0) {
       container.innerHTML = `
         <div class="empty-state">
@@ -1531,9 +1929,7 @@ export function renderKanjiFlashcardsScreen(container, deckId = 'grade1') {
           <div class="flashcards-utility-left">
             <select class="move-select flashcard-move-select" id="kanji-fc-move-select">
               <option value="" disabled selected>Move...</option>
-              ${KANJI_DECKS.filter(d => d.id !== activeDeckId).map(d => `
-                <option value="${d.id}">${d.icon} ${d.name}</option>
-              `).join('')}
+              ${buildGroupedDeckOptionsHtml('', activeDeckId)}
             </select>
             <button type="button" class="btn btn-sm ${isLearned ? 'btn-secondary' : 'btn-primary'}" id="kanji-fc-learned-btn">
               ${isLearned ? '✓ Learned' : 'Mark Learned'}
@@ -1604,7 +2000,7 @@ export function renderKanjiFlashcardsScreen(container, deckId = 'grade1') {
       const toDeck = e.target.value;
       if (!toDeck) return;
       saveKanjiMove(item.k, toDeck);
-      if (deckMeta.id !== 'all') {
+      if (!isAllCollectionDeck(deckMeta.id)) {
         cards.splice(currentIndex, 1);
         if (currentIndex >= cards.length) currentIndex = Math.max(0, cards.length - 1);
       }
@@ -1613,7 +2009,12 @@ export function renderKanjiFlashcardsScreen(container, deckId = 'grade1') {
     });
   }
 
-  render();
+  container.innerHTML = `<div class="empty-state"><p>Loading ${escapeHtml(deckMeta.name)} flashcards…</p></div>`;
+  ensureKanjiForDeckLoaded(deckMeta.id).then(() => {
+    if (container.__mountToken !== mountToken) return;
+    cards = getKanjiForDeck(deckMeta.id);
+    render();
+  });
 }
 
 // ============================================================================
@@ -1650,14 +2051,14 @@ async function fetchKanjiVgStrokes(kanjiChar) {
 }
 
 export function renderKanjiPracticeScreen(container, deckId = 'grade1') {
-  const deckMeta = deckId === 'all'
-    ? { id: 'all', name: 'All 2,136 Kanji', icon: '📚' }
-    : (KANJI_DECKS.find(d => d.id === deckId) || KANJI_DECKS[0]);
+  const mountToken = Symbol('kanji-practice');
+  container.__mountToken = mountToken;
+  const deckMeta = getDeckMeta(deckId);
 
-  const cards = getKanjiForDeck(deckMeta.id);
+  let cards = [];
   const urlParams = new URLSearchParams(window.location.search);
   const requestedChar = urlParams.get('char');
-  let currentIndex = requestedChar ? Math.max(0, cards.findIndex(c => c.k === requestedChar)) : 0;
+  let currentIndex = 0;
   let completedStrokes = 0;
   let strokePaths = [];
   let showStrokeOrder = true;
@@ -1681,6 +2082,7 @@ export function renderKanjiPracticeScreen(container, deckId = 'grade1') {
   }
 
   async function loadAndRender() {
+    if (container.__mountToken !== mountToken) return;
     if (activeMouseUpHandler) {
       window.removeEventListener('mouseup', activeMouseUpHandler);
       activeMouseUpHandler = null;
@@ -1704,6 +2106,7 @@ export function renderKanjiPracticeScreen(container, deckId = 'grade1') {
     completedUserStrokes = [];
     userPoints = [];
     strokePaths = await fetchKanjiVgStrokes(item.k);
+    if (container.__mountToken !== mountToken) return;
 
     container.innerHTML = `
       <div class="practice-container" style="max-width: 580px; margin: 0 auto;">
@@ -2019,5 +2422,11 @@ export function renderKanjiPracticeScreen(container, deckId = 'grade1') {
     });
   }
 
-  loadAndRender();
+  container.innerHTML = `<div class="empty-state"><p>Loading ${escapeHtml(deckMeta.name)} stroke practice…</p></div>`;
+  ensureKanjiForDeckLoaded(deckMeta.id).then(() => {
+    if (container.__mountToken !== mountToken) return;
+    cards = getKanjiForDeck(deckMeta.id);
+    currentIndex = requestedChar ? Math.max(0, cards.findIndex(c => c.k === requestedChar)) : 0;
+    loadAndRender();
+  });
 }

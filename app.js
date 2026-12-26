@@ -1,25 +1,25 @@
-import { Navbar } from './components/navbar.js?v=20261221_kanji_ancient_evolution';
-import { Modal } from './components/modal.js?v=20261221_kanji_ancient_evolution';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261221_kanji_ancient_evolution';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261221_kanji_ancient_evolution';
-import { setI18nBaseLang } from './i18n.js?v=20261221_kanji_ancient_evolution';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261221_kanji_ancient_evolution';
-import { trackPageView, trackEvent } from './analytics.js?v=20261221_kanji_ancient_evolution';
+import { Navbar } from './components/navbar.js?v=20261226_kanji_all_collections';
+import { Modal } from './components/modal.js?v=20261226_kanji_all_collections';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261226_kanji_all_collections';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261226_kanji_all_collections';
+import { setI18nBaseLang } from './i18n.js?v=20261226_kanji_all_collections';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261226_kanji_all_collections';
+import { trackPageView, trackEvent } from './analytics.js?v=20261226_kanji_all_collections';
 
 const SCREEN_LOADERS = {
-  home: () => import('./screens/home.js?v=20261221_kanji_ancient_evolution'),
-  signin: () => import('./screens/signin.js?v=20261221_kanji_ancient_evolution'),
-  studyLanguages: () => import('./screens/study-languages.js?v=20261221_kanji_ancient_evolution'),
-  decks: () => import('./screens/decks.js?v=20261221_kanji_ancient_evolution'),
-  deckWords: () => import('./screens/deck-words.js?v=20261221_kanji_ancient_evolution'),
-  flashcards: () => import('./screens/flashcards.js?v=20261221_kanji_ancient_evolution'),
-  about: () => import('./screens/about.js?v=20261221_kanji_ancient_evolution'),
-  blog: () => import('./screens/blog.js?v=20261221_kanji_ancient_evolution'),
-  scripts: () => import('./screens/scripts.js?v=20261221_kanji_ancient_evolution'),
-  scriptInfo: () => import('./screens/script-info.js?v=20261221_kanji_ancient_evolution'),
-  scriptPractice: () => import('./screens/script-practice.js?v=20261221_kanji_ancient_evolution'),
-  kanji: () => import('./screens/kanji.js?v=20261221_kanji_ancient_evolution'),
-  settings: () => import('./screens/settings.js?v=20261221_kanji_ancient_evolution')
+  home: () => import('./screens/home.js?v=20261226_kanji_all_collections'),
+  signin: () => import('./screens/signin.js?v=20261226_kanji_all_collections'),
+  studyLanguages: () => import('./screens/study-languages.js?v=20261226_kanji_all_collections'),
+  decks: () => import('./screens/decks.js?v=20261226_kanji_all_collections'),
+  deckWords: () => import('./screens/deck-words.js?v=20261226_kanji_all_collections'),
+  flashcards: () => import('./screens/flashcards.js?v=20261226_kanji_all_collections'),
+  about: () => import('./screens/about.js?v=20261226_kanji_all_collections'),
+  blog: () => import('./screens/blog.js?v=20261226_kanji_all_collections'),
+  scripts: () => import('./screens/scripts.js?v=20261226_kanji_all_collections'),
+  scriptInfo: () => import('./screens/script-info.js?v=20261226_kanji_all_collections'),
+  scriptPractice: () => import('./screens/script-practice.js?v=20261226_kanji_all_collections'),
+  kanji: () => import('./screens/kanji.js?v=20261226_kanji_all_collections'),
+  settings: () => import('./screens/settings.js?v=20261226_kanji_all_collections')
 };
 const loadedScreens = new Map();
 const pendingScreens = new Map();
@@ -552,6 +552,7 @@ class App {
     const infoMatch = path.match(/^\/scripts\/(?:japanese\/(hiragana|katakana)|(khmer|russian|georgian|thai|vietnamese|korean|arabic))$/);
     const kanjiStudyMatch = path.match(/^\/scripts\/japanese\/kanji\/([^/]+)\/study$/);
     const kanjiPracticeMatch = path.match(/^\/scripts\/japanese\/kanji\/([^/]+)\/practice$/);
+    const kanjiCollectionMatch = path.match(/^\/scripts\/japanese\/kanji\/(joyo|jinmeiyo|hyogai)$/);
     const kanjiDeckMatch = path.match(/^\/scripts\/japanese\/kanji\/([^/]+)$/);
     const blogPostMatch = path.match(/^\/blog\/([^/]+)$/);
     const isKanjiHub = path === '/scripts/japanese/kanji';
@@ -676,9 +677,19 @@ class App {
       trackPageView('/scripts/japanese', document.title);
       this.mountScreen('scriptInfo', (m) => m.renderJapaneseScriptsLandingScreen(this.mainContainer));
     } else if (isKanjiHub) {
-      document.title = '2,136 Jōyō Kanji — Decks, Stroke Order & Etymology | monogenesis';
+      document.title = 'Japanese Kanji (6,973) — Jōyō, Jinmeiyō & Hyōgai Decks | monogenesis';
       trackPageView('/scripts/japanese/kanji', document.title);
       this.mountScreen('kanji', (m) => m.renderKanjiHubScreen(this.mainContainer));
+    } else if (kanjiCollectionMatch) {
+      const colId = kanjiCollectionMatch[1].toLowerCase();
+      const colTitles = {
+        joyo: '2,136 Jōyō Kanji — Decks, Stroke Order & Etymology | monogenesis',
+        jinmeiyo: '863 Jinmeiyō Kanji — Name, Nature & Everyday Kanji Decks | monogenesis',
+        hyogai: '3,974 Hyōgai Kanji — Extended Dictionary & JIS Kanji Decks | monogenesis'
+      };
+      document.title = colTitles[colId] || 'Kanji Collection | monogenesis';
+      trackPageView(path, document.title);
+      this.mountScreen('kanji', (m) => m.renderKanjiCollectionScreen(this.mainContainer, colId));
     } else if (kanjiStudyMatch) {
       const deckId = decodeURIComponent(kanjiStudyMatch[1]);
       document.title = 'Kanji Flashcards | monogenesis';

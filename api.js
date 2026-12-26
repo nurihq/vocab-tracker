@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261221_kanji_ancient_evolution';
-import { getI18nBaseLang } from './i18n.js?v=20261221_kanji_ancient_evolution';
+import { CONFIG } from './config.js?v=20261226_kanji_all_collections';
+import { getI18nBaseLang } from './i18n.js?v=20261226_kanji_all_collections';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
