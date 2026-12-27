@@ -26,11 +26,11 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261227_separate_readings_notes');
-const { Navbar } = await import('../components/navbar.js?v=20261227_separate_readings_notes');
-const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261227_separate_readings_notes');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261227_separate_readings_notes');
-const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261227_separate_readings_notes');
+const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261227_hiragana_modal_click');
+const { Navbar } = await import('../components/navbar.js?v=20261227_hiragana_modal_click');
+const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261227_hiragana_modal_click');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261227_hiragana_modal_click');
+const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261227_hiragana_modal_click');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -360,7 +360,7 @@ test('12. Extended Jinmeiyo and Hyogai collections cover 6,973 kanji and resolve
 });
 
 test('13. Japanese translation candidates are identical for mobile "Eleven" vs web "eleven" and filter out numerals/katakana loans', async () => {
-  const { getTranslationCandidates } = await import('../api.js?v=20261227_separate_readings_notes');
+  const { getTranslationCandidates } = await import('../api.js?v=20261227_hiragana_modal_click');
   const origFetch = globalThis.fetch;
 
   const queriesSeen = [];
@@ -426,7 +426,7 @@ test('13. Japanese translation candidates are identical for mobile "Eleven" vs w
 });
 
 test('14. normalizeJapaneseSpeechText maps mispronounced standalone numeral kanji to standard hiragana readings', async () => {
-  const { normalizeJapaneseSpeechText, getCachedJapaneseHiragana } = await import('../api.js?v=20261227_separate_readings_notes');
+  const { normalizeJapaneseSpeechText, getCachedJapaneseHiragana } = await import('../api.js?v=20261227_hiragana_modal_click');
   assert.equal(normalizeJapaneseSpeechText('八'), 'はち');
   assert.equal(normalizeJapaneseSpeechText('三'), 'さん');
   assert.equal(normalizeJapaneseSpeechText('四'), 'よん');
@@ -458,7 +458,7 @@ test('15. Per-language Auto Romanisation works for Japanese and all languages an
     getLanguageAutoRomanisationPref,
     updateAppSettings,
     fetchWordRomanisation
-  } = await import('../api.js?v=20261227_separate_readings_notes');
+  } = await import('../api.js?v=20261227_hiragana_modal_click');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -509,7 +509,7 @@ test('16. Japanese Auto Hiragana and Auto Romanisation work independently and to
     romajiToHiragana,
     fetchJapaneseHiragana,
     fetchAutoPronunciation
-  } = await import('../api.js?v=20261227_separate_readings_notes');
+  } = await import('../api.js?v=20261227_hiragana_modal_click');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -570,8 +570,8 @@ test('16. Japanese Auto Hiragana and Auto Romanisation work independently and to
 });
 
 test('17. renderDeckWordsScreen renders without TDZ crash when Japanese Auto Hiragana/Romanisation are enabled and hydrates readings', async () => {
-  const { setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_separate_readings_notes');
-  const { renderDeckWordsScreen } = await import('../screens/deck-words.js?v=20261227_separate_readings_notes');
+  const { setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_hiragana_modal_click');
+  const { renderDeckWordsScreen } = await import('../screens/deck-words.js?v=20261227_hiragana_modal_click');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
   ls.set('vocab_tracker_local_data', JSON.stringify({
@@ -583,7 +583,13 @@ test('17. renderDeckWordsScreen renders without TDZ crash when Japanese Auto Hir
   setLanguageAutoRomanisationPref('ja', true);
   globalThis.window.location.hash = '#/languages/ja/decks/numbers';
 
-  const autoPronEl = { textContent: '', style: { display: 'none' } };
+  const autoPronEl = {
+    textContent: '',
+    style: { display: 'none' },
+    classList: { add: () => {}, remove: () => {} },
+    setAttribute: () => {},
+    removeAttribute: () => {}
+  };
   let editTriggerBound = false;
   const mockContainer = {
     innerHTML: '',
@@ -614,6 +620,9 @@ test('17. renderDeckWordsScreen renders without TDZ crash when Japanese Auto Hir
     // Must not throw ReferenceError on autoPronRunId before binding click handlers
     renderDeckWordsScreen(mockContainer, { code: 'ja', deckId: 'numbers' });
     assert.equal(editTriggerBound, true, 'Word click handler must be bound even when auto-pronunciation is enabled');
+    assert.match(mockContainer.innerHTML, /title="Open kanji modal"/, 'Kanji study word should have Open kanji modal tooltip');
+    assert.match(mockContainer.innerHTML, /title="Open hiragana modal"/, 'Hiragana reading pill should have Open hiragana modal tooltip');
+    assert.doesNotMatch(mockContainer.innerHTML, /title="Edit Word \(Click to edit\)"/, 'Japanese word row should not show Edit Word tooltip');
     // Allow async hydration microtasks to complete
     await new Promise(r => setTimeout(r, 20));
     assert.equal(autoPronEl.textContent, 'じゅうご (jūgo)');
@@ -625,7 +634,7 @@ test('17. renderDeckWordsScreen renders without TDZ crash when Japanese Auto Hir
 });
 
 test('18. Separate reading overrides (hiragana/romanisation) work cleanly and stay independent of personal notes', async () => {
-  const { getWordListReadingDisplay, fetchWordListReading, setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_separate_readings_notes');
+  const { getWordListReadingDisplay, fetchWordListReading, setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_hiragana_modal_click');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 

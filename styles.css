@@ -933,6 +933,15 @@ body {
   border-radius: var(--radius-sm);
 }
 
+.word-study.is-modal-clickable,
+.word-pronunciation.is-modal-clickable {
+  cursor: pointer;
+}
+
+.word-pronunciation.is-modal-clickable:hover {
+  filter: brightness(0.95);
+}
+
 .word-base {
   font-size: 0.88rem;
   color: var(--text-secondary);

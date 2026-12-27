@@ -1,8 +1,8 @@
-import { t, getI18nBaseLang, fetchLiveTranslation, autoTranslateUi } from '../i18n.js?v=20261227_separate_readings_notes';
-import { getLanguageByCode, getLocalizedLanguageName, getLanguageGreeting, formatStudyTextHtml } from '../languages.js?v=20261227_separate_readings_notes';
-import { Auth, syncLocalToCloud, getRecentStudyLanguages, recordLanguageUsage } from '../api.js?v=20261227_separate_readings_notes';
-import { trackEvent } from '../analytics.js?v=20261227_separate_readings_notes';
-import { navigate } from '../app.js?v=20261227_separate_readings_notes';
+import { t, getI18nBaseLang, fetchLiveTranslation, autoTranslateUi } from '../i18n.js?v=20261227_hiragana_modal_click';
+import { getLanguageByCode, getLocalizedLanguageName, getLanguageGreeting, formatStudyTextHtml } from '../languages.js?v=20261227_hiragana_modal_click';
+import { Auth, syncLocalToCloud, getRecentStudyLanguages, recordLanguageUsage } from '../api.js?v=20261227_hiragana_modal_click';
+import { trackEvent } from '../analytics.js?v=20261227_hiragana_modal_click';
+import { navigate } from '../app.js?v=20261227_hiragana_modal_click';
 
 function buildRecentCardsSummary(recentLanguages) {
   return recentLanguages.map(l => `${l.code}:${l.wordCount ?? 0}`).join('|');

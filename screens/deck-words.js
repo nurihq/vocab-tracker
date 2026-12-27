@@ -1,12 +1,12 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261227_separate_readings_notes';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261227_separate_readings_notes';
-import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, hasAnyAutoPronunciationEnabled, getWordListReadingDisplay, fetchWordListReading, getCachedJapaneseHiragana, getCachedWordRomanisation, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, shouldColorJapanese, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261227_separate_readings_notes';
-import { Modal } from '../components/modal.js?v=20261227_separate_readings_notes';
-import { trackEvent } from '../analytics.js?v=20261227_separate_readings_notes';
-import { navigate } from '../app.js?v=20261227_separate_readings_notes';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261227_separate_readings_notes';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261227_separate_readings_notes';
-import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20261227_separate_readings_notes';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261227_hiragana_modal_click';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261227_hiragana_modal_click';
+import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, hasAnyAutoPronunciationEnabled, getWordListReadingDisplay, fetchWordListReading, getCachedJapaneseHiragana, getCachedWordRomanisation, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, shouldColorJapanese, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261227_hiragana_modal_click';
+import { Modal } from '../components/modal.js?v=20261227_hiragana_modal_click';
+import { trackEvent } from '../analytics.js?v=20261227_hiragana_modal_click';
+import { navigate } from '../app.js?v=20261227_hiragana_modal_click';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261227_hiragana_modal_click';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261227_hiragana_modal_click';
+import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20261227_hiragana_modal_click';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -161,6 +161,15 @@ export function renderDeckWordsScreen(container, params = {}) {
         if (el) {
           el.textContent = autoText;
           el.style.display = '';
+          if (langCode === 'ja' && /[\u3040-\u309F]/.test(autoText)) {
+            el.classList.add('is-modal-clickable');
+            el.setAttribute('data-hiragana-modal-trigger', 'true');
+            el.setAttribute('title', 'Open hiragana modal');
+          } else {
+            el.classList.remove('is-modal-clickable');
+            el.removeAttribute('data-hiragana-modal-trigger');
+            el.removeAttribute('title');
+          }
         }
       }
     };
@@ -325,10 +334,19 @@ export function renderDeckWordsScreen(container, params = {}) {
           ${filteredWords.map((w, index) => {
             const initialMeaning = getCachedWordMeaning(w.studyWord, w.baseWord, langCode, currentBase);
             const isKhmerDeck = langCode === 'km';
+            const isKhmerWord = /[\u1780-\u17FF]/.test(w.studyWord || '');
+            const isJapaneseWord = langCode === 'ja' || hasJapaneseScript(w.studyWord || '');
             const khmerPronHtml = isKhmerDeck ? formatStudyPronunciationHtml(w.pronunciation, w.studyWord, langCode) : '';
             const nonKhmerReading = !isKhmerDeck ? getWordListReadingDisplay(w, langCode) : null;
             const showReadingSlot = Boolean(nonKhmerReading && (nonKhmerReading.text || nonKhmerReading.needsHydrate));
+            const hasReadingHiragana = Boolean(langCode === 'ja' && nonKhmerReading?.text && /[\u3040-\u309F]/.test(nonKhmerReading.text));
             const personalNote = !isKhmerDeck ? String(w.pronunciation || '').trim() : '';
+            const studyHasKanji = /[\u4E00-\u9FFF\u3400-\u4DBF\u3005]/.test(w.studyWord || '');
+            const studyHasHiragana = /[\u3040-\u309F]/.test(w.studyWord || '');
+            const studyModalTitle = isJapaneseWord
+              ? (studyHasKanji ? 'Open kanji modal' : (studyHasHiragana ? 'Open hiragana modal' : 'Open katakana modal'))
+              : (isKhmerWord ? 'Open Khmer breakdown' : '');
+            const rowTitle = (!isJapaneseWord && !isKhmerWord) ? `${t('editWord')} (Click to edit)` : '';
 
             return `
               <div class="word-row ${canDrag ? 'draggable-row' : ''}" 
@@ -336,13 +354,13 @@ export function renderDeckWordsScreen(container, params = {}) {
                    data-word-id="${w.wordId}" 
                    data-index="${index}">
                 <div class="word-main-row">
-                  <div class="word-content edit-word-trigger" data-word-id="${w.wordId}" title="${t('editWord')} (Click to edit)">
+                  <div class="word-content edit-word-trigger" data-word-id="${w.wordId}" ${rowTitle ? `title="${escapeHtml(rowTitle)}"` : ''}>
                     <div class="word-study-row">
-                      <span class="word-study" data-study-text="${escapeHtml(w.studyWord)}">${(langCode === 'ja' || hasJapaneseScript(w.studyWord)) ? formatJapaneseStudyTextHtml(w.studyWord, shouldColorJapanese()) : formatStudyTextHtml(w.studyWord)}</span>
+                      <span class="word-study ${(isJapaneseWord || isKhmerWord) ? 'is-modal-clickable' : ''}" data-study-text="${escapeHtml(w.studyWord)}" ${studyModalTitle ? `title="${escapeHtml(studyModalTitle)}"` : ''}>${isJapaneseWord ? formatJapaneseStudyTextHtml(w.studyWord, shouldColorJapanese()) : formatStudyTextHtml(w.studyWord)}</span>
                       ${isKhmerDeck
                         ? (khmerPronHtml ? `<span class="word-pronunciation">${khmerPronHtml}</span>` : '')
                         : (showReadingSlot
-                            ? `<span class="word-pronunciation" data-auto-pron-id="${w.wordId}" ${nonKhmerReading.text ? '' : 'style="display: none;"'}>${escapeHtml(nonKhmerReading.text)}</span>`
+                            ? `<span class="word-pronunciation ${hasReadingHiragana ? 'is-modal-clickable' : ''}" data-auto-pron-id="${w.wordId}" ${hasReadingHiragana ? 'data-hiragana-modal-trigger="true" title="Open hiragana modal"' : ''} ${nonKhmerReading.text ? '' : 'style="display: none;"'}>${escapeHtml(nonKhmerReading.text)}</span>`
                             : '')}
                     </div>
                     <div class="word-base" data-word-base-id="${w.wordId}">${initialMeaning}</div>
@@ -501,8 +519,23 @@ export function renderDeckWordsScreen(container, params = {}) {
         if (!wordObj) return;
 
         const isEditButton = Boolean(trigger.classList.contains('edit-word-btn') || e.target.closest('.edit-word-btn'));
+        const hiraTriggerEl = !isEditButton ? e.target.closest('[data-hiragana-modal-trigger="true"]') : null;
         const hasKhmerScript = /[\u1780-\u17FF]/.test(wordObj.studyWord || '');
         const isJapaneseWord = langCode === 'ja' || hasJapaneseScript(wordObj.studyWord || '');
+
+        if (hiraTriggerEl && langCode === 'ja') {
+          const pillText = (hiraTriggerEl.textContent || '').trim();
+          const hiraChars = (pillText.match(/[\u3040-\u309F\u30FC]+/g) || []).join('');
+          if (hiraChars) {
+            const romMatch = pillText.match(/\(([^)]+)\)/);
+            openJapaneseWordZoomModal({
+              ...wordObj,
+              studyWord: hiraChars,
+              pronunciation: romMatch ? romMatch[1].trim() : ''
+            }, { langCode, modalMode: 'hiragana' });
+            return;
+          }
+        }
 
         if (!isEditButton && hasKhmerScript) {
           openKhmerWordZoomModal(wordObj);
@@ -1210,7 +1243,15 @@ export function renderDeckWordsScreen(container, params = {}) {
         sessionStorage.removeItem('japanese_zoom_return_state');
         const targetWord = words.find(w => w.wordId === parsedJpZoom.wordId);
         if (targetWord) {
-          openJapaneseWordZoomModal(targetWord, { langCode });
+          if (parsedJpZoom.modalMode === 'hiragana' && parsedJpZoom.overrideStudyWord) {
+            openJapaneseWordZoomModal({
+              ...targetWord,
+              studyWord: parsedJpZoom.overrideStudyWord,
+              pronunciation: parsedJpZoom.overridePronunciation || ''
+            }, { langCode, modalMode: 'hiragana' });
+          } else {
+            openJapaneseWordZoomModal(targetWord, { langCode });
+          }
         }
       }
     }

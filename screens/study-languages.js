@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_separate_readings_notes';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261227_separate_readings_notes';
-import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20261227_separate_readings_notes';
-import { Modal } from '../components/modal.js?v=20261227_separate_readings_notes';
-import { trackEvent } from '../analytics.js?v=20261227_separate_readings_notes';
-import { navigate } from '../app.js?v=20261227_separate_readings_notes';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261227_separate_readings_notes';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_hiragana_modal_click';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261227_hiragana_modal_click';
+import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20261227_hiragana_modal_click';
+import { Modal } from '../components/modal.js?v=20261227_hiragana_modal_click';
+import { trackEvent } from '../analytics.js?v=20261227_hiragana_modal_click';
+import { navigate } from '../app.js?v=20261227_hiragana_modal_click';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261227_hiragana_modal_click';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;
