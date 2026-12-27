@@ -26,11 +26,11 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261227_ja_tts_numbers');
-const { Navbar } = await import('../components/navbar.js?v=20261227_ja_tts_numbers');
-const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261227_ja_tts_numbers');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261227_ja_tts_numbers');
-const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261227_ja_tts_numbers');
+const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261227_auto_rom_all_langs');
+const { Navbar } = await import('../components/navbar.js?v=20261227_auto_rom_all_langs');
+const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261227_auto_rom_all_langs');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261227_auto_rom_all_langs');
+const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261227_auto_rom_all_langs');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -360,7 +360,7 @@ test('12. Extended Jinmeiyo and Hyogai collections cover 6,973 kanji and resolve
 });
 
 test('13. Japanese translation candidates are identical for mobile "Eleven" vs web "eleven" and filter out numerals/katakana loans', async () => {
-  const { getTranslationCandidates } = await import('../api.js?v=20261227_ja_tts_numbers');
+  const { getTranslationCandidates } = await import('../api.js?v=20261227_auto_rom_all_langs');
   const origFetch = globalThis.fetch;
 
   const queriesSeen = [];
@@ -426,7 +426,7 @@ test('13. Japanese translation candidates are identical for mobile "Eleven" vs w
 });
 
 test('14. normalizeJapaneseSpeechText maps mispronounced standalone numeral kanji to standard hiragana readings', async () => {
-  const { normalizeJapaneseSpeechText } = await import('../api.js?v=20261227_ja_tts_numbers');
+  const { normalizeJapaneseSpeechText } = await import('../api.js?v=20261227_auto_rom_all_langs');
   assert.equal(normalizeJapaneseSpeechText('八'), 'はち');
   assert.equal(normalizeJapaneseSpeechText('三'), 'さん');
   assert.equal(normalizeJapaneseSpeechText('四'), 'よん');
@@ -439,4 +439,54 @@ test('14. normalizeJapaneseSpeechText maps mispronounced standalone numeral kanj
   assert.equal(normalizeJapaneseSpeechText('八つ'), '八つ');
   assert.equal(normalizeJapaneseSpeechText('八百屋'), '八百屋');
   assert.equal(normalizeJapaneseSpeechText('食べる'), '食べる');
+});
+
+test('15. Per-language Auto Romanisation works for Japanese and all languages and respects global override', async () => {
+  const {
+    shouldAutoRomaniseLanguage,
+    setLanguageAutoRomanisationPref,
+    getLanguageAutoRomanisationPref,
+    updateAppSettings,
+    fetchWordRomanisation
+  } = await import('../api.js?v=20261227_auto_rom_all_langs');
+  if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
+  ls.clear();
+
+  // Default OFF per language
+  assert.equal(getLanguageAutoRomanisationPref('ja'), false);
+  assert.equal(shouldAutoRomaniseLanguage('ja'), false);
+  assert.equal(shouldAutoRomaniseLanguage('ko'), false);
+  assert.equal(shouldAutoRomaniseLanguage('km'), false);
+
+  // Enable specifically for Japanese without affecting Korean or Khmer
+  setLanguageAutoRomanisationPref('ja', true);
+  assert.equal(getLanguageAutoRomanisationPref('ja'), true);
+  assert.equal(shouldAutoRomaniseLanguage('ja'), true);
+  assert.equal(shouldAutoRomaniseLanguage('ko'), false);
+  assert.equal(shouldAutoRomaniseLanguage('km'), false);
+
+  // Global overrides take precedence across all languages
+  updateAppSettings({ globalAutoRomOverride: 'force_on' });
+  assert.equal(shouldAutoRomaniseLanguage('ko'), true);
+  assert.equal(shouldAutoRomaniseLanguage('ru'), true);
+
+  updateAppSettings({ globalAutoRomOverride: 'force_off' });
+  assert.equal(shouldAutoRomaniseLanguage('ja'), false);
+
+  updateAppSettings({ globalAutoRomOverride: 'inherit' });
+  assert.equal(shouldAutoRomaniseLanguage('ja'), true);
+
+  // fetchWordRomanisation returns lowercase romaji from Google dt=rm and skips pure ASCII Latin
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () => [[['eleven', '十一', null, 'Jū ichi']]]
+  });
+  try {
+    assert.equal(await fetchWordRomanisation('十一', 'ja'), 'jū ichi');
+    assert.equal(await fetchWordRomanisation('de appel', 'nl'), '');
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+  ls.clear();
 });

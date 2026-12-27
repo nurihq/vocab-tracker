@@ -1,6 +1,6 @@
-import { escapeHtml, formatStudyTextHtml, parseKhmerWordTokens } from '../languages.js?v=20261227_ja_tts_numbers';
-import { copyToClipboard, showCopiedTooltip, speakKhmer } from '../api.js?v=20261227_ja_tts_numbers';
-import { trackEvent } from '../analytics.js?v=20261227_ja_tts_numbers';
+import { escapeHtml, formatStudyTextHtml, parseKhmerWordTokens } from '../languages.js?v=20261227_auto_rom_all_langs';
+import { copyToClipboard, showCopiedTooltip, speakKhmer } from '../api.js?v=20261227_auto_rom_all_langs';
+import { trackEvent } from '../analytics.js?v=20261227_auto_rom_all_langs';
 
 export function getKhmerTokenSpeakText(tok) {
   if (!tok) return '';

@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_ja_tts_numbers';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261227_ja_tts_numbers';
-import { Api, getLocalStore } from '../api.js?v=20261227_ja_tts_numbers';
-import { Modal } from '../components/modal.js?v=20261227_ja_tts_numbers';
-import { trackEvent } from '../analytics.js?v=20261227_ja_tts_numbers';
-import { navigate } from '../app.js?v=20261227_ja_tts_numbers';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261227_ja_tts_numbers';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_auto_rom_all_langs';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261227_auto_rom_all_langs';
+import { Api, getLocalStore } from '../api.js?v=20261227_auto_rom_all_langs';
+import { Modal } from '../components/modal.js?v=20261227_auto_rom_all_langs';
+import { trackEvent } from '../analytics.js?v=20261227_auto_rom_all_langs';
+import { navigate } from '../app.js?v=20261227_auto_rom_all_langs';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261227_auto_rom_all_langs';
 
 export function renderDecksScreen(container, params = {}) {
   const langCode = params.code || 'ja';

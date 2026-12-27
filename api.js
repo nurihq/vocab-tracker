@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261227_ja_tts_numbers';
-import { getI18nBaseLang } from './i18n.js?v=20261227_ja_tts_numbers';
+import { CONFIG } from './config.js?v=20261227_auto_rom_all_langs';
+import { getI18nBaseLang } from './i18n.js?v=20261227_auto_rom_all_langs';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -454,6 +454,7 @@ const DEFAULT_SETTINGS = {
   khmerConsonantColors: true,
   allLanguagesColors: true,
   khmerAutoRomanisation: false,
+  languageAutoRomanisation: {},
   khmerAutoTranslateAdd: true,
   kanjiChineseExpandedByDefault: true
 };
@@ -509,11 +510,40 @@ export function shouldExpandKanjiChineseByDefault() {
   return s.kanjiChineseExpandedByDefault !== false;
 }
 
-export function shouldAutoRomaniseKhmer() {
+export function getLanguageAutoRomanisationPref(langCode) {
+  const s = getAppSettings();
+  const code = String(langCode || '').trim().toLowerCase().split('-')[0];
+  if (code && s.languageAutoRomanisation && typeof s.languageAutoRomanisation[code] === 'boolean') {
+    return s.languageAutoRomanisation[code];
+  }
+  if (code === 'km') {
+    return Boolean(s.khmerAutoRomanisation);
+  }
+  return false;
+}
+
+export function setLanguageAutoRomanisationPref(langCode, enabled) {
+  const s = getAppSettings();
+  const code = String(langCode || '').trim().toLowerCase().split('-')[0];
+  if (!code) return s;
+  const val = Boolean(enabled);
+  const nextMap = { ...(s.languageAutoRomanisation || {}), [code]: val };
+  const patch = { languageAutoRomanisation: nextMap };
+  if (code === 'km') {
+    patch.khmerAutoRomanisation = val;
+  }
+  return updateAppSettings(patch);
+}
+
+export function shouldAutoRomaniseLanguage(langCode) {
   const s = getAppSettings();
   if (s.globalAutoRomOverride === 'force_on') return true;
   if (s.globalAutoRomOverride === 'force_off') return false;
-  return Boolean(s.khmerAutoRomanisation);
+  return getLanguageAutoRomanisationPref(langCode);
+}
+
+export function shouldAutoRomaniseKhmer() {
+  return shouldAutoRomaniseLanguage('km');
 }
 
 export function shouldAutoTranslateKhmerAdd() {
@@ -878,6 +908,44 @@ export async function getTranslationCandidates(text, targetLang = 'km', sourceLa
 export async function translateTextToTarget(text, targetLang = 'km', sourceLang = 'auto') {
   const candidates = await getTranslationCandidates(text, targetLang, sourceLang);
   return candidates[0] || '';
+}
+
+const romanisationCache = new Map();
+
+export async function fetchWordRomanisation(text, langCode = 'ja') {
+  const trimmed = String(text || '').trim();
+  if (!trimmed) return '';
+  const code = String(langCode || '').trim().toLowerCase().split('-')[0];
+  if (!code || code === 'km') return '';
+  // Skip purely ASCII Latin text (no non-Latin script to romanise)
+  if (!/[^\u0000-\u007F]/.test(trimmed)) return '';
+
+  const cacheKey = `${code}:${trimmed}`;
+  if (romanisationCache.has(cacheKey)) return romanisationCache.get(cacheKey);
+
+  try {
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(code)}&tl=en&dt=t&dt=rm&q=${encodeURIComponent(trimmed)}`;
+    const res = await fetch(url);
+    if (!res.ok) return '';
+    const data = await res.json();
+    let rom = '';
+    if (data && Array.isArray(data[0])) {
+      const parts = [];
+      for (const row of data[0]) {
+        if (Array.isArray(row) && typeof row[3] === 'string' && row[3].trim()) {
+          parts.push(row[3].trim());
+        }
+      }
+      rom = parts.join(' ').replace(/\s{2,}/g, ' ').trim();
+    }
+    if (rom && rom.toLowerCase() !== trimmed.toLowerCase()) {
+      // Lowercase sentence-cased romanisation for clean phonetic hints (e.g. "Jū ichi" -> "jū ichi")
+      rom = rom.toLowerCase();
+      romanisationCache.set(cacheKey, rom);
+      return rom;
+    }
+  } catch (e) {}
+  return '';
 }
 
 let activeTtsAudio = null;

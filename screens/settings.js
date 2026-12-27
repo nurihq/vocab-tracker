@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261227_ja_tts_numbers';
-import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldAutoRomaniseKhmer, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261227_ja_tts_numbers';
-import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261227_ja_tts_numbers';
-import { trackEvent } from '../analytics.js?v=20261227_ja_tts_numbers';
+import { t, autoTranslateUi } from '../i18n.js?v=20261227_auto_rom_all_langs';
+import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldAutoRomaniseKhmer, shouldAutoRomaniseLanguage, getLanguageAutoRomanisationPref, setLanguageAutoRomanisationPref, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261227_auto_rom_all_langs';
+import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261227_auto_rom_all_langs';
+import { trackEvent } from '../analytics.js?v=20261227_auto_rom_all_langs';
 
 function escapeHtml(str) {
   return String(str || '')
@@ -57,8 +57,10 @@ export function renderSettingsScreen(container) {
     const autoTranslateOverride = settings.globalAutoTranslateOverride || 'inherit';
 
     const khmerColorsEnabled = settings.khmerConsonantColors !== false;
-    const khmerAutoRomEnabled = Boolean(settings.khmerAutoRomanisation);
+    const khmerAutoRomEnabled = getLanguageAutoRomanisationPref('km');
     const khmerAutoTranslateEnabled = settings.khmerAutoTranslateAdd !== false;
+    const selectedLangAutoRomPref = selectedScope !== 'all' ? getLanguageAutoRomanisationPref(selectedScope) : false;
+    const effectiveSelectedLangAutoRom = selectedScope !== 'all' ? shouldAutoRomaniseLanguage(selectedScope) : false;
 
     const effectiveKhmerColor = shouldColorKhmer();
     const effectiveKhmerAutoRom = shouldAutoRomaniseKhmer();
@@ -268,6 +270,23 @@ export function renderSettingsScreen(container) {
           <!-- Japanese Language Settings View -->
           <section class="settings-card">
             <div class="settings-rows">
+              <!-- Japanese Auto-Romanisation -->
+              <div class="settings-row-compact">
+                <div class="settings-row-title-wrap">
+                  <span class="settings-row-name">Auto Romanisation</span>
+                  ${renderInfoTooltip('Automatically generate romaji pronunciation hints (e.g. 十一 → jū ichi, 食べる → taberu) when adding or editing Japanese words.')}
+                  ${autoRomOverride !== 'inherit' ? `
+                    <span class="settings-override-badge-pill ${autoRomOverride === 'force_on' ? 'is-active' : ''}">
+                      ${autoRomOverride === 'force_on' ? 'Forced ON Globally' : 'Forced OFF Globally'}
+                    </span>
+                  ` : ''}
+                </div>
+                <label class="toggle-switch" title="Toggle automatic Japanese romanisation">
+                  <input type="checkbox" id="toggle-lang-auto-rom" data-lang-code="ja" ${selectedLangAutoRomPref ? 'checked' : ''} />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+
               <div class="settings-row-compact">
                 <div class="settings-row-title-wrap">
                   <span class="settings-row-name">Chinese Meaning in Kanji Modal</span>
@@ -291,18 +310,32 @@ export function renderSettingsScreen(container) {
             </div>
           </section>
         ` : `
-          <!-- Other Language Information View -->
+          <!-- Per-Language Settings View (All Other Languages) -->
           <section class="settings-card">
-            <div class="settings-lang-empty-box">
-              <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">${selectedLang.flag || '🌐'}</div>
-              <h4 class="settings-lang-empty-title">${selectedLang.name}</h4>
-              <p class="settings-lang-empty-desc">
-                Global settings apply: Script colours are <strong>${effectiveKhmerColor ? 'Active' : 'Off'}</strong>,
-                Auto-romanisation is <strong>${effectiveKhmerAutoRom ? 'Active' : 'Off'}</strong>,
+            <div class="settings-rows">
+              <div class="settings-row-compact">
+                <div class="settings-row-title-wrap">
+                  <span class="settings-row-name">Auto Romanisation</span>
+                  ${renderInfoTooltip(`Automatically generate romanisation / transliteration hints when adding or editing ${selectedLang.name} words.`)}
+                  ${autoRomOverride !== 'inherit' ? `
+                    <span class="settings-override-badge-pill ${autoRomOverride === 'force_on' ? 'is-active' : ''}">
+                      ${autoRomOverride === 'force_on' ? 'Forced ON Globally' : 'Forced OFF Globally'}
+                    </span>
+                  ` : ''}
+                </div>
+                <label class="toggle-switch" title="Toggle automatic ${escapeAttr(selectedLang.name)} romanisation">
+                  <input type="checkbox" id="toggle-lang-auto-rom" data-lang-code="${escapeAttr(selectedLang.code)}" ${selectedLangAutoRomPref ? 'checked' : ''} />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="settings-lang-empty-box" style="margin-top: 1rem; padding: 1rem 1.25rem;">
+              <p class="settings-lang-empty-desc" style="margin: 0;">
+                ${selectedLang.flag || '🌐'} <strong>${escapeHtml(selectedLang.name)}</strong> —
+                Auto-romanisation is <strong>${effectiveSelectedLangAutoRom ? 'Active' : 'Off'}</strong>,
+                Script colours are <strong>${effectiveKhmerColor ? 'Active' : 'Off'}</strong>,
                 and Default Add Word Mode is <strong>${effectiveKhmerAutoTranslate ? 'Auto-Translate' : 'Manual Entry'}</strong>.
-              </p>
-              <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
-                Language-specific rules are currently available for 🇰🇭 Khmer and 🇯🇵 Japanese.
               </p>
             </div>
           </section>
@@ -479,8 +512,20 @@ export function renderSettingsScreen(container) {
     if (khmerAutoRomToggle) {
       khmerAutoRomToggle.addEventListener('change', (e) => {
         const checked = e.target.checked;
-        updateAppSettings({ khmerAutoRomanisation: checked });
-        trackEvent('setting_change', { setting: 'khmerAutoRomanisation', value: checked });
+        setLanguageAutoRomanisationPref('km', checked);
+        trackEvent('setting_change', { setting: 'languageAutoRomanisation', lang: 'km', value: checked });
+        render();
+      });
+    }
+
+    // Per-Language Auto-Romanisation Toggle (Japanese and all other languages)
+    const langAutoRomToggle = container.querySelector('#toggle-lang-auto-rom');
+    if (langAutoRomToggle) {
+      langAutoRomToggle.addEventListener('change', (e) => {
+        const code = e.target.dataset.langCode;
+        const checked = e.target.checked;
+        setLanguageAutoRomanisationPref(code, checked);
+        trackEvent('setting_change', { setting: 'languageAutoRomanisation', lang: code, value: checked });
         render();
       });
     }

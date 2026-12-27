@@ -1,16 +1,16 @@
-import { autoTranslateUi } from '../i18n.js?v=20261227_ja_tts_numbers';
-import { trackEvent } from '../analytics.js?v=20261227_ja_tts_numbers';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261227_ja_tts_numbers';
+import { autoTranslateUi } from '../i18n.js?v=20261227_auto_rom_all_langs';
+import { trackEvent } from '../analytics.js?v=20261227_auto_rom_all_langs';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261227_auto_rom_all_langs';
 const SCRIPT_PRACTICE_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261227_ja_tts_numbers'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261227_ja_tts_numbers'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261227_ja_tts_numbers'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261227_ja_tts_numbers'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261227_ja_tts_numbers'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261227_ja_tts_numbers'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261227_ja_tts_numbers'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261227_ja_tts_numbers'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261227_ja_tts_numbers')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261227_auto_rom_all_langs'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261227_auto_rom_all_langs'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261227_auto_rom_all_langs'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261227_auto_rom_all_langs'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261227_auto_rom_all_langs'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261227_auto_rom_all_langs'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261227_auto_rom_all_langs'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261227_auto_rom_all_langs'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261227_auto_rom_all_langs')
 };
 const loadedPracticeData = new Map();
 

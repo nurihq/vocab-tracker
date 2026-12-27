@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261227_ja_tts_numbers';
+import { t } from '../i18n.js?v=20261227_auto_rom_all_langs';
 
 export const Modal = {
   activeOverlay: null,

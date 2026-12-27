@@ -1,25 +1,25 @@
-import { Navbar } from './components/navbar.js?v=20261227_ja_tts_numbers';
-import { Modal } from './components/modal.js?v=20261227_ja_tts_numbers';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261227_ja_tts_numbers';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261227_ja_tts_numbers';
-import { setI18nBaseLang } from './i18n.js?v=20261227_ja_tts_numbers';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261227_ja_tts_numbers';
-import { trackPageView, trackEvent } from './analytics.js?v=20261227_ja_tts_numbers';
+import { Navbar } from './components/navbar.js?v=20261227_auto_rom_all_langs';
+import { Modal } from './components/modal.js?v=20261227_auto_rom_all_langs';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261227_auto_rom_all_langs';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261227_auto_rom_all_langs';
+import { setI18nBaseLang } from './i18n.js?v=20261227_auto_rom_all_langs';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261227_auto_rom_all_langs';
+import { trackPageView, trackEvent } from './analytics.js?v=20261227_auto_rom_all_langs';
 
 const SCREEN_LOADERS = {
-  home: () => import('./screens/home.js?v=20261227_ja_tts_numbers'),
-  signin: () => import('./screens/signin.js?v=20261227_ja_tts_numbers'),
-  studyLanguages: () => import('./screens/study-languages.js?v=20261227_ja_tts_numbers'),
-  decks: () => import('./screens/decks.js?v=20261227_ja_tts_numbers'),
-  deckWords: () => import('./screens/deck-words.js?v=20261227_ja_tts_numbers'),
-  flashcards: () => import('./screens/flashcards.js?v=20261227_ja_tts_numbers'),
-  about: () => import('./screens/about.js?v=20261227_ja_tts_numbers'),
-  blog: () => import('./screens/blog.js?v=20261227_ja_tts_numbers'),
-  scripts: () => import('./screens/scripts.js?v=20261227_ja_tts_numbers'),
-  scriptInfo: () => import('./screens/script-info.js?v=20261227_ja_tts_numbers'),
-  scriptPractice: () => import('./screens/script-practice.js?v=20261227_ja_tts_numbers'),
-  kanji: () => import('./screens/kanji.js?v=20261227_ja_tts_numbers'),
-  settings: () => import('./screens/settings.js?v=20261227_ja_tts_numbers')
+  home: () => import('./screens/home.js?v=20261227_auto_rom_all_langs'),
+  signin: () => import('./screens/signin.js?v=20261227_auto_rom_all_langs'),
+  studyLanguages: () => import('./screens/study-languages.js?v=20261227_auto_rom_all_langs'),
+  decks: () => import('./screens/decks.js?v=20261227_auto_rom_all_langs'),
+  deckWords: () => import('./screens/deck-words.js?v=20261227_auto_rom_all_langs'),
+  flashcards: () => import('./screens/flashcards.js?v=20261227_auto_rom_all_langs'),
+  about: () => import('./screens/about.js?v=20261227_auto_rom_all_langs'),
+  blog: () => import('./screens/blog.js?v=20261227_auto_rom_all_langs'),
+  scripts: () => import('./screens/scripts.js?v=20261227_auto_rom_all_langs'),
+  scriptInfo: () => import('./screens/script-info.js?v=20261227_auto_rom_all_langs'),
+  scriptPractice: () => import('./screens/script-practice.js?v=20261227_auto_rom_all_langs'),
+  kanji: () => import('./screens/kanji.js?v=20261227_auto_rom_all_langs'),
+  settings: () => import('./screens/settings.js?v=20261227_auto_rom_all_langs')
 };
 const loadedScreens = new Map();
 const pendingScreens = new Map();

@@ -701,6 +701,9 @@ export function isKhmerAutoRomanisationEnabled() {
       const parsed = JSON.parse(raw);
       if (parsed.globalAutoRomOverride === 'force_on') return true;
       if (parsed.globalAutoRomOverride === 'force_off') return false;
+      if (parsed.languageAutoRomanisation && typeof parsed.languageAutoRomanisation.km === 'boolean') {
+        return parsed.languageAutoRomanisation.km;
+      }
       return Boolean(parsed.khmerAutoRomanisation);
     }
   } catch (e) {}
