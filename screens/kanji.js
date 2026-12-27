@@ -1,11 +1,11 @@
-import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261227_auth_30d_session';
-import { trackEvent } from '../analytics.js?v=20261227_auth_30d_session';
-import { navigate, navigateBack } from '../app.js?v=20261227_auth_30d_session';
-import { escapeHtml } from '../languages.js?v=20261227_auth_30d_session';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText, shouldExpandKanjiChineseByDefault } from '../api.js?v=20261227_auth_30d_session';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261227_auth_30d_session';
-import { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } from '../scripts/data/kanji-collections.js?v=20261227_auth_30d_session';
-import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261227_auth_30d_session';
+import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261227_ja_candidates_fix';
+import { trackEvent } from '../analytics.js?v=20261227_ja_candidates_fix';
+import { navigate, navigateBack } from '../app.js?v=20261227_ja_candidates_fix';
+import { escapeHtml } from '../languages.js?v=20261227_ja_candidates_fix';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText, shouldExpandKanjiChineseByDefault } from '../api.js?v=20261227_ja_candidates_fix';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261227_ja_candidates_fix';
+import { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } from '../scripts/data/kanji-collections.js?v=20261227_ja_candidates_fix';
+import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261227_ja_candidates_fix';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -27,9 +27,9 @@ async function loadCollectionKanji(collectionId) {
   if (LOADED_COLLECTIONS[collectionId]) return LOADED_COLLECTIONS[collectionId];
   if (!COLLECTION_LOAD_PROMISES[collectionId]) {
     const loader = collectionId === 'jinmeiyo'
-      ? import('../scripts/data/kanji-jinmeiyo-data.js?v=20261227_auth_30d_session').then(m => m.JINMEIYO_LIST || [])
+      ? import('../scripts/data/kanji-jinmeiyo-data.js?v=20261227_ja_candidates_fix').then(m => m.JINMEIYO_LIST || [])
       : collectionId === 'hyogai'
-        ? import('../scripts/data/kanji-hyogai-data.js?v=20261227_auth_30d_session').then(m => m.HYOGAI_LIST || [])
+        ? import('../scripts/data/kanji-hyogai-data.js?v=20261227_ja_candidates_fix').then(m => m.HYOGAI_LIST || [])
         : Promise.resolve([]);
     COLLECTION_LOAD_PROMISES[collectionId] = loader.then((list) => {
       LOADED_COLLECTIONS[collectionId] = list;
@@ -376,7 +376,7 @@ async function loadKanjiReadingGlosses(forChar = '') {
       return { glosses: extendedGlossesCache, chinese: extendedChineseCache };
     }
     if (!extendedGlossesPromise) {
-      extendedGlossesPromise = import('../scripts/data/kanji-extended-glosses.js?v=20261227_auth_30d_session')
+      extendedGlossesPromise = import('../scripts/data/kanji-extended-glosses.js?v=20261227_ja_candidates_fix')
         .then((mod) => {
           extendedGlossesCache = mod.EXTENDED_KANJI_READING_GLOSSES || {};
           extendedChineseCache = mod.EXTENDED_KANJI_CHINESE_MEANINGS || {};
@@ -394,7 +394,7 @@ async function loadKanjiReadingGlosses(forChar = '') {
     return { glosses: readingGlossesCache, chinese: chineseMeaningsCache };
   }
   if (!readingGlossesPromise) {
-    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261227_auth_30d_session')
+    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261227_ja_candidates_fix')
       .then((mod) => {
         readingGlossesCache = mod.KANJI_READING_GLOSSES || {};
         chineseMeaningsCache = mod.KANJI_CHINESE_MEANINGS || {};

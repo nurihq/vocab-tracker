@@ -26,11 +26,11 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261227_auth_30d_session');
-const { Navbar } = await import('../components/navbar.js?v=20261227_auth_30d_session');
-const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261227_auth_30d_session');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261227_auth_30d_session');
-const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261227_auth_30d_session');
+const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261227_ja_candidates_fix');
+const { Navbar } = await import('../components/navbar.js?v=20261227_ja_candidates_fix');
+const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261227_ja_candidates_fix');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261227_ja_candidates_fix');
+const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261227_ja_candidates_fix');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -357,4 +357,70 @@ test('12. Extended Jinmeiyo and Hyogai collections cover 6,973 kanji and resolve
   assert.equal(nav.getNavBackInfo('#/scripts/japanese/kanji/grade2').target, '/scripts/japanese/kanji/joyo');
   assert.equal(nav.getNavBackInfo('#/scripts/japanese/kanji/jinmeiyo1').target, '/scripts/japanese/kanji/jinmeiyo');
   assert.equal(nav.getNavBackInfo('#/scripts/japanese/kanji/hyogai-common').target, '/scripts/japanese/kanji/hyogai');
+});
+
+test('13. Japanese translation candidates are identical for mobile "Eleven" vs web "eleven" and filter out numerals/katakana loans', async () => {
+  const { getTranslationCandidates } = await import('../api.js?v=20261227_ja_candidates_fix');
+  const origFetch = globalThis.fetch;
+
+  const queriesSeen = [];
+  globalThis.fetch = async (url, options = {}) => {
+    if (String(url).includes('jotoba.de')) {
+      const body = JSON.parse(options.body || '{}');
+      queriesSeen.push(`jotoba:${body.query}`);
+      if (body.query === 'eleven') {
+        return {
+          ok: true,
+          json: async () => ({
+            words: [
+              { reading: { kanji: '十一', kana: 'じゅういち' }, common: true, senses: [{ glosses: ['eleven', '11'], misc: null }] },
+              { reading: { kana: 'イレブン' }, common: true, senses: [{ glosses: ['eleven'], misc: null }] },
+              { reading: { kanji: '十二', kana: 'じゅうに' }, common: true, senses: [{ glosses: ['twelve', '12'], misc: null }] }
+            ]
+          })
+        };
+      }
+      if (body.query === 'taxi') {
+        return {
+          ok: true,
+          json: async () => ({
+            words: [
+              { reading: { kanji: '円タク', kana: 'えんタク' }, common: false, senses: [{ glosses: ['taxi'], misc: null }] },
+              { reading: { kana: 'タクシー' }, common: true, senses: [{ glosses: ['taxi'], misc: null }] }
+            ]
+          })
+        };
+      }
+      return { ok: true, json: async () => ({ words: [] }) };
+    }
+    if (String(url).includes('translate.googleapis.com')) {
+      const q = new URL(url).searchParams.get('q');
+      queriesSeen.push(`gtx:${q}`);
+      if (q === 'eleven') {
+        return { ok: true, json: async () => [[['11', 'eleven']], [['', ['十一', 'イレブン']]]] };
+      }
+      if (q === 'taxi') {
+        return { ok: true, json: async () => [[['タクシー', 'taxi']], []] };
+      }
+      return { ok: true, json: async () => [[['Apple（アップル）', q]], []] };
+    }
+    throw new Error(`Unexpected fetch URL in Japanese candidate test: ${url}`);
+  };
+
+  try {
+    const mobileRes = await getTranslationCandidates('Eleven', 'ja', 'en');
+    const webRes = await getTranslationCandidates('eleven', 'ja', 'en');
+
+    assert.deepEqual(mobileRes, ['十一', 'じゅういち']);
+    assert.deepEqual(webRes, ['十一', 'じゅういち']);
+    assert.ok(!mobileRes.includes('11'), 'Must not suggest Arabic numeral 11');
+    assert.ok(!mobileRes.includes('イレブン'), 'Must not suggest katakana loanword when native Japanese exists');
+    assert.ok(queriesSeen.every(q => !q.includes('Eleven')), 'Single title-cased word must be normalized to lowercase');
+
+    // Genuine katakana-only Japanese word still returns its katakana form #1 (dropping rare non-common kanji)
+    const taxiRes = await getTranslationCandidates('Taxi', 'ja', 'en');
+    assert.deepEqual(taxiRes, ['タクシー']);
+  } finally {
+    globalThis.fetch = origFetch;
+  }
 });

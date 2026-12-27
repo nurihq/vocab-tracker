@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261227_auth_30d_session';
+import { t } from '../i18n.js?v=20261227_ja_candidates_fix';
 
 export const Modal = {
   activeOverlay: null,

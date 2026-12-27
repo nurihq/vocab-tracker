@@ -1,18 +1,18 @@
-import { autoTranslateUi } from '../i18n.js?v=20261227_auth_30d_session';
-import { escapeHtml } from '../languages.js?v=20261227_auth_30d_session';
-import { trackEvent } from '../analytics.js?v=20261227_auth_30d_session';
-import { navigate, navigateBack } from '../app.js?v=20261227_auth_30d_session';
-import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261227_auth_30d_session';
+import { autoTranslateUi } from '../i18n.js?v=20261227_ja_candidates_fix';
+import { escapeHtml } from '../languages.js?v=20261227_ja_candidates_fix';
+import { trackEvent } from '../analytics.js?v=20261227_ja_candidates_fix';
+import { navigate, navigateBack } from '../app.js?v=20261227_ja_candidates_fix';
+import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261227_ja_candidates_fix';
 const SCRIPT_INFO_DATA_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261227_auth_30d_session'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261227_auth_30d_session'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261227_auth_30d_session'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261227_auth_30d_session'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261227_auth_30d_session'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261227_auth_30d_session'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261227_auth_30d_session'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261227_auth_30d_session'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261227_auth_30d_session')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261227_ja_candidates_fix'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261227_ja_candidates_fix'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261227_ja_candidates_fix'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261227_ja_candidates_fix'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261227_ja_candidates_fix'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261227_ja_candidates_fix'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261227_ja_candidates_fix'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261227_ja_candidates_fix'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261227_ja_candidates_fix')
 };
 const loadedScriptInfoData = new Map();
 

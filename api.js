@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261227_auth_30d_session';
-import { getI18nBaseLang } from './i18n.js?v=20261227_auth_30d_session';
+import { CONFIG } from './config.js?v=20261227_ja_candidates_fix';
+import { getI18nBaseLang } from './i18n.js?v=20261227_ja_candidates_fix';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -552,6 +552,37 @@ function getEnglishStemVariants(text) {
   return variants;
 }
 
+const JOTOBA_LANG_MAP = {
+  en: 'English',
+  auto: 'English',
+  de: 'German',
+  es: 'Spanish',
+  ru: 'Russian',
+  sv: 'Swedish',
+  nl: 'Dutch',
+  fr: 'French',
+  hu: 'Hungarian',
+  sl: 'Slovenian'
+};
+
+function hasJapaneseScriptChars(str) {
+  return /[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF\u3400-\u4DBF]/.test(String(str || ''));
+}
+
+function isPureKatakana(str) {
+  const s = String(str || '').trim();
+  return Boolean(s) && /^[\u30A0-\u30FF\u30FC・\s]+$/.test(s);
+}
+
+function normalizeGlossForMatch(gloss) {
+  return String(gloss || '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s*\([^)]*\)\s*/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export async function getTranslationCandidates(text, targetLang = 'km', sourceLang = 'auto') {
   const trimmed = String(text || '').trim();
   if (!trimmed) return [];
@@ -560,14 +591,29 @@ export async function getTranslationCandidates(text, targetLang = 'km', sourceLa
   const variants = getEnglishStemVariants(trimmed);
   const variantSet = new Set(variants);
 
+  // Mobile keyboards often auto-capitalize single words ("Eleven", "Apple"), causing
+  // Google Translate to treat common nouns/numbers as proper nouns ("イレブン" instead of "十一").
+  // Normalize single title-cased words to lowercase for consistent mobile & desktop queries.
+  const isSingleTitleCaseWord =
+    !/\s/.test(trimmed) &&
+    trimmed.length > 1 &&
+    trimmed[0] === trimmed[0].toUpperCase() &&
+    trimmed[0] !== trimmed[0].toLowerCase() &&
+    trimmed.slice(1) === trimmed.slice(1).toLowerCase();
+  const queryText = isSingleTitleCaseWord ? trimmed.toLowerCase() : trimmed;
+
   const wiktTemplates = [];
   const wiktLemmas = [];
+  const jaNativePri = [];
+  const jaNativeKana = [];
+  const jaLoanPri = [];
+  const jaUncommon = [];
+  const gtxPri = [];
   const mmExact = [];
-  const medPri = [];
+  const mmPrimary = [];
   const lowPri = [];
   const nonNounLowerSet = new Set();
   const nounProperMap = new Map();
-  const seen = new Set();
   const firstChar = trimmed[0] || '';
   const isInputLowercase = firstChar !== firstChar.toUpperCase() && firstChar === firstChar.toLowerCase();
 
@@ -582,7 +628,9 @@ export async function getTranslationCandidates(text, targetLang = 'km', sourceLa
         s = s.replace(/^[a-zA-Z]{1,4}\.\s*/, '');
         s = s.replace(/[!?,.:;។៕\s]+$/, '').trim();
       }
-      if (!s || s.length > 65 || s.toLowerCase().startsWith('invalid') || seen.has(s)) continue;
+      if (!s || s.length > 65) continue;
+      const lowerS = s.toLowerCase();
+      if (lowerS.startsWith('invalid') || lowerS.includes('mymemory warning')) continue;
       // Drop dictionary compound-prefix fragments like "mango-" / "manga-"
       if (s.endsWith('-') && s.length > 1) continue;
       if (cleanTo === 'km') {
@@ -590,15 +638,21 @@ export async function getTranslationCandidates(text, targetLang = 'km', sourceLa
         if (!/[\u1780-\u17FF]/.test(s)) continue;
         if (/[a-zA-Z]/.test(s)) continue;
       }
-      seen.add(s);
-      bucket.push(s);
+      if (cleanTo === 'ja') {
+        // Must contain actual Japanese script (drops Arabic numerals like "11"/"7") and no Latin leaks (e.g. "Apple（アップル）")
+        if (!hasJapaneseScriptChars(s)) continue;
+        if (/[a-zA-Z]/.test(s)) continue;
+      }
+      if (!bucket.includes(s)) {
+        bucket.push(s);
+      }
     }
   }
 
-  // Run all translation & dictionary sources in parallel for fast, comprehensive results
+  // Run all translation & dictionary sources in parallel (each writes only to its own bucket for deterministic merge order)
   const tasks = [];
 
-  // 1. Wiktionary exact translation templates ({{t|km|...}}, {{t+|km|...}}, {{tt|km|...}}) across stem variants
+  // 1. Wiktionary exact translation templates & reverse lemma search for Khmer
   if (cleanTo === 'km') {
     tasks.push((async () => {
       try {
@@ -621,7 +675,7 @@ export async function getTranslationCandidates(text, targetLang = 'km', sourceLa
     // 2. Wiktionary reverse lemma search in Category:Khmer_lemmas (finds exact Khmer headwords like ត្រកួន for "water spinach" and ឈ្លក់ for "choke")
     tasks.push((async () => {
       try {
-        const qQuoted = `"${trimmed}" incategory:Khmer_lemmas`;
+        const qQuoted = `"${queryText}" incategory:Khmer_lemmas`;
         const url1 = `https://en.wiktionary.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(qQuoted)}&srlimit=8&format=json&origin=*`;
         const res1 = await fetch(url1);
         const data1 = await res1.json();
@@ -642,17 +696,77 @@ export async function getTranslationCandidates(text, targetLang = 'km', sourceLa
     })());
   }
 
+  // 2B. Jotoba (JMdict-backed Japanese dictionary, CORS-enabled, case-insensitive, no per-IP quota)
+  const jotobaLang = cleanTo === 'ja' ? JOTOBA_LANG_MAP[cleanFrom] : null;
+  if (cleanTo === 'ja' && jotobaLang && queryText.length <= 40) {
+    tasks.push((async () => {
+      try {
+        const res = await fetch('https://jotoba.de/api/search/words', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: queryText.toLowerCase(), language: jotobaLang })
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const words = Array.isArray(data?.words) ? data.words : [];
+        const badMiscRe = /Archaism|Obsolete|Rare|Slang|Vulgar|CompanyName|Derogatory|Jocular/i;
+
+        for (const entry of words) {
+          const senses = Array.isArray(entry?.senses) ? entry.senses : [];
+          let matchedSenseIdx = -1;
+          let usuallyKana = false;
+          for (let sIdx = 0; sIdx < senses.length; sIdx++) {
+            const sense = senses[sIdx];
+            const miscStr = Array.isArray(sense?.misc) ? sense.misc.join(' ') : String(sense?.misc || '');
+            if (badMiscRe.test(miscStr)) continue;
+            const glosses = Array.isArray(sense?.glosses) ? sense.glosses : [];
+            if (glosses.some(g => variantSet.has(normalizeGlossForMatch(g)))) {
+              matchedSenseIdx = sIdx;
+              if (/UsuallyWrittenInKana/i.test(miscStr)) usuallyKana = true;
+              break;
+            }
+          }
+          if (matchedSenseIdx < 0) continue;
+
+          const isCommon = Boolean(entry?.common);
+          const rawKanji = String(entry?.reading?.kanji || '').trim();
+          const rawKana = String(entry?.reading?.kana || '').trim();
+          const kanji = hasJapaneseScriptChars(rawKanji) ? rawKanji : '';
+          const kana = hasJapaneseScriptChars(rawKana) ? rawKana : '';
+          if (!kanji && !kana) continue;
+
+          if (!isCommon) {
+            if (kanji) addToBucket(jaUncommon, kanji);
+            if (kana && !isPureKatakana(kana)) addToBucket(jaUncommon, kana);
+            continue;
+          }
+          if (matchedSenseIdx > 0) continue;
+
+          if (!kanji && isPureKatakana(kana)) {
+            addToBucket(jaLoanPri, kana);
+          } else if (usuallyKana) {
+            if (kana) addToBucket(jaNativePri, kana);
+            if (kanji) addToBucket(jaNativeKana, kanji);
+          } else {
+            if (kanji) addToBucket(jaNativePri, kanji);
+            if (kana && !isPureKatakana(kana)) addToBucket(jaNativeKana, kana);
+          }
+        }
+      } catch (e) {}
+    })());
+  }
+
   // 3. Google Translate GTX with translation (dt=t), dictionary words (dt=bd), and alternative translations (dt=at)
   tasks.push((async () => {
     try {
-      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(cleanFrom)}&tl=${encodeURIComponent(cleanTo)}&dt=t&dt=bd&dt=at&q=${encodeURIComponent(trimmed)}`;
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(cleanFrom)}&tl=${encodeURIComponent(cleanTo)}&dt=t&dt=bd&dt=at&q=${encodeURIComponent(queryText)}`;
       const res = await fetch(url);
       const data = await res.json();
 
       // Primary translation
       if (data && data[0]) {
         const prim = data[0].map(item => item && item[0] ? item[0] : '').join('').trim();
-        addToBucket(medPri, prim);
+        addToBucket(gtxPri, prim);
       }
 
       // Alternative translations (dt=at): Google's NMT beam-search hypotheses frequently
@@ -662,7 +776,7 @@ export async function getTranslationCandidates(text, targetLang = 'km', sourceLa
         for (const altGroup of data[5]) {
           if (altGroup && Array.isArray(altGroup[2])) {
             for (const a of altGroup[2]) {
-              if (a && a[0]) addToBucket(medPri, a[0]);
+              if (a && a[0]) addToBucket(gtxPri, a[0]);
             }
           }
         }
@@ -680,7 +794,7 @@ export async function getTranslationCandidates(text, targetLang = 'km', sourceLa
               } else if ((cleanTo !== 'de' || pos !== 'noun') && s && s[0] === s[0].toLowerCase()) {
                 nonNounLowerSet.add(s.toLowerCase());
               }
-              addToBucket(medPri, dWord);
+              addToBucket(gtxPri, dWord);
             }
           }
         }
@@ -689,41 +803,58 @@ export async function getTranslationCandidates(text, targetLang = 'km', sourceLa
   })());
 
   // 4. MyMemory translation memory & exact segment matches
-  tasks.push((async () => {
-    try {
-      const fromPair = cleanFrom === 'auto' ? 'en' : cleanFrom;
-      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmed)}&langpair=${encodeURIComponent(fromPair)}|${encodeURIComponent(cleanTo)}`;
-      const res = await fetch(url);
-      const data = await res.json();
-      if (data && Array.isArray(data.matches)) {
-        for (const m of data.matches) {
-          const seg = String(m?.segment || '').trim().toLowerCase();
-          const quality = Number(m?.quality ?? 0);
-          if (m && m.translation) {
-            if (variantSet.has(seg)) {
-              if (cleanTo === 'km' || quality >= 68) {
-                addToBucket(mmExact, m.translation);
+  // Skip MyMemory for Japanese (where Jotoba JMdict + Google GTX are deterministic, clean,
+  // and unaffected by mobile carrier-NAT IP quotas or noisy JMdict bracket dumps like "十一 [じゅういち]").
+  if (cleanTo !== 'ja') {
+    tasks.push((async () => {
+      try {
+        const fromPair = cleanFrom === 'auto' ? 'en' : cleanFrom;
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(queryText)}&langpair=${encodeURIComponent(fromPair)}|${encodeURIComponent(cleanTo)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && Array.isArray(data.matches)) {
+          for (const m of data.matches) {
+            const seg = String(m?.segment || '').trim().toLowerCase();
+            const quality = Number(m?.quality ?? 0);
+            if (m && m.translation) {
+              if (variantSet.has(seg)) {
+                if (cleanTo === 'km' || quality >= 68) {
+                  addToBucket(mmExact, m.translation);
+                }
+              } else if (cleanTo === 'km' && seg.length <= trimmed.length + 18) {
+                addToBucket(lowPri, m.translation);
               }
-            } else if (cleanTo === 'km' && seg.length <= trimmed.length + 18) {
-              addToBucket(lowPri, m.translation);
             }
           }
         }
-      }
-      if (data && data.responseData && data.responseData.translatedText) {
-        addToBucket(medPri, data.responseData.translatedText);
-      }
-    } catch (e) {}
-  })());
+        if (data && data.responseData && data.responseData.translatedText) {
+          addToBucket(mmPrimary, data.responseData.translatedText);
+        }
+      } catch (e) {}
+    })());
+  }
 
   await Promise.all(tasks);
 
   // Merge in deterministic priority order:
-  // For Khmer: Wiktionary -> MyMemory exact -> Google Translate -> partial
-  // For other languages: Google Translate -> MyMemory exact -> partial
-  const priorityLists = cleanTo === 'km'
-    ? [wiktTemplates, wiktLemmas, mmExact, medPri, lowPri]
-    : [wiktTemplates, wiktLemmas, medPri, mmExact, lowPri];
+  // - Khmer: Wiktionary -> MyMemory exact -> Google Translate -> MyMemory primary -> partial
+  // - Japanese: Jotoba native -> Google Translate (excluding katakana loans if native exists) -> Jotoba kana -> Jotoba loan (if no native) -> uncommon fallback
+  // - Other languages: Google Translate -> MyMemory exact -> MyMemory primary -> partial
+  let priorityLists;
+  if (cleanTo === 'km') {
+    priorityLists = [wiktTemplates, wiktLemmas, mmExact, gtxPri, mmPrimary, lowPri];
+  } else if (cleanTo === 'ja') {
+    const hasNativeJa = jaNativePri.length > 0 || jaNativeKana.length > 0;
+    const filteredGtxJa = hasNativeJa ? gtxPri.filter(x => !isPureKatakana(x)) : gtxPri;
+    priorityLists = [jaNativePri, filteredGtxJa, jaNativeKana];
+    if (!hasNativeJa) {
+      priorityLists.push(jaLoanPri);
+      if (jaLoanPri.length === 0) priorityLists.push(jaUncommon);
+    }
+  } else {
+    priorityLists = [wiktTemplates, wiktLemmas, gtxPri, mmExact, mmPrimary, lowPri];
+  }
+
   const finalCandidates = [];
   const finalSeen = new Set();
   for (const list of priorityLists) {
