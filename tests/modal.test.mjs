@@ -36,6 +36,12 @@ function createElement(tagName, id = '') {
       box.appendChild(closeBtn);
       box.appendChild(cancelBtn);
       box.appendChild(confirmBtn);
+      if (innerHTMLValue.includes('autofocus')) {
+        const af = createElement('input', 'new-base-word-input');
+        af._autofocus = true;
+        af.focus = () => { globalThis.document.activeElement = af; };
+        box.appendChild(af);
+      }
       el.appendChild(box);
     },
     get innerHTML() {
@@ -64,6 +70,7 @@ function createElement(tagName, id = '') {
     querySelector(selector) {
       const find = (node) => {
         for (const ch of node._children) {
+          if (selector === '[autofocus]' && ch._autofocus) return ch;
           if (selector.startsWith('#') && ch.id === selector.slice(1)) return ch;
           if (selector.startsWith('.') && ch.classList.contains(selector.slice(1))) return ch;
           const deep = find(ch);
@@ -161,4 +168,27 @@ test('3. Clicking #modal-close button closes modal', () => {
 
   assert.equal(cancelled, true);
   assert.equal(Modal.activeOverlay, null);
+});
+
+test('4. Modal.open focuses [autofocus] input synchronously inside the triggering gesture', () => {
+  const origRaf = globalThis.requestAnimationFrame;
+  let rafQueued = null;
+  globalThis.requestAnimationFrame = (fn) => { rafQueued = fn; return 0; };
+  globalThis.document.activeElement = null;
+
+  try {
+    const overlay = Modal.open({
+      title: 'Add Word',
+      contentHtml: '<input id="new-base-word-input" autofocus />',
+      confirmText: 'Save'
+    });
+    const input = overlay.querySelector('[autofocus]');
+    assert.ok(input, 'Autofocus input should exist');
+    assert.equal(globalThis.document.activeElement, input, 'Input must be focused synchronously before rAF');
+    if (rafQueued) rafQueued();
+    assert.equal(globalThis.document.activeElement, input);
+    Modal.close();
+  } finally {
+    globalThis.requestAnimationFrame = origRaf;
+  }
 });

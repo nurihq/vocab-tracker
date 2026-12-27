@@ -1,18 +1,18 @@
-import { autoTranslateUi } from '../i18n.js?v=20261227_ja_cardinal_numbers';
-import { escapeHtml } from '../languages.js?v=20261227_ja_cardinal_numbers';
-import { trackEvent } from '../analytics.js?v=20261227_ja_cardinal_numbers';
-import { navigate, navigateBack } from '../app.js?v=20261227_ja_cardinal_numbers';
-import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261227_ja_cardinal_numbers';
+import { autoTranslateUi } from '../i18n.js?v=20261227_modal_autofocus';
+import { escapeHtml } from '../languages.js?v=20261227_modal_autofocus';
+import { trackEvent } from '../analytics.js?v=20261227_modal_autofocus';
+import { navigate, navigateBack } from '../app.js?v=20261227_modal_autofocus';
+import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261227_modal_autofocus';
 const SCRIPT_INFO_DATA_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261227_ja_cardinal_numbers'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261227_ja_cardinal_numbers'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261227_ja_cardinal_numbers'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261227_ja_cardinal_numbers'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261227_ja_cardinal_numbers'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261227_ja_cardinal_numbers'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261227_ja_cardinal_numbers'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261227_ja_cardinal_numbers'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261227_ja_cardinal_numbers')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261227_modal_autofocus'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261227_modal_autofocus'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261227_modal_autofocus'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261227_modal_autofocus'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261227_modal_autofocus'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261227_modal_autofocus'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261227_modal_autofocus'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261227_modal_autofocus'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261227_modal_autofocus')
 };
 const loadedScriptInfoData = new Map();
 

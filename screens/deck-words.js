@@ -1,12 +1,12 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261227_ja_cardinal_numbers';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261227_ja_cardinal_numbers';
-import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, hasAnyAutoPronunciationEnabled, getWordListReadingDisplay, fetchWordListReading, getCachedJapaneseHiragana, getCachedWordRomanisation, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, shouldColorJapanese, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261227_ja_cardinal_numbers';
-import { Modal } from '../components/modal.js?v=20261227_ja_cardinal_numbers';
-import { trackEvent } from '../analytics.js?v=20261227_ja_cardinal_numbers';
-import { navigate } from '../app.js?v=20261227_ja_cardinal_numbers';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261227_ja_cardinal_numbers';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261227_ja_cardinal_numbers';
-import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20261227_ja_cardinal_numbers';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261227_modal_autofocus';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261227_modal_autofocus';
+import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, hasAnyAutoPronunciationEnabled, getWordListReadingDisplay, fetchWordListReading, getCachedJapaneseHiragana, getCachedWordRomanisation, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, shouldColorJapanese, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261227_modal_autofocus';
+import { Modal } from '../components/modal.js?v=20261227_modal_autofocus';
+import { trackEvent } from '../analytics.js?v=20261227_modal_autofocus';
+import { navigate } from '../app.js?v=20261227_modal_autofocus';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261227_modal_autofocus';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261227_modal_autofocus';
+import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20261227_modal_autofocus';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -1109,7 +1109,22 @@ export function renderDeckWordsScreen(container, params = {}) {
     }
 
     const input = overlay.querySelector('#new-base-word-input');
-    setTimeout(() => input && input.focus(), 50);
+    if (input) {
+      try {
+        input.focus({ preventScroll: true });
+      } catch (e) {
+        input.focus();
+      }
+      requestAnimationFrame(() => {
+        if (document.activeElement !== input) {
+          try {
+            input.focus({ preventScroll: true });
+          } catch (e) {
+            input.focus();
+          }
+        }
+      });
+    }
   }
 
   function openEditWordModal(word) {
@@ -1213,7 +1228,22 @@ export function renderDeckWordsScreen(container, params = {}) {
     );
 
     const input = overlay.querySelector('#edit-base-word-input');
-    setTimeout(() => input && input.focus(), 50);
+    if (input) {
+      try {
+        input.focus({ preventScroll: true });
+      } catch (e) {
+        input.focus();
+      }
+      requestAnimationFrame(() => {
+        if (document.activeElement !== input) {
+          try {
+            input.focus({ preventScroll: true });
+          } catch (e) {
+            input.focus();
+          }
+        }
+      });
+    }
   }
 
 

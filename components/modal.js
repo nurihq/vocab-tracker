@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261227_ja_cardinal_numbers';
+import { t } from '../i18n.js?v=20261227_modal_autofocus';
 
 export const Modal = {
   activeOverlay: null,
@@ -32,9 +32,27 @@ export const Modal = {
     this.isSuspended = false;
     this.suspendedRoute = null;
 
+    // Focus any [autofocus] field synchronously inside the triggering user gesture
+    // so both desktop browsers and mobile Safari/Chrome focus it immediately.
+    const autoFocusEl = overlay.querySelector('[autofocus]');
+    if (autoFocusEl && typeof autoFocusEl.focus === 'function') {
+      try {
+        autoFocusEl.focus({ preventScroll: true });
+      } catch (e) {
+        autoFocusEl.focus();
+      }
+    }
+
     // Trigger transition
     requestAnimationFrame(() => {
       overlay.classList.add('is-active');
+      if (autoFocusEl && document.activeElement !== autoFocusEl && typeof autoFocusEl.focus === 'function') {
+        try {
+          autoFocusEl.focus({ preventScroll: true });
+        } catch (e) {
+          autoFocusEl.focus();
+        }
+      }
     });
 
     const closeHandler = () => {

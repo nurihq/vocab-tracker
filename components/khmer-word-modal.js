@@ -1,6 +1,6 @@
-import { escapeHtml, formatStudyTextHtml, parseKhmerWordTokens } from '../languages.js?v=20261227_ja_cardinal_numbers';
-import { copyToClipboard, showCopiedTooltip, speakKhmer } from '../api.js?v=20261227_ja_cardinal_numbers';
-import { trackEvent } from '../analytics.js?v=20261227_ja_cardinal_numbers';
+import { escapeHtml, formatStudyTextHtml, parseKhmerWordTokens } from '../languages.js?v=20261227_modal_autofocus';
+import { copyToClipboard, showCopiedTooltip, speakKhmer } from '../api.js?v=20261227_modal_autofocus';
+import { trackEvent } from '../analytics.js?v=20261227_modal_autofocus';
 
 export function getKhmerTokenSpeakText(tok) {
   if (!tok) return '';

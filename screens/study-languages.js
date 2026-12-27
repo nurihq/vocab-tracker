@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_ja_cardinal_numbers';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261227_ja_cardinal_numbers';
-import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20261227_ja_cardinal_numbers';
-import { Modal } from '../components/modal.js?v=20261227_ja_cardinal_numbers';
-import { trackEvent } from '../analytics.js?v=20261227_ja_cardinal_numbers';
-import { navigate } from '../app.js?v=20261227_ja_cardinal_numbers';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261227_ja_cardinal_numbers';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_modal_autofocus';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261227_modal_autofocus';
+import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20261227_modal_autofocus';
+import { Modal } from '../components/modal.js?v=20261227_modal_autofocus';
+import { trackEvent } from '../analytics.js?v=20261227_modal_autofocus';
+import { navigate } from '../app.js?v=20261227_modal_autofocus';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261227_modal_autofocus';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;
