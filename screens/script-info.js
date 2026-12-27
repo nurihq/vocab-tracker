@@ -1,18 +1,18 @@
-import { autoTranslateUi } from '../i18n.js?v=20261227_ja_number_kun_color';
-import { escapeHtml } from '../languages.js?v=20261227_ja_number_kun_color';
-import { trackEvent } from '../analytics.js?v=20261227_ja_number_kun_color';
-import { navigate, navigateBack } from '../app.js?v=20261227_ja_number_kun_color';
-import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261227_ja_number_kun_color';
+import { autoTranslateUi } from '../i18n.js?v=20261227_ja_reading_types_logic';
+import { escapeHtml } from '../languages.js?v=20261227_ja_reading_types_logic';
+import { trackEvent } from '../analytics.js?v=20261227_ja_reading_types_logic';
+import { navigate, navigateBack } from '../app.js?v=20261227_ja_reading_types_logic';
+import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261227_ja_reading_types_logic';
 const SCRIPT_INFO_DATA_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261227_ja_number_kun_color'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261227_ja_number_kun_color'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261227_ja_number_kun_color'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261227_ja_number_kun_color'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261227_ja_number_kun_color'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261227_ja_number_kun_color'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261227_ja_number_kun_color'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261227_ja_number_kun_color'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261227_ja_number_kun_color')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261227_ja_reading_types_logic'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261227_ja_reading_types_logic'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261227_ja_reading_types_logic'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261227_ja_reading_types_logic'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261227_ja_reading_types_logic'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261227_ja_reading_types_logic'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261227_ja_reading_types_logic'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261227_ja_reading_types_logic'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261227_ja_reading_types_logic')
 };
 const loadedScriptInfoData = new Map();
 

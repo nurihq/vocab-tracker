@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261227_ja_number_kun_color';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_ja_number_kun_color';
-import { Auth, Api } from '../api.js?v=20261227_ja_number_kun_color';
-import { trackEvent } from '../analytics.js?v=20261227_ja_number_kun_color';
-import { navigate } from '../app.js?v=20261227_ja_number_kun_color';
+import { CONFIG } from '../config.js?v=20261227_ja_reading_types_logic';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_ja_reading_types_logic';
+import { Auth, Api } from '../api.js?v=20261227_ja_reading_types_logic';
+import { trackEvent } from '../analytics.js?v=20261227_ja_reading_types_logic';
+import { navigate } from '../app.js?v=20261227_ja_reading_types_logic';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();

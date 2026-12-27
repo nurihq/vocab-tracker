@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261227_ja_number_kun_color';
+import { t } from '../i18n.js?v=20261227_ja_reading_types_logic';
 
 export const Modal = {
   activeOverlay: null,

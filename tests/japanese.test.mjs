@@ -26,11 +26,11 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261227_ja_number_kun_color');
-const { Navbar } = await import('../components/navbar.js?v=20261227_ja_number_kun_color');
-const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261227_ja_number_kun_color');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261227_ja_number_kun_color');
-const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261227_ja_number_kun_color');
+const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261227_ja_reading_types_logic');
+const { Navbar } = await import('../components/navbar.js?v=20261227_ja_reading_types_logic');
+const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261227_ja_reading_types_logic');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261227_ja_reading_types_logic');
+const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261227_ja_reading_types_logic');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -220,9 +220,34 @@ test('8. Japanese Kanji On/Kun coloring classifies compounds, exceptions, jukuji
   assert.equal(typesOf('七十'), 'ko');
   assert.equal(typesOf('九'), 'o');
   assert.equal(typesOf('十九'), 'oo');
-  // Non-number compounds using 四/七 keep their On'yomi readings (しがつ / しちがつ)
+  // Kanji numbers + counters (Sino-Japanese and Kun counters)
+  assert.equal(typesOf('四枚'), 'ko');
+  assert.equal(typesOf('七本'), 'ko');
+  assert.equal(typesOf('十四人'), 'oko');
+  assert.equal(typesOf('四十分'), 'koo');
+  assert.equal(typesOf('二十四時間'), 'ookoo');
+  assert.equal(typesOf('四匹'), 'kk');
+  assert.equal(typesOf('七ヶ月'), 'ko');
+  assert.equal(typesOf('一時'), 'oo');
+  // Non-number compounds using 四/七 keep their On'yomi readings (しがつ / しちがつ / しちじ / しこく)
   assert.equal(typesOf('四月'), 'oo');
   assert.equal(typesOf('七月'), 'oo');
+  assert.equal(typesOf('七時'), 'oo');
+  assert.equal(typesOf('四国'), 'oo');
+  assert.equal(typesOf('四季'), 'oo');
+  // 1-char exceptions must never corrupt okurigana words, On'yomi compounds, or standalone Kun nouns
+  assert.equal(typesOf('来る'), 'k');
+  assert.equal(typesOf('言う'), 'k');
+  assert.equal(typesOf('良い'), 'k');
+  assert.equal(typesOf('二つ'), 'k');
+  assert.equal(typesOf('四つ'), 'k');
+  assert.equal(typesOf('電気'), 'oo');
+  assert.equal(typesOf('病院'), 'oo');
+  assert.equal(typesOf('世界'), 'oo');
+  assert.equal(typesOf('図書館'), 'ooo');
+  assert.equal(typesOf('人'), 'k');
+  assert.equal(typesOf('家'), 'k');
+  assert.equal(typesOf('お金'), 'k');
 
   const html = formatJapaneseStudyTextHtml('本屋', true);
   assert.match(html, /class="jp-kanji-on">本<\/span>/);
@@ -373,7 +398,7 @@ test('12. Extended Jinmeiyo and Hyogai collections cover 6,973 kanji and resolve
 });
 
 test('13. Japanese translation candidates are identical for mobile "Eleven" vs web "eleven" and filter out numerals/katakana loans', async () => {
-  const { getTranslationCandidates } = await import('../api.js?v=20261227_ja_number_kun_color');
+  const { getTranslationCandidates } = await import('../api.js?v=20261227_ja_reading_types_logic');
   const origFetch = globalThis.fetch;
 
   const queriesSeen = [];
@@ -439,7 +464,7 @@ test('13. Japanese translation candidates are identical for mobile "Eleven" vs w
 });
 
 test('14. normalizeJapaneseSpeechText maps mispronounced standalone numeral kanji to standard hiragana readings', async () => {
-  const { normalizeJapaneseSpeechText, getCachedJapaneseHiragana } = await import('../api.js?v=20261227_ja_number_kun_color');
+  const { normalizeJapaneseSpeechText, getCachedJapaneseHiragana } = await import('../api.js?v=20261227_ja_reading_types_logic');
   assert.equal(normalizeJapaneseSpeechText('八'), 'はち');
   assert.equal(normalizeJapaneseSpeechText('三'), 'さん');
   assert.equal(normalizeJapaneseSpeechText('四'), 'よん');
@@ -471,7 +496,7 @@ test('15. Per-language Auto Romanisation works for Japanese and all languages an
     getLanguageAutoRomanisationPref,
     updateAppSettings,
     fetchWordRomanisation
-  } = await import('../api.js?v=20261227_ja_number_kun_color');
+  } = await import('../api.js?v=20261227_ja_reading_types_logic');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -522,7 +547,7 @@ test('16. Japanese Auto Hiragana and Auto Romanisation work independently and to
     romajiToHiragana,
     fetchJapaneseHiragana,
     fetchAutoPronunciation
-  } = await import('../api.js?v=20261227_ja_number_kun_color');
+  } = await import('../api.js?v=20261227_ja_reading_types_logic');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -583,8 +608,8 @@ test('16. Japanese Auto Hiragana and Auto Romanisation work independently and to
 });
 
 test('17. renderDeckWordsScreen renders without TDZ crash when Japanese Auto Hiragana/Romanisation are enabled and hydrates readings', async () => {
-  const { setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_ja_number_kun_color');
-  const { renderDeckWordsScreen } = await import('../screens/deck-words.js?v=20261227_ja_number_kun_color');
+  const { setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_ja_reading_types_logic');
+  const { renderDeckWordsScreen } = await import('../screens/deck-words.js?v=20261227_ja_reading_types_logic');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
   ls.set('vocab_tracker_local_data', JSON.stringify({
@@ -647,7 +672,7 @@ test('17. renderDeckWordsScreen renders without TDZ crash when Japanese Auto Hir
 });
 
 test('18. Separate reading overrides (hiragana/romanisation) work cleanly and stay independent of personal notes', async () => {
-  const { getWordListReadingDisplay, fetchWordListReading, setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_ja_number_kun_color');
+  const { getWordListReadingDisplay, fetchWordListReading, setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_ja_reading_types_logic');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -699,7 +724,7 @@ test('19. English cardinal numbers resolve cleanly to exact Japanese Kanji + Hir
     parseEnglishCardinalNumber,
     intToJapaneseKanji,
     getTranslationCandidates
-  } = await import('../api.js?v=20261227_ja_number_kun_color');
+  } = await import('../api.js?v=20261227_ja_reading_types_logic');
 
   assert.equal(parseEnglishCardinalNumber('thirty'), 30);
   assert.equal(parseEnglishCardinalNumber('Twenty-One'), 21);

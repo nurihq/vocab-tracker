@@ -1,8 +1,8 @@
-import { escapeHtml } from '../languages.js?v=20261227_ja_number_kun_color';
-import { speakText, shouldColorJapanese, japaneseKanjiNumberToHiragana } from '../api.js?v=20261227_ja_number_kun_color';
-import { trackEvent } from '../analytics.js?v=20261227_ja_number_kun_color';
-import { navigate } from '../app.js?v=20261227_ja_number_kun_color';
-import { ALL_KANJI_DECKS } from '../scripts/data/kanji-collections.js?v=20261227_ja_number_kun_color';
+import { escapeHtml } from '../languages.js?v=20261227_ja_reading_types_logic';
+import { speakText, shouldColorJapanese, japaneseKanjiNumberToHiragana } from '../api.js?v=20261227_ja_reading_types_logic';
+import { trackEvent } from '../analytics.js?v=20261227_ja_reading_types_logic';
+import { navigate } from '../app.js?v=20261227_ja_reading_types_logic';
+import { ALL_KANJI_DECKS } from '../scripts/data/kanji-collections.js?v=20261227_ja_reading_types_logic';
 
 // Complete Hiragana -> Romaji table (basic, dakuten, handakuten, small kana)
 const HIRAGANA_ROMAJI = {
@@ -71,7 +71,7 @@ let readingTypesCache = null;
 export async function ensureJapaneseReadingTypesLoaded() {
   if (readingTypesCache) return readingTypesCache;
   if (!readingTypesPromise) {
-    readingTypesPromise = import('../scripts/data/japanese-reading-types.js?v=20261227_ja_number_kun_color').then((mod) => {
+    readingTypesPromise = import('../scripts/data/japanese-reading-types.js?v=20261227_ja_reading_types_logic').then((mod) => {
       readingTypesCache = {
         onOnly: mod.ON_ONLY_KANJI || new Set(),
         kunOnly: mod.KUN_ONLY_KANJI || new Set(),
@@ -106,6 +106,16 @@ function isHiraganaChar(ch) {
   return /[\u3040-\u309F]/.test(ch);
 }
 
+const JA_NUMERAL_KANJI_RE = /[一二三四五六七八九十百千万億兆]/;
+// Standard Sino-Japanese counters where 四 is read よん/よ (Kun) and 七 is read なな (Kun)
+const JA_SINO_COUNTERS = new Set(Array.from(
+  '人本枚個回分秒円階歳才番台冊杯着足軒頭羽通件名年週時度倍割位段級巻章課行点泊畳勝敗連区丁号両隻機缶瓶'
+));
+// Counters that are read with Kun'yomi even after a kanji number (e.g. 四匹 よんひき, 三箱 さんばこ)
+const JA_KUN_COUNTERS = new Set(Array.from('匹箱袋皿組粒玉束株'));
+// Kana/small-kana counter prefixes following a kanji number (e.g. 四ヶ月, 七か月, 四つ)
+const JA_KANA_COUNTER_STARTS = new Set(Array.from('ヶヵケか'));
+
 export function getJapaneseKanjiReadingTypes(text, dictOverride = null) {
   const chars = Array.from(String(text || ''));
   const trimmed = String(text || '').trim();
@@ -127,11 +137,13 @@ export function getJapaneseKanjiReadingTypes(text, dictOverride = null) {
 
   let i = 0;
   while (i < chars.length) {
+    // 1. Multi-character (len >= 2) dictionary exceptions only — never let 1-char entries
+    //    leak into compounds (e.g. 電気, 病院, 世界) or okurigana words (e.g. 来る, 言う, 二つ).
     if (exceptions) {
       let matchedLen = 0;
       let matchedPat = null;
       const maxLen = Math.min(8, chars.length - i);
-      for (let len = maxLen; len >= 1; len--) {
+      for (let len = maxLen; len >= 2; len--) {
         const sub = chars.slice(i, i + len).join('');
         if (Object.prototype.hasOwnProperty.call(exceptions, sub)) {
           matchedLen = len;
@@ -148,6 +160,38 @@ export function getJapaneseKanjiReadingTypes(text, dictOverride = null) {
           }
         }
         i += matchedLen;
+        continue;
+      }
+    }
+
+    // 2. Kanji numeral + counter compounds (e.g. 四枚, 七本, 十四人, 四十分, 二十四時間, 四匹, 七ヶ月)
+    if (JA_NUMERAL_KANJI_RE.test(chars[i]) && (i === 0 || !isKanjiCodePoint(chars[i - 1]))) {
+      let numEnd = i;
+      while (numEnd < chars.length && JA_NUMERAL_KANJI_RE.test(chars[numEnd])) {
+        numEnd++;
+      }
+      const numStr = chars.slice(i, numEnd).join('');
+      const afterChar = numEnd < chars.length ? chars[numEnd] : '';
+      const isCounterFollow =
+        JA_SINO_COUNTERS.has(afterChar) ||
+        JA_KUN_COUNTERS.has(afterChar) ||
+        JA_KANA_COUNTER_STARTS.has(afterChar);
+      const isValidNum = Boolean(japaneseKanjiNumberToHiragana(numStr));
+      // Genuine On'yomi counter exceptions: 四月 (しがつ), 七月 (しちがつ), 七時 (しちじ)
+      const isOnTimeException =
+        (numStr === '七' && afterChar === '時') ||
+        ((numStr === '四' || numStr === '七') && afterChar === '月');
+
+      if (isValidNum && isCounterFollow && !isOnTimeException) {
+        for (let j = i; j < numEnd; j++) {
+          result[j] = (chars[j] === '四' || chars[j] === '七') ? 'k' : 'o';
+        }
+        if (JA_KUN_COUNTERS.has(afterChar)) {
+          result[numEnd] = 'k';
+          i = numEnd + 1;
+        } else {
+          i = numEnd;
+        }
         continue;
       }
     }
@@ -205,7 +249,7 @@ export function formatJapaneseStudyTextHtml(text, colorEnabled = null, dictOverr
 async function loadKanjiLookup() {
   if (kanjiLookupCache) return kanjiLookupCache;
   if (!kanjiLookupPromise) {
-    kanjiLookupPromise = import('../scripts/data/kanji-data.js?v=20261227_ja_number_kun_color').then((mod) => {
+    kanjiLookupPromise = import('../scripts/data/kanji-data.js?v=20261227_ja_reading_types_logic').then((mod) => {
       const byChar = new Map();
       for (const item of (mod.KANJI_LIST || [])) {
         byChar.set(item.k, item);
@@ -230,8 +274,8 @@ export async function loadExtendedKanjiLookup() {
   if (base.extendedLoaded) return base;
   if (!kanjiExtendedLookupPromise) {
     kanjiExtendedLookupPromise = Promise.all([
-      import('../scripts/data/kanji-jinmeiyo-data.js?v=20261227_ja_number_kun_color'),
-      import('../scripts/data/kanji-hyogai-data.js?v=20261227_ja_number_kun_color')
+      import('../scripts/data/kanji-jinmeiyo-data.js?v=20261227_ja_reading_types_logic'),
+      import('../scripts/data/kanji-hyogai-data.js?v=20261227_ja_reading_types_logic')
     ]).then(([jinMod, hyoMod]) => {
       for (const item of (jinMod.JINMEIYO_LIST || [])) {
         if (!base.byChar.has(item.k)) base.byChar.set(item.k, item);
