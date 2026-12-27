@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261227_filter_saved_ja_pron';
-import { getI18nBaseLang } from './i18n.js?v=20261227_filter_saved_ja_pron';
+import { CONFIG } from './config.js?v=20261227_ja_numeral_hiragana_sync';
+import { getI18nBaseLang } from './i18n.js?v=20261227_ja_numeral_hiragana_sync';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -1120,7 +1120,8 @@ export function getCachedJapaneseHiragana(text) {
   if (!trimmed) return '';
   // Auto-Hiragana is only for words containing Kanji (skip pure Hiragana/Katakana)
   if (!/[\u4E00-\u9FFF\u3400-\u4DBF\u3005]/.test(trimmed)) return '';
-  if (JAPANESE_TTS_NUMERAL_OVERRIDES[trimmed]) return JAPANESE_TTS_NUMERAL_OVERRIDES[trimmed];
+  const numReading = japaneseKanjiNumberToHiragana(trimmed);
+  if (numReading) return numReading;
   const store = getJaHiraStore();
   return store[trimmed] || '';
 }
@@ -1129,7 +1130,8 @@ export async function fetchJapaneseHiragana(text) {
   const trimmed = String(text || '').trim();
   if (!trimmed) return '';
   if (!/[\u4E00-\u9FFF\u3400-\u4DBF\u3005]/.test(trimmed)) return '';
-  if (JAPANESE_TTS_NUMERAL_OVERRIDES[trimmed]) return JAPANESE_TTS_NUMERAL_OVERRIDES[trimmed];
+  const numReading = japaneseKanjiNumberToHiragana(trimmed);
+  if (numReading) return numReading;
 
   const store = getJaHiraStore();
   if (store[trimmed]) return store[trimmed];
@@ -1394,12 +1396,10 @@ function ensureTtsLifecycleHooks() {
   window.addEventListener('pagehide', () => stopActiveTtsPlayback());
 }
 
-// Google Translate's Japanese TTS misreads several isolated numeral kanji using archaic kun'yomi
-// stems (e.g. 八 -> や "ya", 三 -> み "mi", 百 -> もも "momo", 千 -> ち "chi", 八百 -> やお "yao").
-// Map exact standalone numeral words to unambiguous standard hiragana readings for TTS.
-const JAPANESE_TTS_NUMERAL_OVERRIDES = {
-  '零': 'れい',
-  '〇': 'れい',
+// Deterministic modern Japanese numeral converter (e.g. 十四 -> じゅうよん, 十七 -> じゅうなな,
+// 十九 -> じゅうきゅう, 八 -> はち, 八百 -> はっぴゃく, 三千 -> さんぜん).
+// Shared by both Auto Hiragana and Japanese TTS so displayed readings and spoken audio always match.
+const JA_DIGIT_READINGS = {
   '一': 'いち',
   '二': 'に',
   '三': 'さん',
@@ -1408,23 +1408,87 @@ const JAPANESE_TTS_NUMERAL_OVERRIDES = {
   '六': 'ろく',
   '七': 'なな',
   '八': 'はち',
-  '九': 'きゅう',
-  '十': 'じゅう',
-  '百': 'ひゃく',
-  '三百': 'さんびゃく',
-  '六百': 'ろっぴゃく',
-  '八百': 'はっぴゃく',
-  '千': 'せん',
-  '三千': 'さんぜん',
-  '八千': 'はっせん',
-  '万': 'まん',
-  '億': 'おく',
-  '兆': 'ちょう'
+  '九': 'きゅう'
 };
+
+const JA_HYAKU_READINGS = {
+  '': 'ひゃく',
+  '一': 'ひゃく',
+  '二': 'にひゃく',
+  '三': 'さんびゃく',
+  '四': 'よんひゃく',
+  '五': 'ごひゃく',
+  '六': 'ろっぴゃく',
+  '七': 'ななひゃく',
+  '八': 'はっぴゃく',
+  '九': 'きゅうひゃく'
+};
+
+const JA_SEN_READINGS = {
+  '': 'せん',
+  '一': 'せん',
+  '二': 'にせん',
+  '三': 'さんぜん',
+  '四': 'よんせん',
+  '五': 'ごせん',
+  '六': 'ろくせん',
+  '七': 'ななせん',
+  '八': 'はっせん',
+  '九': 'きゅうせん'
+};
+
+function parseJapaneseNumChunk(chunk) {
+  if (!chunk) return '';
+  const m = chunk.match(/^(?:([一二三四五六七八九])?千)?(?:([一二三四五六七八九])?百)?(?:([一二三四五六七八九])?十)?([一二三四五六七八九])?$/);
+  if (!m) return null;
+  const hasSen = chunk.includes('千');
+  const hasHyaku = chunk.includes('百');
+  const hasJu = chunk.includes('十');
+  const [_, senD, hyakuD, juD, onesD] = m;
+  let out = '';
+  if (hasSen) out += JA_SEN_READINGS[senD || ''];
+  if (hasHyaku) out += JA_HYAKU_READINGS[hyakuD || ''];
+  if (hasJu) out += (juD && juD !== '一' ? JA_DIGIT_READINGS[juD] : '') + 'じゅう';
+  if (onesD) out += JA_DIGIT_READINGS[onesD];
+  return out || null;
+}
+
+export function japaneseKanjiNumberToHiragana(text) {
+  const s = String(text || '').trim();
+  if (!s) return '';
+  if (s === '零' || s === '〇') return 'れい';
+  if (s === '万') return 'まん';
+  if (s === '億') return 'おく';
+  if (s === '兆') return 'ちょう';
+  // Avoid reinterpreting idioms like 万一 ("just in case") as numbers
+  if (s === '万一') return '';
+  if (!/^[一二三四五六七八九十百千万億兆]+$/.test(s)) return '';
+
+  // Split by descending large units: 兆 -> 億 -> 万 -> remainder
+  let rest = s;
+  let out = '';
+  for (const [unit, unitRead] of [['兆', 'ちょう'], ['億', 'おく'], ['万', 'まん']]) {
+    const idx = rest.indexOf(unit);
+    if (idx === -1) continue;
+    if (rest.indexOf(unit, idx + 1) !== -1) return ''; // duplicate unit
+    const left = rest.slice(0, idx);
+    rest = rest.slice(idx + 1);
+    if (!left) return ''; // e.g. bare 万X without leading count
+    const leftRead = parseJapaneseNumChunk(left);
+    if (!leftRead) return '';
+    out += leftRead + unitRead;
+  }
+  if (rest) {
+    const tailRead = parseJapaneseNumChunk(rest);
+    if (!tailRead) return '';
+    out += tailRead;
+  }
+  return out;
+}
 
 export function normalizeJapaneseSpeechText(text) {
   const s = String(text || '').trim();
-  return JAPANESE_TTS_NUMERAL_OVERRIDES[s] || s;
+  return japaneseKanjiNumberToHiragana(s) || s;
 }
 
 export function speakText(text, langCode = 'km', btnEl = null) {

@@ -1,18 +1,18 @@
-import { autoTranslateUi } from '../i18n.js?v=20261227_filter_saved_ja_pron';
-import { escapeHtml } from '../languages.js?v=20261227_filter_saved_ja_pron';
-import { trackEvent } from '../analytics.js?v=20261227_filter_saved_ja_pron';
-import { navigate, navigateBack } from '../app.js?v=20261227_filter_saved_ja_pron';
-import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261227_filter_saved_ja_pron';
+import { autoTranslateUi } from '../i18n.js?v=20261227_ja_numeral_hiragana_sync';
+import { escapeHtml } from '../languages.js?v=20261227_ja_numeral_hiragana_sync';
+import { trackEvent } from '../analytics.js?v=20261227_ja_numeral_hiragana_sync';
+import { navigate, navigateBack } from '../app.js?v=20261227_ja_numeral_hiragana_sync';
+import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261227_ja_numeral_hiragana_sync';
 const SCRIPT_INFO_DATA_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261227_filter_saved_ja_pron'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261227_filter_saved_ja_pron'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261227_filter_saved_ja_pron'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261227_filter_saved_ja_pron'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261227_filter_saved_ja_pron'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261227_filter_saved_ja_pron'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261227_filter_saved_ja_pron'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261227_filter_saved_ja_pron'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261227_filter_saved_ja_pron')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261227_ja_numeral_hiragana_sync'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261227_ja_numeral_hiragana_sync'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261227_ja_numeral_hiragana_sync'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261227_ja_numeral_hiragana_sync'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261227_ja_numeral_hiragana_sync'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261227_ja_numeral_hiragana_sync'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261227_ja_numeral_hiragana_sync'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261227_ja_numeral_hiragana_sync'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261227_ja_numeral_hiragana_sync')
 };
 const loadedScriptInfoData = new Map();
 

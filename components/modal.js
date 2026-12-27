@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261227_filter_saved_ja_pron';
+import { t } from '../i18n.js?v=20261227_ja_numeral_hiragana_sync';
 
 export const Modal = {
   activeOverlay: null,
