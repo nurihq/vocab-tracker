@@ -1,12 +1,12 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261227_auto_rom_all_langs';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261227_auto_rom_all_langs';
-import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, shouldAutoRomaniseLanguage, fetchWordRomanisation, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, shouldColorJapanese, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261227_auto_rom_all_langs';
-import { Modal } from '../components/modal.js?v=20261227_auto_rom_all_langs';
-import { trackEvent } from '../analytics.js?v=20261227_auto_rom_all_langs';
-import { navigate } from '../app.js?v=20261227_auto_rom_all_langs';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261227_auto_rom_all_langs';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261227_auto_rom_all_langs';
-import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20261227_auto_rom_all_langs';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261227_ja_auto_hiragana_romaji';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261227_ja_auto_hiragana_romaji';
+import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, shouldAutoRomaniseLanguage, hasAnyAutoPronunciationEnabled, getCachedAutoPronunciation, fetchAutoPronunciation, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, shouldColorJapanese, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261227_ja_auto_hiragana_romaji';
+import { Modal } from '../components/modal.js?v=20261227_ja_auto_hiragana_romaji';
+import { trackEvent } from '../analytics.js?v=20261227_ja_auto_hiragana_romaji';
+import { navigate } from '../app.js?v=20261227_ja_auto_hiragana_romaji';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261227_ja_auto_hiragana_romaji';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261227_ja_auto_hiragana_romaji';
+import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20261227_ja_auto_hiragana_romaji';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -133,6 +133,34 @@ export function renderDeckWordsScreen(container, params = {}) {
     }
   }
   refreshBackground();
+
+  // Dynamically hydrate auto Hiragana / auto Romanisation on existing words with empty pronunciation
+  let autoPronRunId = 0;
+  function hydrateAutoPronunciations(targetWords = words) {
+    if (langCode === 'km' || !hasAnyAutoPronunciationEnabled(langCode)) return;
+    const runId = ++autoPronRunId;
+    const queue = targetWords.filter(w => !(w.pronunciation || '').trim() && (w.studyWord || '').trim());
+    if (queue.length === 0) return;
+
+    let cursor = 0;
+    const concurrency = 4;
+    const worker = async () => {
+      while (cursor < queue.length) {
+        if (!isStillMounted() || runId !== autoPronRunId) return;
+        const w = queue[cursor++];
+        const autoText = await fetchAutoPronunciation(w.studyWord, langCode);
+        if (!isStillMounted() || runId !== autoPronRunId || !autoText) continue;
+        const el = container.querySelector(`[data-auto-pron-id="${w.wordId}"]`);
+        if (el) {
+          el.textContent = autoText;
+          el.style.display = '';
+        }
+      }
+    };
+    for (let i = 0; i < Math.min(concurrency, queue.length); i++) {
+      worker();
+    }
+  }
 
   // Dynamically translate all base meanings to the active base language
   function translateWordMeanings() {
@@ -288,6 +316,10 @@ export function renderDeckWordsScreen(container, params = {}) {
           ${filteredWords.map((w, index) => {
             const initialMeaning = getCachedWordMeaning(w.studyWord, w.baseWord, langCode, currentBase);
             const pronHtml = formatStudyPronunciationHtml(w.pronunciation, w.studyWord, langCode);
+            const autoPronText = (!pronHtml && langCode !== 'km' && hasAnyAutoPronunciationEnabled(langCode))
+              ? getCachedAutoPronunciation(w.studyWord, langCode)
+              : '';
+            const showAutoPronSlot = !pronHtml && langCode !== 'km' && hasAnyAutoPronunciationEnabled(langCode);
 
             return `
               <div class="word-row ${canDrag ? 'draggable-row' : ''}" 
@@ -298,7 +330,11 @@ export function renderDeckWordsScreen(container, params = {}) {
                   <div class="word-content edit-word-trigger" data-word-id="${w.wordId}" title="${t('editWord')} (Click to edit)">
                     <div class="word-study-row">
                       <span class="word-study" data-study-text="${escapeHtml(w.studyWord)}">${(langCode === 'ja' || hasJapaneseScript(w.studyWord)) ? formatJapaneseStudyTextHtml(w.studyWord, shouldColorJapanese()) : formatStudyTextHtml(w.studyWord)}</span>
-                      ${pronHtml ? `<span class="word-pronunciation">${pronHtml}</span>` : ''}
+                      ${pronHtml
+                        ? `<span class="word-pronunciation">${pronHtml}</span>`
+                        : (showAutoPronSlot
+                            ? `<span class="word-pronunciation" data-auto-pron-id="${w.wordId}" ${autoPronText ? '' : 'style="display: none;"'}>${escapeHtml(autoPronText)}</span>`
+                            : '')}
                     </div>
                     <div class="word-base" data-word-base-id="${w.wordId}">${initialMeaning}</div>
                   </div>
@@ -366,6 +402,7 @@ export function renderDeckWordsScreen(container, params = {}) {
     `;
 
     autoTranslateUi(container);
+    hydrateAutoPronunciations(filteredWords);
 
     const addWordBtn = container.querySelector('#add-word-btn');
     if (addWordBtn) addWordBtn.addEventListener('click', openAddWordModal);
@@ -608,23 +645,23 @@ export function renderDeckWordsScreen(container, params = {}) {
   function bindKhmerLiveRomanisation(studyInput, pronInput, previewEl, isEdit = false) {
     if (!studyInput || !pronInput || !previewEl) return;
     if (langCode !== 'km') {
-      // Universal auto-romanisation for Japanese and all other non-Latin languages
+      // Universal auto-pronunciation (Hiragana / Romanisation) for Japanese and all other non-Latin languages
       let lastAutoRom = '';
       let romDebounce = null;
       let romReqId = 0;
 
       function updateGenericPreview(romVal) {
-        if (!shouldAutoRomaniseLanguage(langCode) || !romVal) {
+        if (!hasAnyAutoPronunciationEnabled(langCode) || !romVal) {
           previewEl.style.display = 'none';
           previewEl.innerHTML = '';
           return;
         }
         previewEl.style.display = 'flex';
-        previewEl.innerHTML = `<span class="khmer-live-rom-badge">Romanisation</span><span class="khmer-live-rom-text">${escapeHtml(romVal)}</span>`;
+        previewEl.innerHTML = `<span class="khmer-live-rom-badge">${langCode === 'ja' ? 'Reading' : 'Romanisation'}</span><span class="khmer-live-rom-text">${escapeHtml(romVal)}</span>`;
       }
 
       async function runGenericRom(val) {
-        if (!shouldAutoRomaniseLanguage(langCode)) {
+        if (!hasAnyAutoPronunciationEnabled(langCode)) {
           updateGenericPreview('');
           return;
         }
@@ -636,7 +673,7 @@ export function renderDeckWordsScreen(container, params = {}) {
           return;
         }
         const reqId = ++romReqId;
-        const rom = await fetchWordRomanisation(trimmed, langCode);
+        const rom = await fetchAutoPronunciation(trimmed, langCode);
         if (reqId !== romReqId) return;
         const curPron = pronInput.value.trim();
         if (rom && (!curPron || curPron === lastAutoRom)) {
@@ -646,7 +683,7 @@ export function renderDeckWordsScreen(container, params = {}) {
         updateGenericPreview(pronInput.value.trim() || rom);
       }
 
-      if (isEdit && !pronInput.value.trim() && studyInput.value.trim() && shouldAutoRomaniseLanguage(langCode)) {
+      if (isEdit && !pronInput.value.trim() && studyInput.value.trim() && hasAnyAutoPronunciationEnabled(langCode)) {
         runGenericRom(studyInput.value);
       }
 
@@ -832,11 +869,11 @@ export function renderDeckWordsScreen(container, params = {}) {
         }
 
         let pronunciation = pronInput ? pronInput.value.trim() : '';
-        if (!pronunciation && shouldAutoRomaniseLanguage(langCode)) {
+        if (!pronunciation && hasAnyAutoPronunciationEnabled(langCode)) {
           if (langCode === 'km') {
             pronunciation = getKhmerWordRomanisation(studyWord);
           } else if (studyWord) {
-            pronunciation = await fetchWordRomanisation(studyWord, langCode);
+            pronunciation = await fetchAutoPronunciation(studyWord, langCode);
           }
         }
 
@@ -924,9 +961,9 @@ export function renderDeckWordsScreen(container, params = {}) {
 
         if (isKhmer && pronInput && (!pronInput.value.trim() || isManualSelection) && autoRom && isKhmerAutoRomanisationEnabled()) {
           pronInput.value = autoRom;
-        } else if (!isKhmer && shouldAutoRomaniseLanguage(langCode)) {
+        } else if (!isKhmer && hasAnyAutoPronunciationEnabled(langCode)) {
           const reqId = ++selectedRomReqId;
-          fetchWordRomanisation(word, langCode).then((rom) => {
+          fetchAutoPronunciation(word, langCode).then((rom) => {
             if (reqId !== selectedRomReqId || latestTranslatedWord !== word) return;
             if (romEl && rom) {
               romEl.textContent = `(${rom})`;
@@ -1150,11 +1187,11 @@ export function renderDeckWordsScreen(container, params = {}) {
         const baseWord = baseInput ? baseInput.value.trim() : '';
         const studyWord = studyInput ? studyInput.value.trim() : '';
         let pronunciation = pronInput ? pronInput.value.trim() : '';
-        if (!pronunciation && shouldAutoRomaniseLanguage(langCode)) {
+        if (!pronunciation && hasAnyAutoPronunciationEnabled(langCode)) {
           if (langCode === 'km') {
             pronunciation = getKhmerWordRomanisation(studyWord);
           } else if (studyWord) {
-            pronunciation = await fetchWordRomanisation(studyWord, langCode);
+            pronunciation = await fetchAutoPronunciation(studyWord, langCode);
           }
         }
 

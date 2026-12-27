@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261227_auto_rom_all_langs';
+import { t } from '../i18n.js?v=20261227_ja_auto_hiragana_romaji';
 
 export const Modal = {
   activeOverlay: null,

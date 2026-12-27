@@ -1,25 +1,25 @@
-import { Navbar } from './components/navbar.js?v=20261227_auto_rom_all_langs';
-import { Modal } from './components/modal.js?v=20261227_auto_rom_all_langs';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261227_auto_rom_all_langs';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261227_auto_rom_all_langs';
-import { setI18nBaseLang } from './i18n.js?v=20261227_auto_rom_all_langs';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261227_auto_rom_all_langs';
-import { trackPageView, trackEvent } from './analytics.js?v=20261227_auto_rom_all_langs';
+import { Navbar } from './components/navbar.js?v=20261227_ja_auto_hiragana_romaji';
+import { Modal } from './components/modal.js?v=20261227_ja_auto_hiragana_romaji';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261227_ja_auto_hiragana_romaji';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261227_ja_auto_hiragana_romaji';
+import { setI18nBaseLang } from './i18n.js?v=20261227_ja_auto_hiragana_romaji';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261227_ja_auto_hiragana_romaji';
+import { trackPageView, trackEvent } from './analytics.js?v=20261227_ja_auto_hiragana_romaji';
 
 const SCREEN_LOADERS = {
-  home: () => import('./screens/home.js?v=20261227_auto_rom_all_langs'),
-  signin: () => import('./screens/signin.js?v=20261227_auto_rom_all_langs'),
-  studyLanguages: () => import('./screens/study-languages.js?v=20261227_auto_rom_all_langs'),
-  decks: () => import('./screens/decks.js?v=20261227_auto_rom_all_langs'),
-  deckWords: () => import('./screens/deck-words.js?v=20261227_auto_rom_all_langs'),
-  flashcards: () => import('./screens/flashcards.js?v=20261227_auto_rom_all_langs'),
-  about: () => import('./screens/about.js?v=20261227_auto_rom_all_langs'),
-  blog: () => import('./screens/blog.js?v=20261227_auto_rom_all_langs'),
-  scripts: () => import('./screens/scripts.js?v=20261227_auto_rom_all_langs'),
-  scriptInfo: () => import('./screens/script-info.js?v=20261227_auto_rom_all_langs'),
-  scriptPractice: () => import('./screens/script-practice.js?v=20261227_auto_rom_all_langs'),
-  kanji: () => import('./screens/kanji.js?v=20261227_auto_rom_all_langs'),
-  settings: () => import('./screens/settings.js?v=20261227_auto_rom_all_langs')
+  home: () => import('./screens/home.js?v=20261227_ja_auto_hiragana_romaji'),
+  signin: () => import('./screens/signin.js?v=20261227_ja_auto_hiragana_romaji'),
+  studyLanguages: () => import('./screens/study-languages.js?v=20261227_ja_auto_hiragana_romaji'),
+  decks: () => import('./screens/decks.js?v=20261227_ja_auto_hiragana_romaji'),
+  deckWords: () => import('./screens/deck-words.js?v=20261227_ja_auto_hiragana_romaji'),
+  flashcards: () => import('./screens/flashcards.js?v=20261227_ja_auto_hiragana_romaji'),
+  about: () => import('./screens/about.js?v=20261227_ja_auto_hiragana_romaji'),
+  blog: () => import('./screens/blog.js?v=20261227_ja_auto_hiragana_romaji'),
+  scripts: () => import('./screens/scripts.js?v=20261227_ja_auto_hiragana_romaji'),
+  scriptInfo: () => import('./screens/script-info.js?v=20261227_ja_auto_hiragana_romaji'),
+  scriptPractice: () => import('./screens/script-practice.js?v=20261227_ja_auto_hiragana_romaji'),
+  kanji: () => import('./screens/kanji.js?v=20261227_ja_auto_hiragana_romaji'),
+  settings: () => import('./screens/settings.js?v=20261227_ja_auto_hiragana_romaji')
 };
 const loadedScreens = new Map();
 const pendingScreens = new Map();

@@ -1,7 +1,8 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261227_auto_rom_all_langs';
-import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldAutoRomaniseKhmer, shouldAutoRomaniseLanguage, getLanguageAutoRomanisationPref, setLanguageAutoRomanisationPref, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261227_auto_rom_all_langs';
-import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261227_auto_rom_all_langs';
-import { trackEvent } from '../analytics.js?v=20261227_auto_rom_all_langs';
+import { t, autoTranslateUi } from '../i18n.js?v=20261227_ja_auto_hiragana_romaji';
+import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldColorJapanese, shouldAutoRomaniseKhmer, shouldAutoRomaniseLanguage, getLanguageAutoRomanisationPref, setLanguageAutoRomanisationPref, shouldAutoHiraganaJapanese, setJapaneseAutoHiraganaPref, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261227_ja_auto_hiragana_romaji';
+import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261227_ja_auto_hiragana_romaji';
+import { formatJapaneseStudyTextHtml } from '../components/japanese-word-modal.js?v=20261227_ja_auto_hiragana_romaji';
+import { trackEvent } from '../analytics.js?v=20261227_ja_auto_hiragana_romaji';
 
 function escapeHtml(str) {
   return String(str || '')
@@ -61,6 +62,9 @@ export function renderSettingsScreen(container) {
     const khmerAutoTranslateEnabled = settings.khmerAutoTranslateAdd !== false;
     const selectedLangAutoRomPref = selectedScope !== 'all' ? getLanguageAutoRomanisationPref(selectedScope) : false;
     const effectiveSelectedLangAutoRom = selectedScope !== 'all' ? shouldAutoRomaniseLanguage(selectedScope) : false;
+    const jaAutoHiraganaEnabled = shouldAutoHiraganaJapanese();
+    const effectiveJaColor = shouldColorJapanese();
+    const effectiveJaAutoRom = shouldAutoRomaniseLanguage('ja');
 
     const effectiveKhmerColor = shouldColorKhmer();
     const effectiveKhmerAutoRom = shouldAutoRomaniseKhmer();
@@ -270,11 +274,23 @@ export function renderSettingsScreen(container) {
           <!-- Japanese Language Settings View -->
           <section class="settings-card">
             <div class="settings-rows">
+              <!-- Japanese Auto Hiragana -->
+              <div class="settings-row-compact">
+                <div class="settings-row-title-wrap">
+                  <span class="settings-row-name">Auto Hiragana</span>
+                  ${renderInfoTooltip('Automatically show hiragana readings on Japanese kanji words in your decks, flashcards, and when adding words (e.g. 十一 → じゅういち, 食べる → たべる).')}
+                </div>
+                <label class="toggle-switch" title="Toggle automatic Japanese Hiragana readings">
+                  <input type="checkbox" id="toggle-ja-auto-hiragana" ${jaAutoHiraganaEnabled ? 'checked' : ''} />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+
               <!-- Japanese Auto-Romanisation -->
               <div class="settings-row-compact">
                 <div class="settings-row-title-wrap">
                   <span class="settings-row-name">Auto Romanisation</span>
-                  ${renderInfoTooltip('Automatically generate romaji pronunciation hints (e.g. 十一 → jū ichi, 食べる → taberu) when adding or editing Japanese words.')}
+                  ${renderInfoTooltip('Automatically show romaji pronunciation hints on Japanese words in your decks, flashcards, and when adding words (e.g. 十一 → jū ichi, 食べる → taberu).')}
                   ${autoRomOverride !== 'inherit' ? `
                     <span class="settings-override-badge-pill ${autoRomOverride === 'force_on' ? 'is-active' : ''}">
                       ${autoRomOverride === 'force_on' ? 'Forced ON Globally' : 'Forced OFF Globally'}
@@ -302,6 +318,32 @@ export function renderSettingsScreen(container) {
                 </div>
               </div>
             </div>
+
+            <!-- Live Preview for Japanese -->
+            <div class="settings-preview-box" style="margin-top: 1.25rem;">
+              <div class="settings-preview-header">
+                <span class="settings-preview-badge">Live Preview · 🇯🇵 Japanese</span>
+                <span class="settings-preview-status ${(jaAutoHiraganaEnabled || effectiveJaAutoRom) ? 'is-active' : ''}">
+                  Hiragana ${jaAutoHiraganaEnabled ? 'On' : 'Off'} · Romanisation ${effectiveJaAutoRom ? 'On' : 'Off'}
+                </span>
+              </div>
+              <div class="settings-preview-samples">
+                ${[
+                  { kanji: '十一', hira: 'じゅういち', rom: 'jū ichi', en: 'Eleven' },
+                  { kanji: '食べる', hira: 'たべる', rom: 'taberu', en: 'To eat' },
+                  { kanji: '果物', hira: 'くだもの', rom: 'kudamono', en: 'Fruit' }
+                ].map(ex => {
+                  const hint = [jaAutoHiraganaEnabled ? ex.hira : '', effectiveJaAutoRom ? ex.rom : ''].filter(Boolean).join(' · ');
+                  return `
+                    <div class="settings-preview-item">
+                      <div class="settings-preview-khmer">${formatJapaneseStudyTextHtml(ex.kanji, effectiveJaColor)}</div>
+                      <div class="settings-preview-meta">${hint ? `${escapeHtml(hint)} — ` : ''}${ex.en}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
             <div style="margin-top: 1.1rem; display: flex; justify-content: flex-start;">
               <a href="/scripts/japanese" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none;">
                 <span>🇯🇵</span>
@@ -514,6 +556,17 @@ export function renderSettingsScreen(container) {
         const checked = e.target.checked;
         setLanguageAutoRomanisationPref('km', checked);
         trackEvent('setting_change', { setting: 'languageAutoRomanisation', lang: 'km', value: checked });
+        render();
+      });
+    }
+
+    // Japanese Auto Hiragana Toggle
+    const jaAutoHiraToggle = container.querySelector('#toggle-ja-auto-hiragana');
+    if (jaAutoHiraToggle) {
+      jaAutoHiraToggle.addEventListener('change', (e) => {
+        const checked = e.target.checked;
+        setJapaneseAutoHiraganaPref(checked);
+        trackEvent('setting_change', { setting: 'japaneseAutoHiragana', value: checked });
         render();
       });
     }

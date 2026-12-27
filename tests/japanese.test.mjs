@@ -26,11 +26,11 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261227_auto_rom_all_langs');
-const { Navbar } = await import('../components/navbar.js?v=20261227_auto_rom_all_langs');
-const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261227_auto_rom_all_langs');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261227_auto_rom_all_langs');
-const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261227_auto_rom_all_langs');
+const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261227_ja_auto_hiragana_romaji');
+const { Navbar } = await import('../components/navbar.js?v=20261227_ja_auto_hiragana_romaji');
+const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261227_ja_auto_hiragana_romaji');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261227_ja_auto_hiragana_romaji');
+const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261227_ja_auto_hiragana_romaji');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -360,7 +360,7 @@ test('12. Extended Jinmeiyo and Hyogai collections cover 6,973 kanji and resolve
 });
 
 test('13. Japanese translation candidates are identical for mobile "Eleven" vs web "eleven" and filter out numerals/katakana loans', async () => {
-  const { getTranslationCandidates } = await import('../api.js?v=20261227_auto_rom_all_langs');
+  const { getTranslationCandidates } = await import('../api.js?v=20261227_ja_auto_hiragana_romaji');
   const origFetch = globalThis.fetch;
 
   const queriesSeen = [];
@@ -426,7 +426,7 @@ test('13. Japanese translation candidates are identical for mobile "Eleven" vs w
 });
 
 test('14. normalizeJapaneseSpeechText maps mispronounced standalone numeral kanji to standard hiragana readings', async () => {
-  const { normalizeJapaneseSpeechText } = await import('../api.js?v=20261227_auto_rom_all_langs');
+  const { normalizeJapaneseSpeechText } = await import('../api.js?v=20261227_ja_auto_hiragana_romaji');
   assert.equal(normalizeJapaneseSpeechText('八'), 'はち');
   assert.equal(normalizeJapaneseSpeechText('三'), 'さん');
   assert.equal(normalizeJapaneseSpeechText('四'), 'よん');
@@ -448,7 +448,7 @@ test('15. Per-language Auto Romanisation works for Japanese and all languages an
     getLanguageAutoRomanisationPref,
     updateAppSettings,
     fetchWordRomanisation
-  } = await import('../api.js?v=20261227_auto_rom_all_langs');
+  } = await import('../api.js?v=20261227_ja_auto_hiragana_romaji');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -489,4 +489,72 @@ test('15. Per-language Auto Romanisation works for Japanese and all languages an
     globalThis.fetch = origFetch;
   }
   ls.clear();
+});
+
+test('16. Japanese Auto Hiragana and Auto Romanisation work independently and together', async () => {
+  const {
+    shouldAutoHiraganaJapanese,
+    setJapaneseAutoHiraganaPref,
+    setLanguageAutoRomanisationPref,
+    romajiToHiragana,
+    fetchJapaneseHiragana,
+    fetchAutoPronunciation
+  } = await import('../api.js?v=20261227_ja_auto_hiragana_romaji');
+  if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
+  ls.clear();
+
+  // romajiToHiragana fallback accuracy
+  assert.equal(romajiToHiragana('jū ichi'), 'じゅういち');
+  assert.equal(romajiToHiragana('taberu'), 'たべる');
+  assert.equal(romajiToHiragana('eki wa dokodesu ka'), 'えきわどこですか');
+  assert.equal(romajiToHiragana('chotto'), 'ちょっと');
+
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options = {}) => {
+    if (String(url).includes('jotoba.de')) {
+      const body = JSON.parse(options.body || '{}');
+      if (body.query === '果物') {
+        return {
+          ok: true,
+          json: async () => ({
+            words: [{ reading: { kanji: '果物', kana: 'くだもの' }, common: true }]
+          })
+        };
+      }
+      return { ok: true, json: async () => ({ words: [] }) };
+    }
+    if (String(url).includes('translate.googleapis.com')) {
+      const q = new URL(url).searchParams.get('q');
+      const map = { '果物': 'Kudamono', 'りんご': 'Ringo', '八': 'Hachi' };
+      return {
+        ok: true,
+        json: async () => [[[q, q, null, map[q] || '']]]
+      };
+    }
+    throw new Error(`Unexpected fetch URL: ${url}`);
+  };
+
+  try {
+    assert.equal(shouldAutoHiraganaJapanese(), false);
+    assert.equal(await fetchAutoPronunciation('果物', 'ja'), '');
+
+    // 1) Auto Hiragana ONLY
+    setJapaneseAutoHiraganaPref(true);
+    assert.equal(shouldAutoHiraganaJapanese(), true);
+    assert.equal(await fetchJapaneseHiragana('八'), 'はち');
+    assert.equal(await fetchAutoPronunciation('果物', 'ja'), 'くだもの');
+    assert.equal(await fetchAutoPronunciation('りんご', 'ja'), '', 'Pure hiragana should not repeat itself');
+
+    // 2) Both Auto Hiragana AND Auto Romanisation
+    setLanguageAutoRomanisationPref('ja', true);
+    assert.equal(await fetchAutoPronunciation('果物', 'ja'), 'くだもの · kudamono');
+    assert.equal(await fetchAutoPronunciation('りんご', 'ja'), 'ringo');
+
+    // 3) Auto Romanisation ONLY
+    setJapaneseAutoHiraganaPref(false);
+    assert.equal(await fetchAutoPronunciation('果物', 'ja'), 'kudamono');
+  } finally {
+    globalThis.fetch = origFetch;
+    ls.clear();
+  }
 });

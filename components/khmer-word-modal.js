@@ -1,6 +1,6 @@
-import { escapeHtml, formatStudyTextHtml, parseKhmerWordTokens } from '../languages.js?v=20261227_auto_rom_all_langs';
-import { copyToClipboard, showCopiedTooltip, speakKhmer } from '../api.js?v=20261227_auto_rom_all_langs';
-import { trackEvent } from '../analytics.js?v=20261227_auto_rom_all_langs';
+import { escapeHtml, formatStudyTextHtml, parseKhmerWordTokens } from '../languages.js?v=20261227_ja_auto_hiragana_romaji';
+import { copyToClipboard, showCopiedTooltip, speakKhmer } from '../api.js?v=20261227_ja_auto_hiragana_romaji';
+import { trackEvent } from '../analytics.js?v=20261227_ja_auto_hiragana_romaji';
 
 export function getKhmerTokenSpeakText(tok) {
   if (!tok) return '';

@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261227_auto_rom_all_langs';
-import { getI18nBaseLang } from './i18n.js?v=20261227_auto_rom_all_langs';
+import { CONFIG } from './config.js?v=20261227_ja_auto_hiragana_romaji';
+import { getI18nBaseLang } from './i18n.js?v=20261227_ja_auto_hiragana_romaji';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -455,6 +455,7 @@ const DEFAULT_SETTINGS = {
   allLanguagesColors: true,
   khmerAutoRomanisation: false,
   languageAutoRomanisation: {},
+  japaneseAutoHiragana: false,
   khmerAutoTranslateAdd: true,
   kanjiChineseExpandedByDefault: true
 };
@@ -544,6 +545,22 @@ export function shouldAutoRomaniseLanguage(langCode) {
 
 export function shouldAutoRomaniseKhmer() {
   return shouldAutoRomaniseLanguage('km');
+}
+
+export function shouldAutoHiraganaJapanese() {
+  const s = getAppSettings();
+  return Boolean(s.japaneseAutoHiragana);
+}
+
+export function setJapaneseAutoHiraganaPref(enabled) {
+  return updateAppSettings({ japaneseAutoHiragana: Boolean(enabled) });
+}
+
+export function hasAnyAutoPronunciationEnabled(langCode) {
+  const code = String(langCode || '').trim().toLowerCase().split('-')[0];
+  if (shouldAutoRomaniseLanguage(code)) return true;
+  if (code === 'ja' && shouldAutoHiraganaJapanese()) return true;
+  return false;
 }
 
 export function shouldAutoTranslateKhmerAdd() {
@@ -910,7 +927,146 @@ export async function translateTextToTarget(text, targetLang = 'km', sourceLang 
   return candidates[0] || '';
 }
 
-const romanisationCache = new Map();
+const AUTO_ROM_STORAGE_KEY = 'vocab_auto_rom_cache_v1';
+const JA_HIRA_STORAGE_KEY = 'vocab_ja_hiragana_cache_v1';
+let autoRomStoreCache = null;
+let jaHiraStoreCache = null;
+const inflightRomPromises = new Map();
+const inflightJaHiraPromises = new Map();
+
+function loadPersistentCache(storageKey, currentRef) {
+  if (currentRef) return currentRef;
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') return parsed;
+    }
+  } catch (e) {}
+  return {};
+}
+
+function savePersistentCache(storageKey, obj) {
+  try {
+    const keys = Object.keys(obj);
+    if (keys.length > 800) {
+      for (const k of keys.slice(0, keys.length - 650)) delete obj[k];
+    }
+    localStorage.setItem(storageKey, JSON.stringify(obj));
+  } catch (e) {}
+}
+
+function getAutoRomStore() {
+  autoRomStoreCache = loadPersistentCache(AUTO_ROM_STORAGE_KEY, autoRomStoreCache);
+  return autoRomStoreCache;
+}
+
+function getJaHiraStore() {
+  jaHiraStoreCache = loadPersistentCache(JA_HIRA_STORAGE_KEY, jaHiraStoreCache);
+  return jaHiraStoreCache;
+}
+
+const ROMAJI_TO_HIRA_TABLE = [
+  ['kya', 'きゃ'], ['kyu', 'きゅ'], ['kyo', 'きょ'],
+  ['sha', 'しゃ'], ['shu', 'しゅ'], ['sho', 'しょ'],
+  ['sya', 'しゃ'], ['syu', 'しゅ'], ['syo', 'しょ'],
+  ['cha', 'ちゃ'], ['chu', 'ちゅ'], ['cho', 'ちょ'],
+  ['tya', 'ちゃ'], ['tyu', 'ちゅ'], ['tyo', 'ちょ'],
+  ['nya', 'にゃ'], ['nyu', 'にゅ'], ['nyo', 'にょ'],
+  ['hya', 'ひゃ'], ['hyu', 'ひゅ'], ['hyo', 'ひょ'],
+  ['mya', 'みゃ'], ['myu', 'みゅ'], ['myo', 'みょ'],
+  ['rya', 'りゃ'], ['ryu', 'りゅ'], ['ryo', 'りょ'],
+  ['gya', 'ぎゃ'], ['gyu', 'ぎゅ'], ['gyo', 'ぎょ'],
+  ['ja', 'じゃ'], ['ju', 'じゅ'], ['jo', 'じょ'],
+  ['jya', 'じゃ'], ['jyu', 'じゅ'], ['jyo', 'じょ'],
+  ['bya', 'びゃ'], ['byu', 'びゅ'], ['byo', 'びょ'],
+  ['pya', 'ぴゃ'], ['pyu', 'ぴゅ'], ['pyo', 'ぴょ'],
+  ['shi', 'し'], ['chi', 'ち'], ['tsu', 'つ'],
+  ['fa', 'ふぁ'], ['fi', 'ふぃ'], ['fe', 'ふぇ'], ['fo', 'ふぉ'],
+  ['ka', 'か'], ['ki', 'き'], ['ku', 'く'], ['ke', 'け'], ['ko', 'こ'],
+  ['sa', 'さ'], ['si', 'し'], ['su', 'す'], ['se', 'せ'], ['so', 'そ'],
+  ['ta', 'た'], ['ti', 'ち'], ['tu', 'つ'], ['te', 'て'], ['to', 'と'],
+  ['na', 'な'], ['ni', 'に'], ['nu', 'ぬ'], ['ne', 'ね'], ['no', 'の'],
+  ['ha', 'は'], ['hi', 'ひ'], ['fu', 'ふ'], ['hu', 'ふ'], ['he', 'へ'], ['ho', 'ほ'],
+  ['ma', 'ま'], ['mi', 'み'], ['mu', 'む'], ['me', 'め'], ['mo', 'も'],
+  ['ya', 'や'], ['yu', 'ゆ'], ['yo', 'よ'],
+  ['ra', 'ら'], ['ri', 'り'], ['ru', 'る'], ['re', 'れ'], ['ro', 'ろ'],
+  ['wa', 'わ'], ['wo', 'を'],
+  ['ga', 'が'], ['gi', 'ぎ'], ['gu', 'ぐ'], ['ge', 'げ'], ['go', 'ご'],
+  ['za', 'ざ'], ['ji', 'じ'], ['zi', 'じ'], ['zu', 'ず'], ['ze', 'ぜ'], ['zo', 'ぞ'],
+  ['da', 'だ'], ['di', 'ぢ'], ['du', 'づ'], ['de', 'で'], ['do', 'ど'],
+  ['ba', 'ば'], ['bi', 'び'], ['bu', 'ぶ'], ['be', 'べ'], ['bo', 'ぼ'],
+  ['pa', 'ぱ'], ['pi', 'ぴ'], ['pu', 'ぷ'], ['pe', 'ぺ'], ['po', 'ぽ'],
+  ['a', 'あ'], ['i', 'い'], ['u', 'う'], ['e', 'え'], ['o', 'お']
+];
+
+export function romajiToHiragana(romaji) {
+  let s = String(romaji || '').trim().toLowerCase();
+  if (!s) return '';
+  // Expand Hepburn macrons into hiragana long-vowel pairs
+  s = s
+    .replace(/ā/g, 'aa')
+    .replace(/ī/g, 'ii')
+    .replace(/ū/g, 'uu')
+    .replace(/ē/g, 'ee')
+    .replace(/ō/g, 'ou')
+    .replace(/['’-]/g, '');
+
+  let out = '';
+  let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (/\s/.test(ch)) {
+      i++;
+      continue;
+    }
+    // Geminate consonant (kk, ss, tt, pp, cc, etc.) -> っ
+    if (i + 1 < s.length && ch === s[i + 1] && /[bcdfghjklmpqrstvwxyz]/.test(ch) && ch !== 'n') {
+      out += 'っ';
+      i++;
+      continue;
+    }
+    if (s.startsWith('tch', i)) {
+      out += 'っ';
+      i++;
+      continue;
+    }
+    // Syllabic n -> ん when followed by non-vowel (not y) or end of string
+    if (ch === 'n') {
+      const next = s[i + 1] || '';
+      if (!next || (!/[aiueoy]/.test(next))) {
+        out += 'ん';
+        i++;
+        if (next === 'n' && (!s[i + 1] || !/[aiueoy]/.test(s[i + 1]))) {
+          // keep next n for following syllable (e.g. konnichiwa -> こんにちは)
+        }
+        continue;
+      }
+    }
+    let matched = false;
+    for (const [lat, hira] of ROMAJI_TO_HIRA_TABLE) {
+      if (s.startsWith(lat, i)) {
+        out += hira;
+        i += lat.length;
+        matched = true;
+        break;
+      }
+    }
+    if (!matched) {
+      out += ch;
+      i++;
+    }
+  }
+  return out;
+}
+
+export function getCachedWordRomanisation(text, langCode = 'ja') {
+  const trimmed = String(text || '').trim();
+  const code = String(langCode || '').trim().toLowerCase().split('-')[0];
+  if (!trimmed || !code || code === 'km' || !/[^\u0000-\u007F]/.test(trimmed)) return '';
+  const store = getAutoRomStore();
+  return store[`${code}:${trimmed}`] || '';
+}
 
 export async function fetchWordRomanisation(text, langCode = 'ja') {
   const trimmed = String(text || '').trim();
@@ -921,31 +1077,152 @@ export async function fetchWordRomanisation(text, langCode = 'ja') {
   if (!/[^\u0000-\u007F]/.test(trimmed)) return '';
 
   const cacheKey = `${code}:${trimmed}`;
-  if (romanisationCache.has(cacheKey)) return romanisationCache.get(cacheKey);
+  const store = getAutoRomStore();
+  if (store[cacheKey]) return store[cacheKey];
+  if (inflightRomPromises.has(cacheKey)) return inflightRomPromises.get(cacheKey);
 
+  const promise = (async () => {
+    try {
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(code)}&tl=en&dt=t&dt=rm&q=${encodeURIComponent(trimmed)}`;
+      const res = await fetch(url);
+      if (!res.ok) return '';
+      const data = await res.json();
+      let rom = '';
+      if (data && Array.isArray(data[0])) {
+        const parts = [];
+        for (const row of data[0]) {
+          if (Array.isArray(row) && typeof row[3] === 'string' && row[3].trim()) {
+            parts.push(row[3].trim());
+          }
+        }
+        rom = parts.join(' ').replace(/\s{2,}/g, ' ').trim();
+      }
+      if (rom && rom.toLowerCase() !== trimmed.toLowerCase()) {
+        rom = rom.toLowerCase();
+        store[cacheKey] = rom;
+        savePersistentCache(AUTO_ROM_STORAGE_KEY, store);
+        return rom;
+      }
+    } catch (e) {}
+    return '';
+  })();
+
+  inflightRomPromises.set(cacheKey, promise);
   try {
-    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(code)}&tl=en&dt=t&dt=rm&q=${encodeURIComponent(trimmed)}`;
-    const res = await fetch(url);
-    if (!res.ok) return '';
-    const data = await res.json();
-    let rom = '';
-    if (data && Array.isArray(data[0])) {
-      const parts = [];
-      for (const row of data[0]) {
-        if (Array.isArray(row) && typeof row[3] === 'string' && row[3].trim()) {
-          parts.push(row[3].trim());
+    return await promise;
+  } finally {
+    inflightRomPromises.delete(cacheKey);
+  }
+}
+
+export function getCachedJapaneseHiragana(text) {
+  const trimmed = String(text || '').trim();
+  if (!trimmed) return '';
+  // Auto-Hiragana is only for words containing Kanji (skip pure Hiragana/Katakana)
+  if (!/[\u4E00-\u9FFF\u3400-\u4DBF\u3005]/.test(trimmed)) return '';
+  if (JAPANESE_TTS_NUMERAL_OVERRIDES[trimmed]) return JAPANESE_TTS_NUMERAL_OVERRIDES[trimmed];
+  const store = getJaHiraStore();
+  return store[trimmed] || '';
+}
+
+export async function fetchJapaneseHiragana(text) {
+  const trimmed = String(text || '').trim();
+  if (!trimmed) return '';
+  if (!/[\u4E00-\u9FFF\u3400-\u4DBF\u3005]/.test(trimmed)) return '';
+  if (JAPANESE_TTS_NUMERAL_OVERRIDES[trimmed]) return JAPANESE_TTS_NUMERAL_OVERRIDES[trimmed];
+
+  const store = getJaHiraStore();
+  if (store[trimmed]) return store[trimmed];
+  if (inflightJaHiraPromises.has(trimmed)) return inflightJaHiraPromises.get(trimmed);
+
+  const promise = (async () => {
+    let reading = '';
+    // 1. Jotoba JMdict exact kanji match (most accurate dictionary furigana/kana)
+    try {
+      const res = await fetch('https://jotoba.de/api/search/words', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: trimmed, language: 'English' })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const words = Array.isArray(data?.words) ? data.words : [];
+        const exactMatches = words.filter(w => w?.reading?.kanji === trimmed && w?.reading?.kana);
+        const preferred =
+          exactMatches.find(w => w.common && !isPureKatakana(w.reading.kana)) ||
+          exactMatches.find(w => !isPureKatakana(w.reading.kana)) ||
+          exactMatches.find(w => w.common) ||
+          exactMatches[0];
+        if (preferred?.reading?.kana) {
+          reading = String(preferred.reading.kana).trim();
         }
       }
-      rom = parts.join(' ').replace(/\s{2,}/g, ' ').trim();
+    } catch (e) {}
+
+    // 2. Fallback for full phrases/sentences not in JMdict: convert Google dt=rm romaji -> hiragana
+    if (!reading) {
+      const rom = await fetchWordRomanisation(trimmed, 'ja');
+      if (rom) {
+        const converted = romajiToHiragana(rom);
+        if (converted && /[\u3040-\u309F]/.test(converted)) {
+          reading = converted;
+        }
+      }
     }
-    if (rom && rom.toLowerCase() !== trimmed.toLowerCase()) {
-      // Lowercase sentence-cased romanisation for clean phonetic hints (e.g. "Jū ichi" -> "jū ichi")
-      rom = rom.toLowerCase();
-      romanisationCache.set(cacheKey, rom);
-      return rom;
+
+    if (reading && reading !== trimmed) {
+      store[trimmed] = reading;
+      savePersistentCache(JA_HIRA_STORAGE_KEY, store);
+      return reading;
     }
-  } catch (e) {}
-  return '';
+    return '';
+  })();
+
+  inflightJaHiraPromises.set(trimmed, promise);
+  try {
+    return await promise;
+  } finally {
+    inflightJaHiraPromises.delete(trimmed);
+  }
+}
+
+export function getCachedAutoPronunciation(studyWord, langCode) {
+  const code = String(langCode || '').trim().toLowerCase().split('-')[0];
+  if (!studyWord || !code || code === 'km') return '';
+  if (code === 'ja') {
+    const wantHira = shouldAutoHiraganaJapanese();
+    const wantRom = shouldAutoRomaniseLanguage('ja');
+    if (!wantHira && !wantRom) return '';
+    const parts = [];
+    if (wantHira) {
+      const hira = getCachedJapaneseHiragana(studyWord);
+      if (hira) parts.push(hira);
+    }
+    if (wantRom) {
+      const rom = getCachedWordRomanisation(studyWord, 'ja');
+      if (rom) parts.push(rom);
+    }
+    return parts.join(' · ');
+  }
+  if (!shouldAutoRomaniseLanguage(code)) return '';
+  return getCachedWordRomanisation(studyWord, code);
+}
+
+export async function fetchAutoPronunciation(studyWord, langCode) {
+  const code = String(langCode || '').trim().toLowerCase().split('-')[0];
+  if (!studyWord || !code || code === 'km') return '';
+  if (code === 'ja') {
+    const wantHira = shouldAutoHiraganaJapanese();
+    const wantRom = shouldAutoRomaniseLanguage('ja');
+    if (!wantHira && !wantRom) return '';
+    const [hira, rom] = await Promise.all([
+      wantHira ? fetchJapaneseHiragana(studyWord) : Promise.resolve(''),
+      wantRom ? fetchWordRomanisation(studyWord, 'ja') : Promise.resolve('')
+    ]);
+    return [hira, rom].filter(Boolean).join(' · ');
+  }
+  if (!shouldAutoRomaniseLanguage(code)) return '';
+  return await fetchWordRomanisation(studyWord, code);
 }
 
 let activeTtsAudio = null;

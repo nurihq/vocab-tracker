@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261227_auto_rom_all_langs';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261227_auto_rom_all_langs';
-import { Api, getLocalStore, speakText, shouldColorJapanese } from '../api.js?v=20261227_auto_rom_all_langs';
-import { trackEvent } from '../analytics.js?v=20261227_auto_rom_all_langs';
-import { navigate } from '../app.js?v=20261227_auto_rom_all_langs';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261227_auto_rom_all_langs';
-import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20261227_auto_rom_all_langs';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261227_ja_auto_hiragana_romaji';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261227_ja_auto_hiragana_romaji';
+import { Api, getLocalStore, speakText, shouldColorJapanese, hasAnyAutoPronunciationEnabled, getCachedAutoPronunciation, fetchAutoPronunciation } from '../api.js?v=20261227_ja_auto_hiragana_romaji';
+import { trackEvent } from '../analytics.js?v=20261227_ja_auto_hiragana_romaji';
+import { navigate } from '../app.js?v=20261227_ja_auto_hiragana_romaji';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261227_ja_auto_hiragana_romaji';
+import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20261227_ja_auto_hiragana_romaji';
 
 export function renderFlashcardsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -371,7 +371,12 @@ export function renderFlashcardsScreen(container, params = {}) {
       `;
     };
 
-    const studyPronHtml = formatStudyPronunciationHtml(currentWord.pronunciation, currentWord.studyWord, langCode);
+    const manualPronHtml = formatStudyPronunciationHtml(currentWord.pronunciation, currentWord.studyWord, langCode);
+    const cachedAutoPron = (!manualPronHtml && langCode !== 'km' && hasAnyAutoPronunciationEnabled(langCode))
+      ? getCachedAutoPronunciation(currentWord.studyWord, langCode)
+      : '';
+    const studyPronHtml = manualPronHtml || (cachedAutoPron ? escapeHtml(cachedAutoPron) : '');
+    const needsAutoPronSlot = !manualPronHtml && langCode !== 'km' && hasAnyAutoPronunciationEnabled(langCode);
     const hasSpeakableStudyWord = Boolean((currentWord.studyWord || '').trim());
     const speakerOutlineSvg = `
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events: none;">
@@ -429,7 +434,7 @@ export function renderFlashcardsScreen(container, params = {}) {
               <div class="card-text-main" id="front-card-text" data-study-text="${escapeHtml(isStudyFront ? currentWord.studyWord : initialBaseMeaning)}" ${isStudyFront ? '' : 'data-card-base-text="true"'}>${frontWord}</div>
               ${isStudyFront ? `
                 <div class="card-pronunciation-sub front-hint">
-                  ${frontPronunciation ? `<div class="flashcard-hint-pron">${frontPronunciation}</div>` : ''}
+                  ${(frontPronunciation || needsAutoPronSlot) ? `<div class="flashcard-hint-pron" data-card-auto-pron="true" ${frontPronunciation ? '' : 'style="display: none;"'}>${frontPronunciation}</div>` : ''}
                   ${renderKhmerHintDetails(true)}
                 </div>
               ` : (hasKhmerScript ? `
@@ -457,7 +462,7 @@ export function renderFlashcardsScreen(container, params = {}) {
               <div class="card-text-main" id="back-card-text" data-study-text="${escapeHtml(!isStudyFront ? currentWord.studyWord : initialBaseMeaning)}" ${!isStudyFront ? '' : 'data-card-base-text="true"'}>${backWord}</div>
               ${!isStudyFront ? `
                 <div class="card-pronunciation-sub">
-                  ${backPronunciation ? `<div class="flashcard-hint-pron">${backPronunciation}</div>` : ''}
+                  ${(backPronunciation || needsAutoPronSlot) ? `<div class="flashcard-hint-pron" data-card-auto-pron="true" ${backPronunciation ? '' : 'style="display: none;"'}>${backPronunciation}</div>` : ''}
                   ${renderKhmerHintDetails(false)}
                 </div>
               ` : (backPronunciation ? `
@@ -529,6 +534,19 @@ export function renderFlashcardsScreen(container, params = {}) {
         }
       }
     });
+
+    if (needsAutoPronSlot && currentWord.studyWord) {
+      const targetWordId = currentWord.wordId;
+      fetchAutoPronunciation(currentWord.studyWord, langCode).then((autoText) => {
+        if (!isStillMounted() || !autoText) return;
+        if (words[currentIndex]?.wordId !== targetWordId) return;
+        const pronEl = container.querySelector('[data-card-auto-pron="true"]');
+        if (pronEl) {
+          pronEl.textContent = autoText;
+          pronEl.style.display = '';
+        }
+      }).catch(() => {});
+    }
 
     // Move Word Event Listener
     const moveSelect = container.querySelector('#flashcard-move-select');

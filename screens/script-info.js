@@ -1,18 +1,18 @@
-import { autoTranslateUi } from '../i18n.js?v=20261227_auto_rom_all_langs';
-import { escapeHtml } from '../languages.js?v=20261227_auto_rom_all_langs';
-import { trackEvent } from '../analytics.js?v=20261227_auto_rom_all_langs';
-import { navigate, navigateBack } from '../app.js?v=20261227_auto_rom_all_langs';
-import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261227_auto_rom_all_langs';
+import { autoTranslateUi } from '../i18n.js?v=20261227_ja_auto_hiragana_romaji';
+import { escapeHtml } from '../languages.js?v=20261227_ja_auto_hiragana_romaji';
+import { trackEvent } from '../analytics.js?v=20261227_ja_auto_hiragana_romaji';
+import { navigate, navigateBack } from '../app.js?v=20261227_ja_auto_hiragana_romaji';
+import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261227_ja_auto_hiragana_romaji';
 const SCRIPT_INFO_DATA_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261227_auto_rom_all_langs'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261227_auto_rom_all_langs'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261227_auto_rom_all_langs'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261227_auto_rom_all_langs'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261227_auto_rom_all_langs'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261227_auto_rom_all_langs'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261227_auto_rom_all_langs'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261227_auto_rom_all_langs'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261227_auto_rom_all_langs')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261227_ja_auto_hiragana_romaji'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261227_ja_auto_hiragana_romaji'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261227_ja_auto_hiragana_romaji'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261227_ja_auto_hiragana_romaji'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261227_ja_auto_hiragana_romaji'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261227_ja_auto_hiragana_romaji'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261227_ja_auto_hiragana_romaji'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261227_ja_auto_hiragana_romaji'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261227_ja_auto_hiragana_romaji')
 };
 const loadedScriptInfoData = new Map();
 
