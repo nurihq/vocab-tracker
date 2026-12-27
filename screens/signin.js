@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261227_fix_auto_pron_tdz';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_fix_auto_pron_tdz';
-import { Auth, Api } from '../api.js?v=20261227_fix_auto_pron_tdz';
-import { trackEvent } from '../analytics.js?v=20261227_fix_auto_pron_tdz';
-import { navigate } from '../app.js?v=20261227_fix_auto_pron_tdz';
+import { CONFIG } from '../config.js?v=20261227_filter_saved_ja_pron';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_filter_saved_ja_pron';
+import { Auth, Api } from '../api.js?v=20261227_filter_saved_ja_pron';
+import { trackEvent } from '../analytics.js?v=20261227_filter_saved_ja_pron';
+import { navigate } from '../app.js?v=20261227_filter_saved_ja_pron';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();

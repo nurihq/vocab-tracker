@@ -1,8 +1,8 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261227_fix_auto_pron_tdz';
-import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldColorJapanese, shouldAutoRomaniseKhmer, shouldAutoRomaniseLanguage, getLanguageAutoRomanisationPref, setLanguageAutoRomanisationPref, shouldAutoHiraganaJapanese, setJapaneseAutoHiraganaPref, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261227_fix_auto_pron_tdz';
-import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261227_fix_auto_pron_tdz';
-import { formatJapaneseStudyTextHtml } from '../components/japanese-word-modal.js?v=20261227_fix_auto_pron_tdz';
-import { trackEvent } from '../analytics.js?v=20261227_fix_auto_pron_tdz';
+import { t, autoTranslateUi } from '../i18n.js?v=20261227_filter_saved_ja_pron';
+import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldColorJapanese, shouldAutoRomaniseKhmer, shouldAutoRomaniseLanguage, getLanguageAutoRomanisationPref, setLanguageAutoRomanisationPref, shouldAutoHiraganaJapanese, setJapaneseAutoHiraganaPref, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261227_filter_saved_ja_pron';
+import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261227_filter_saved_ja_pron';
+import { formatJapaneseStudyTextHtml } from '../components/japanese-word-modal.js?v=20261227_filter_saved_ja_pron';
+import { trackEvent } from '../analytics.js?v=20261227_filter_saved_ja_pron';
 
 function escapeHtml(str) {
   return String(str || '')

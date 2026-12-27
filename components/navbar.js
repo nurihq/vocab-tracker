@@ -1,8 +1,8 @@
-import { LANGUAGES } from '../languages.js?v=20261227_fix_auto_pron_tdz';
-import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_fix_auto_pron_tdz';
-import { Auth, Api } from '../api.js?v=20261227_fix_auto_pron_tdz';
-import { trackEvent } from '../analytics.js?v=20261227_fix_auto_pron_tdz';
-import { navigate, navigateBack } from '../app.js?v=20261227_fix_auto_pron_tdz';
+import { LANGUAGES } from '../languages.js?v=20261227_filter_saved_ja_pron';
+import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_filter_saved_ja_pron';
+import { Auth, Api } from '../api.js?v=20261227_filter_saved_ja_pron';
+import { trackEvent } from '../analytics.js?v=20261227_filter_saved_ja_pron';
+import { navigate, navigateBack } from '../app.js?v=20261227_filter_saved_ja_pron';
 
 export class Navbar {
   constructor(onBaseLangChange, onThemeChange, onSignOut) {

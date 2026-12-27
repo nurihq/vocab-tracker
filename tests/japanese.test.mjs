@@ -26,11 +26,11 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261227_fix_auto_pron_tdz');
-const { Navbar } = await import('../components/navbar.js?v=20261227_fix_auto_pron_tdz');
-const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261227_fix_auto_pron_tdz');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261227_fix_auto_pron_tdz');
-const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261227_fix_auto_pron_tdz');
+const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261227_filter_saved_ja_pron');
+const { Navbar } = await import('../components/navbar.js?v=20261227_filter_saved_ja_pron');
+const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261227_filter_saved_ja_pron');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261227_filter_saved_ja_pron');
+const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261227_filter_saved_ja_pron');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -360,7 +360,7 @@ test('12. Extended Jinmeiyo and Hyogai collections cover 6,973 kanji and resolve
 });
 
 test('13. Japanese translation candidates are identical for mobile "Eleven" vs web "eleven" and filter out numerals/katakana loans', async () => {
-  const { getTranslationCandidates } = await import('../api.js?v=20261227_fix_auto_pron_tdz');
+  const { getTranslationCandidates } = await import('../api.js?v=20261227_filter_saved_ja_pron');
   const origFetch = globalThis.fetch;
 
   const queriesSeen = [];
@@ -426,7 +426,7 @@ test('13. Japanese translation candidates are identical for mobile "Eleven" vs w
 });
 
 test('14. normalizeJapaneseSpeechText maps mispronounced standalone numeral kanji to standard hiragana readings', async () => {
-  const { normalizeJapaneseSpeechText } = await import('../api.js?v=20261227_fix_auto_pron_tdz');
+  const { normalizeJapaneseSpeechText } = await import('../api.js?v=20261227_filter_saved_ja_pron');
   assert.equal(normalizeJapaneseSpeechText('八'), 'はち');
   assert.equal(normalizeJapaneseSpeechText('三'), 'さん');
   assert.equal(normalizeJapaneseSpeechText('四'), 'よん');
@@ -448,7 +448,7 @@ test('15. Per-language Auto Romanisation works for Japanese and all languages an
     getLanguageAutoRomanisationPref,
     updateAppSettings,
     fetchWordRomanisation
-  } = await import('../api.js?v=20261227_fix_auto_pron_tdz');
+  } = await import('../api.js?v=20261227_filter_saved_ja_pron');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -499,7 +499,7 @@ test('16. Japanese Auto Hiragana and Auto Romanisation work independently and to
     romajiToHiragana,
     fetchJapaneseHiragana,
     fetchAutoPronunciation
-  } = await import('../api.js?v=20261227_fix_auto_pron_tdz');
+  } = await import('../api.js?v=20261227_filter_saved_ja_pron');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -559,9 +559,45 @@ test('16. Japanese Auto Hiragana and Auto Romanisation work independently and to
   }
 });
 
+test('18. filterJapaneseWordListPronunciation hides romaji/hiragana on saved words when disabled', async () => {
+  const { filterJapaneseWordListPronunciation, getWordListPronunciationDisplay, setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_filter_saved_ja_pron');
+  if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
+  ls.clear();
+
+  // Saved "きる (kiru)" and "あるく(aruku)"
+  assert.equal(filterJapaneseWordListPronunciation('きる (kiru)', true, true).text, 'きる (kiru)');
+  assert.equal(filterJapaneseWordListPronunciation('きる (kiru)', true, false).text, 'きる');
+  assert.equal(filterJapaneseWordListPronunciation('あるく(aruku)', true, false).text, 'あるく');
+  assert.equal(filterJapaneseWordListPronunciation('うんどう (undō)', true, false).text, 'うんどう');
+  assert.equal(filterJapaneseWordListPronunciation('きる (kiru)', false, true).text, '(kiru)');
+  assert.equal(filterJapaneseWordListPronunciation('あるく(aruku)', false, true).text, '(aruku)');
+  assert.equal(filterJapaneseWordListPronunciation('きる (kiru)', false, false).text, '');
+
+  // Saved pure romaji like "jūroku"
+  assert.equal(filterJapaneseWordListPronunciation('jūroku', false, false).text, '');
+  assert.equal(filterJapaneseWordListPronunciation('jūroku', false, true).text, '(jūroku)');
+  const onlyHira = filterJapaneseWordListPronunciation('jūroku', true, false);
+  assert.equal(onlyHira.text, '');
+  assert.equal(onlyHira.needsAutoHira, true);
+  assert.equal(onlyHira.savedRom, '');
+
+  // Word list display hides romaji when Auto Romanisation is turned OFF
+  setJapaneseAutoHiraganaPref(true);
+  setLanguageAutoRomanisationPref('ja', false);
+  assert.equal(getWordListPronunciationDisplay('食べる' ? 'たべる (taberu)' : '', '食べる', 'ja').text, 'たべる');
+  assert.equal(getWordListPronunciationDisplay('jūroku', '十六', 'ja').needsHydrate, true);
+  assert.equal(getWordListPronunciationDisplay('jūroku', '十六', 'ja').text, '');
+
+  // Turning BOTH off hides saved pronunciation completely on word list
+  setJapaneseAutoHiraganaPref(false);
+  assert.equal(getWordListPronunciationDisplay('たべる (taberu)', '食べる', 'ja').text, '');
+  assert.equal(getWordListPronunciationDisplay('jūroku', '十六', 'ja').text, '');
+  ls.clear();
+});
+
 test('17. renderDeckWordsScreen renders without TDZ crash when Japanese Auto Hiragana/Romanisation are enabled and hydrates readings', async () => {
-  const { setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_fix_auto_pron_tdz');
-  const { renderDeckWordsScreen } = await import('../screens/deck-words.js?v=20261227_fix_auto_pron_tdz');
+  const { setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_filter_saved_ja_pron');
+  const { renderDeckWordsScreen } = await import('../screens/deck-words.js?v=20261227_filter_saved_ja_pron');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
   ls.set('vocab_tracker_local_data', JSON.stringify({
@@ -612,4 +648,40 @@ test('17. renderDeckWordsScreen renders without TDZ crash when Japanese Auto Hir
     globalThis.fetch = origFetch;
     ls.clear();
   }
+});
+
+test('18. filterJapaneseWordListPronunciation hides romaji/hiragana on saved words when disabled', async () => {
+  const { filterJapaneseWordListPronunciation, getWordListPronunciationDisplay, setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_filter_saved_ja_pron');
+  if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
+  ls.clear();
+
+  // Saved "きる (kiru)" and "あるく(aruku)"
+  assert.equal(filterJapaneseWordListPronunciation('きる (kiru)', true, true).text, 'きる (kiru)');
+  assert.equal(filterJapaneseWordListPronunciation('きる (kiru)', true, false).text, 'きる');
+  assert.equal(filterJapaneseWordListPronunciation('あるく(aruku)', true, false).text, 'あるく');
+  assert.equal(filterJapaneseWordListPronunciation('うんどう (undō)', true, false).text, 'うんどう');
+  assert.equal(filterJapaneseWordListPronunciation('きる (kiru)', false, true).text, '(kiru)');
+  assert.equal(filterJapaneseWordListPronunciation('あるく(aruku)', false, true).text, '(aruku)');
+  assert.equal(filterJapaneseWordListPronunciation('きる (kiru)', false, false).text, '');
+
+  // Saved pure romaji like "jūroku"
+  assert.equal(filterJapaneseWordListPronunciation('jūroku', false, false).text, '');
+  assert.equal(filterJapaneseWordListPronunciation('jūroku', false, true).text, '(jūroku)');
+  const onlyHira = filterJapaneseWordListPronunciation('jūroku', true, false);
+  assert.equal(onlyHira.text, '');
+  assert.equal(onlyHira.needsAutoHira, true);
+  assert.equal(onlyHira.savedRom, '');
+
+  // Word list display hides romaji when Auto Romanisation is turned OFF
+  setJapaneseAutoHiraganaPref(true);
+  setLanguageAutoRomanisationPref('ja', false);
+  assert.equal(getWordListPronunciationDisplay('食べる' ? 'たべる (taberu)' : '', '食べる', 'ja').text, 'たべる');
+  assert.equal(getWordListPronunciationDisplay('jūroku', '十六', 'ja').needsHydrate, true);
+  assert.equal(getWordListPronunciationDisplay('jūroku', '十六', 'ja').text, '');
+
+  // Turning BOTH off hides saved pronunciation completely on word list
+  setJapaneseAutoHiraganaPref(false);
+  assert.equal(getWordListPronunciationDisplay('たべる (taberu)', '食べる', 'ja').text, '');
+  assert.equal(getWordListPronunciationDisplay('jūroku', '十六', 'ja').text, '');
+  ls.clear();
 });

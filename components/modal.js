@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261227_fix_auto_pron_tdz';
+import { t } from '../i18n.js?v=20261227_filter_saved_ja_pron';
 
 export const Modal = {
   activeOverlay: null,

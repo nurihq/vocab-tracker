@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261227_fix_auto_pron_tdz';
-import { getI18nBaseLang } from './i18n.js?v=20261227_fix_auto_pron_tdz';
+import { CONFIG } from './config.js?v=20261227_filter_saved_ja_pron';
+import { getI18nBaseLang } from './i18n.js?v=20261227_filter_saved_ja_pron';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -1191,6 +1191,112 @@ function formatJapaneseAutoPronunciation(hira, rom) {
   if (hira) return hira;
   if (rom) return `(${rom})`;
   return '';
+}
+
+const LATIN_ONLY_PRON_RE = /^[A-Za-zÀ-ÖØ-öø-ÿāīūēōĀĪŪĒŌ\s()[\]'"’.,:;\/\-!?0-9·]+$/;
+const PAREN_ROM_RE = /\s*\(([A-Za-zÀ-ÖØ-öø-ÿāīūēōĀĪŪĒŌ\s'’.,\/\-]+)\)/g;
+const KANA_RUN_RE = /[\u3040-\u309F\u30A0-\u30FF\u30FC]+/g;
+
+// Filter a saved Japanese pronunciation string (e.g. "きる (kiru)", "あるく(aruku)", "jūroku")
+// for display on the word list according to the user's Auto Hiragana & Auto Romanisation toggles.
+// Returns { text, needsAutoHira, savedRom } so pure-romaji saved entries (like "jūroku") can still
+// hydrate auto-hiragana when Auto Hiragana is ON.
+export function filterJapaneseWordListPronunciation(rawPron, wantHira, wantRom) {
+  const s = String(rawPron || '').trim();
+  if (!s) {
+    return { text: '', needsAutoHira: false, savedRom: '' };
+  }
+
+  const hasKana = /[\u3040-\u309F\u30A0-\u30FF]/.test(s);
+  const isPureLatinRom = !hasKana && LATIN_ONLY_PRON_RE.test(s);
+
+  // Saved value is pure romaji (e.g. "jūroku" or "(jūroku)")
+  if (isPureLatinRom) {
+    const cleanRom = s.replace(/^\((.+)\)$/, '$1').trim();
+    if (!wantHira && !wantRom) return { text: '', needsAutoHira: false, savedRom: '' };
+    if (!wantHira && wantRom) return { text: `(${cleanRom})`, needsAutoHira: false, savedRom: cleanRom };
+    // wantHira is true: let caller prepend cached/fetched auto-hiragana
+    return {
+      text: wantRom ? `(${cleanRom})` : '',
+      needsAutoHira: true,
+      savedRom: wantRom ? cleanRom : ''
+    };
+  }
+
+  // Saved value contains kana (e.g. "きる (kiru)", "あるく(aruku)", "なな (nana) or しち (shichi) - ...")
+  if (wantHira && wantRom) {
+    return { text: s, needsAutoHira: false, savedRom: '' };
+  }
+
+  if (wantHira && !wantRom) {
+    // Strip parenthesized romaji segments like " (kiru)" / "(aruku)"
+    const stripped = s
+      .replace(PAREN_ROM_RE, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    return { text: stripped, needsAutoHira: false, savedRom: '' };
+  }
+
+  if (!wantHira && wantRom) {
+    // Strip kana runs, keep parenthesized romaji and any extra notes cleanly
+    const stripped = s
+      .replace(KANA_RUN_RE, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    return { text: stripped, needsAutoHira: false, savedRom: '' };
+  }
+
+  // Both Auto Hiragana and Auto Romanisation are OFF -> hide saved hiragana/romaji pronunciation on word list
+  return { text: '', needsAutoHira: false, savedRom: '' };
+}
+
+export function getWordListPronunciationDisplay(rawPron, studyWord, langCode) {
+  const code = String(langCode || '').trim().toLowerCase().split('-')[0];
+  const saved = String(rawPron || '').trim();
+
+  if (code === 'ja') {
+    const wantHira = shouldAutoHiraganaJapanese();
+    const wantRom = shouldAutoRomaniseLanguage('ja');
+    if (!saved) {
+      return {
+        text: getCachedAutoPronunciation(studyWord, 'ja'),
+        needsHydrate: Boolean((wantHira || wantRom) && String(studyWord || '').trim()),
+        savedRom: ''
+      };
+    }
+    const filtered = filterJapaneseWordListPronunciation(saved, wantHira, wantRom);
+    if (filtered.needsAutoHira) {
+      const cachedHira = getCachedJapaneseHiragana(studyWord);
+      const combined = formatJapaneseAutoPronunciation(cachedHira, filtered.savedRom);
+      return {
+        text: combined,
+        needsHydrate: !cachedHira && Boolean(String(studyWord || '').trim()),
+        savedRom: filtered.savedRom
+      };
+    }
+    return { text: filtered.text, needsHydrate: false, savedRom: '' };
+  }
+
+  if (code === 'km') {
+    return { text: '', needsHydrate: false, savedRom: '' };
+  }
+
+  // Other non-Latin languages: respect per-language Auto Romanisation toggle on word list
+  const wantRom = shouldAutoRomaniseLanguage(code);
+  if (!wantRom) {
+    if (saved && LATIN_ONLY_PRON_RE.test(saved)) {
+      return { text: '', needsHydrate: false, savedRom: '' };
+    }
+    return { text: saved, needsHydrate: false, savedRom: '' };
+  }
+  if (saved) {
+    return { text: saved, needsHydrate: false, savedRom: '' };
+  }
+  return {
+    text: getCachedAutoPronunciation(studyWord, code),
+    needsHydrate: Boolean(String(studyWord || '').trim()),
+    savedRom: ''
+  };
 }
 
 export function getCachedAutoPronunciation(studyWord, langCode) {

@@ -1,12 +1,12 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261227_fix_auto_pron_tdz';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261227_fix_auto_pron_tdz';
-import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, hasAnyAutoPronunciationEnabled, getCachedAutoPronunciation, fetchAutoPronunciation, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, shouldColorJapanese, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261227_fix_auto_pron_tdz';
-import { Modal } from '../components/modal.js?v=20261227_fix_auto_pron_tdz';
-import { trackEvent } from '../analytics.js?v=20261227_fix_auto_pron_tdz';
-import { navigate } from '../app.js?v=20261227_fix_auto_pron_tdz';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261227_fix_auto_pron_tdz';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261227_fix_auto_pron_tdz';
-import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20261227_fix_auto_pron_tdz';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261227_filter_saved_ja_pron';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261227_filter_saved_ja_pron';
+import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, hasAnyAutoPronunciationEnabled, getWordListPronunciationDisplay, fetchAutoPronunciation, fetchJapaneseHiragana, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, shouldColorJapanese, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261227_filter_saved_ja_pron';
+import { Modal } from '../components/modal.js?v=20261227_filter_saved_ja_pron';
+import { trackEvent } from '../analytics.js?v=20261227_filter_saved_ja_pron';
+import { navigate } from '../app.js?v=20261227_filter_saved_ja_pron';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261227_filter_saved_ja_pron';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261227_filter_saved_ja_pron';
+import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20261227_filter_saved_ja_pron';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -135,11 +135,18 @@ export function renderDeckWordsScreen(container, params = {}) {
   }
   refreshBackground();
 
-  // Dynamically hydrate auto Hiragana / auto Romanisation on existing words with empty pronunciation
+  // Dynamically hydrate auto Hiragana / auto Romanisation on word list rows that need it
   function hydrateAutoPronunciations(targetWords = words) {
     if (langCode === 'km' || !hasAnyAutoPronunciationEnabled(langCode)) return;
     const runId = ++autoPronRunId;
-    const queue = targetWords.filter(w => !(w.pronunciation || '').trim() && (w.studyWord || '').trim());
+    const queue = [];
+    for (const w of targetWords) {
+      if (!(w.studyWord || '').trim()) continue;
+      const disp = getWordListPronunciationDisplay(w.pronunciation, w.studyWord, langCode);
+      if (disp.needsHydrate) {
+        queue.push({ word: w, savedRom: disp.savedRom });
+      }
+    }
     if (queue.length === 0) return;
 
     let cursor = 0;
@@ -147,8 +154,14 @@ export function renderDeckWordsScreen(container, params = {}) {
     const worker = async () => {
       while (cursor < queue.length) {
         if (!isStillMounted() || runId !== autoPronRunId) return;
-        const w = queue[cursor++];
-        const autoText = await fetchAutoPronunciation(w.studyWord, langCode);
+        const { word: w, savedRom } = queue[cursor++];
+        let autoText = '';
+        if (langCode === 'ja' && savedRom) {
+          const hira = await fetchJapaneseHiragana(w.studyWord);
+          autoText = hira ? `${hira} (${savedRom})` : `(${savedRom})`;
+        } else {
+          autoText = await fetchAutoPronunciation(w.studyWord, langCode);
+        }
         if (!isStillMounted() || runId !== autoPronRunId || !autoText) continue;
         const el = container.querySelector(`[data-auto-pron-id="${w.wordId}"]`);
         if (el) {
@@ -315,11 +328,10 @@ export function renderDeckWordsScreen(container, params = {}) {
         <div id="words-list">
           ${filteredWords.map((w, index) => {
             const initialMeaning = getCachedWordMeaning(w.studyWord, w.baseWord, langCode, currentBase);
-            const pronHtml = formatStudyPronunciationHtml(w.pronunciation, w.studyWord, langCode);
-            const autoPronText = (!pronHtml && langCode !== 'km' && hasAnyAutoPronunciationEnabled(langCode))
-              ? getCachedAutoPronunciation(w.studyWord, langCode)
-              : '';
-            const showAutoPronSlot = !pronHtml && langCode !== 'km' && hasAnyAutoPronunciationEnabled(langCode);
+            const isKhmerDeck = langCode === 'km';
+            const khmerPronHtml = isKhmerDeck ? formatStudyPronunciationHtml(w.pronunciation, w.studyWord, langCode) : '';
+            const nonKhmerPron = !isKhmerDeck ? getWordListPronunciationDisplay(w.pronunciation, w.studyWord, langCode) : null;
+            const showNonKhmerSlot = Boolean(nonKhmerPron && (nonKhmerPron.text || nonKhmerPron.needsHydrate));
 
             return `
               <div class="word-row ${canDrag ? 'draggable-row' : ''}" 
@@ -330,10 +342,10 @@ export function renderDeckWordsScreen(container, params = {}) {
                   <div class="word-content edit-word-trigger" data-word-id="${w.wordId}" title="${t('editWord')} (Click to edit)">
                     <div class="word-study-row">
                       <span class="word-study" data-study-text="${escapeHtml(w.studyWord)}">${(langCode === 'ja' || hasJapaneseScript(w.studyWord)) ? formatJapaneseStudyTextHtml(w.studyWord, shouldColorJapanese()) : formatStudyTextHtml(w.studyWord)}</span>
-                      ${pronHtml
-                        ? `<span class="word-pronunciation">${pronHtml}</span>`
-                        : (showAutoPronSlot
-                            ? `<span class="word-pronunciation" data-auto-pron-id="${w.wordId}" ${autoPronText ? '' : 'style="display: none;"'}>${escapeHtml(autoPronText)}</span>`
+                      ${isKhmerDeck
+                        ? (khmerPronHtml ? `<span class="word-pronunciation">${khmerPronHtml}</span>` : '')
+                        : (showNonKhmerSlot
+                            ? `<span class="word-pronunciation" data-auto-pron-id="${w.wordId}" ${nonKhmerPron.text ? '' : 'style="display: none;"'}>${escapeHtml(nonKhmerPron.text)}</span>`
                             : '')}
                     </div>
                     <div class="word-base" data-word-base-id="${w.wordId}">${initialMeaning}</div>
