@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261227_ja_auto_hiragana_romaji';
+import { t } from '../i18n.js?v=20261227_wordlist_auto_pron';
 
 export const Modal = {
   activeOverlay: null,

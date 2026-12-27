@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_ja_auto_hiragana_romaji';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261227_ja_auto_hiragana_romaji';
-import { Api, getLocalStore } from '../api.js?v=20261227_ja_auto_hiragana_romaji';
-import { Modal } from '../components/modal.js?v=20261227_ja_auto_hiragana_romaji';
-import { trackEvent } from '../analytics.js?v=20261227_ja_auto_hiragana_romaji';
-import { navigate } from '../app.js?v=20261227_ja_auto_hiragana_romaji';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261227_ja_auto_hiragana_romaji';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_wordlist_auto_pron';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261227_wordlist_auto_pron';
+import { Api, getLocalStore } from '../api.js?v=20261227_wordlist_auto_pron';
+import { Modal } from '../components/modal.js?v=20261227_wordlist_auto_pron';
+import { trackEvent } from '../analytics.js?v=20261227_wordlist_auto_pron';
+import { navigate } from '../app.js?v=20261227_wordlist_auto_pron';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261227_wordlist_auto_pron';
 
 export function renderDecksScreen(container, params = {}) {
   const langCode = params.code || 'ja';

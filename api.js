@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261227_ja_auto_hiragana_romaji';
-import { getI18nBaseLang } from './i18n.js?v=20261227_ja_auto_hiragana_romaji';
+import { CONFIG } from './config.js?v=20261227_wordlist_auto_pron';
+import { getI18nBaseLang } from './i18n.js?v=20261227_wordlist_auto_pron';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -1186,6 +1186,13 @@ export async function fetchJapaneseHiragana(text) {
   }
 }
 
+function formatJapaneseAutoPronunciation(hira, rom) {
+  if (hira && rom) return `${hira} (${rom})`;
+  if (hira) return hira;
+  if (rom) return `(${rom})`;
+  return '';
+}
+
 export function getCachedAutoPronunciation(studyWord, langCode) {
   const code = String(langCode || '').trim().toLowerCase().split('-')[0];
   if (!studyWord || !code || code === 'km') return '';
@@ -1193,16 +1200,9 @@ export function getCachedAutoPronunciation(studyWord, langCode) {
     const wantHira = shouldAutoHiraganaJapanese();
     const wantRom = shouldAutoRomaniseLanguage('ja');
     if (!wantHira && !wantRom) return '';
-    const parts = [];
-    if (wantHira) {
-      const hira = getCachedJapaneseHiragana(studyWord);
-      if (hira) parts.push(hira);
-    }
-    if (wantRom) {
-      const rom = getCachedWordRomanisation(studyWord, 'ja');
-      if (rom) parts.push(rom);
-    }
-    return parts.join(' · ');
+    const hira = wantHira ? getCachedJapaneseHiragana(studyWord) : '';
+    const rom = wantRom ? getCachedWordRomanisation(studyWord, 'ja') : '';
+    return formatJapaneseAutoPronunciation(hira, rom);
   }
   if (!shouldAutoRomaniseLanguage(code)) return '';
   return getCachedWordRomanisation(studyWord, code);
@@ -1219,7 +1219,7 @@ export async function fetchAutoPronunciation(studyWord, langCode) {
       wantHira ? fetchJapaneseHiragana(studyWord) : Promise.resolve(''),
       wantRom ? fetchWordRomanisation(studyWord, 'ja') : Promise.resolve('')
     ]);
-    return [hira, rom].filter(Boolean).join(' · ');
+    return formatJapaneseAutoPronunciation(hira, rom);
   }
   if (!shouldAutoRomaniseLanguage(code)) return '';
   return await fetchWordRomanisation(studyWord, code);

@@ -1,8 +1,8 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261227_ja_auto_hiragana_romaji';
-import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldColorJapanese, shouldAutoRomaniseKhmer, shouldAutoRomaniseLanguage, getLanguageAutoRomanisationPref, setLanguageAutoRomanisationPref, shouldAutoHiraganaJapanese, setJapaneseAutoHiraganaPref, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261227_ja_auto_hiragana_romaji';
-import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261227_ja_auto_hiragana_romaji';
-import { formatJapaneseStudyTextHtml } from '../components/japanese-word-modal.js?v=20261227_ja_auto_hiragana_romaji';
-import { trackEvent } from '../analytics.js?v=20261227_ja_auto_hiragana_romaji';
+import { t, autoTranslateUi } from '../i18n.js?v=20261227_wordlist_auto_pron';
+import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldColorJapanese, shouldAutoRomaniseKhmer, shouldAutoRomaniseLanguage, getLanguageAutoRomanisationPref, setLanguageAutoRomanisationPref, shouldAutoHiraganaJapanese, setJapaneseAutoHiraganaPref, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261227_wordlist_auto_pron';
+import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261227_wordlist_auto_pron';
+import { formatJapaneseStudyTextHtml } from '../components/japanese-word-modal.js?v=20261227_wordlist_auto_pron';
+import { trackEvent } from '../analytics.js?v=20261227_wordlist_auto_pron';
 
 function escapeHtml(str) {
   return String(str || '')
@@ -278,7 +278,7 @@ export function renderSettingsScreen(container) {
               <div class="settings-row-compact">
                 <div class="settings-row-title-wrap">
                   <span class="settings-row-name">Auto Hiragana</span>
-                  ${renderInfoTooltip('Automatically show hiragana readings on Japanese kanji words in your decks, flashcards, and when adding words (e.g. 十一 → じゅういち, 食べる → たべる).')}
+                  ${renderInfoTooltip('Show hiragana readings on Japanese kanji words in your word list (e.g. 十一 → じゅういち, 食べる → たべる).')}
                 </div>
                 <label class="toggle-switch" title="Toggle automatic Japanese Hiragana readings">
                   <input type="checkbox" id="toggle-ja-auto-hiragana" ${jaAutoHiraganaEnabled ? 'checked' : ''} />
@@ -290,7 +290,7 @@ export function renderSettingsScreen(container) {
               <div class="settings-row-compact">
                 <div class="settings-row-title-wrap">
                   <span class="settings-row-name">Auto Romanisation</span>
-                  ${renderInfoTooltip('Automatically show romaji pronunciation hints on Japanese words in your decks, flashcards, and when adding words (e.g. 十一 → jū ichi, 食べる → taberu).')}
+                  ${renderInfoTooltip('Show romaji in brackets on Japanese words in your word list (e.g. 食べる → たべる (taberu)).')}
                   ${autoRomOverride !== 'inherit' ? `
                     <span class="settings-override-badge-pill ${autoRomOverride === 'force_on' ? 'is-active' : ''}">
                       ${autoRomOverride === 'force_on' ? 'Forced ON Globally' : 'Forced OFF Globally'}
@@ -333,7 +333,9 @@ export function renderSettingsScreen(container) {
                   { kanji: '食べる', hira: 'たべる', rom: 'taberu', en: 'To eat' },
                   { kanji: '果物', hira: 'くだもの', rom: 'kudamono', en: 'Fruit' }
                 ].map(ex => {
-                  const hint = [jaAutoHiraganaEnabled ? ex.hira : '', effectiveJaAutoRom ? ex.rom : ''].filter(Boolean).join(' · ');
+                  const h = jaAutoHiraganaEnabled ? ex.hira : '';
+                  const r = effectiveJaAutoRom ? ex.rom : '';
+                  const hint = h && r ? `${h} (${r})` : h ? h : r ? `(${r})` : '';
                   return `
                     <div class="settings-preview-item">
                       <div class="settings-preview-khmer">${formatJapaneseStudyTextHtml(ex.kanji, effectiveJaColor)}</div>
@@ -358,7 +360,7 @@ export function renderSettingsScreen(container) {
               <div class="settings-row-compact">
                 <div class="settings-row-title-wrap">
                   <span class="settings-row-name">Auto Romanisation</span>
-                  ${renderInfoTooltip(`Automatically generate romanisation / transliteration hints when adding or editing ${selectedLang.name} words.`)}
+                  ${renderInfoTooltip(`Show romanisation / transliteration hints on ${selectedLang.name} words in your word list.`)}
                   ${autoRomOverride !== 'inherit' ? `
                     <span class="settings-override-badge-pill ${autoRomOverride === 'force_on' ? 'is-active' : ''}">
                       ${autoRomOverride === 'force_on' ? 'Forced ON Globally' : 'Forced OFF Globally'}

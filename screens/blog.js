@@ -1,6 +1,6 @@
-import { Auth } from '../api.js?v=20261227_ja_auto_hiragana_romaji';
-import { trackEvent } from '../analytics.js?v=20261227_ja_auto_hiragana_romaji';
-import { navigate } from '../app.js?v=20261227_ja_auto_hiragana_romaji';
+import { Auth } from '../api.js?v=20261227_wordlist_auto_pron';
+import { trackEvent } from '../analytics.js?v=20261227_wordlist_auto_pron';
+import { navigate } from '../app.js?v=20261227_wordlist_auto_pron';
 
 export const BLOG_POSTS = [
   {
@@ -149,7 +149,7 @@ function renderHowItWorksPost(container) {
             Hit <strong>Practice</strong> to draw each character stroke by stroke. Numbered circles and directional arrows show where each stroke begins and which way to draw, while section progress bars track what you have learned across the entire script.
           </p>
           <figure class="blog-figure">
-            <img src="/assets/blog/khmer-stroke-practice.jpg?v=20261227_ja_auto_hiragana_romaji" alt="Khmer stroke order practice screen showing completed strokes in green, active stroke 3 guide, and section progress bars" loading="lazy" />
+            <img src="/assets/blog/khmer-stroke-practice.jpg?v=20261227_wordlist_auto_pron" alt="Khmer stroke order practice screen showing completed strokes in green, active stroke 3 guide, and section progress bars" loading="lazy" />
             <figcaption>Interactive stroke-order practice with numbered guides, directional arrows, and live progress tracking.</figcaption>
           </figure>
         </section>

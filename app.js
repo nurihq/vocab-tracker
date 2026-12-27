@@ -1,25 +1,25 @@
-import { Navbar } from './components/navbar.js?v=20261227_ja_auto_hiragana_romaji';
-import { Modal } from './components/modal.js?v=20261227_ja_auto_hiragana_romaji';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261227_ja_auto_hiragana_romaji';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261227_ja_auto_hiragana_romaji';
-import { setI18nBaseLang } from './i18n.js?v=20261227_ja_auto_hiragana_romaji';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261227_ja_auto_hiragana_romaji';
-import { trackPageView, trackEvent } from './analytics.js?v=20261227_ja_auto_hiragana_romaji';
+import { Navbar } from './components/navbar.js?v=20261227_wordlist_auto_pron';
+import { Modal } from './components/modal.js?v=20261227_wordlist_auto_pron';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261227_wordlist_auto_pron';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261227_wordlist_auto_pron';
+import { setI18nBaseLang } from './i18n.js?v=20261227_wordlist_auto_pron';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261227_wordlist_auto_pron';
+import { trackPageView, trackEvent } from './analytics.js?v=20261227_wordlist_auto_pron';
 
 const SCREEN_LOADERS = {
-  home: () => import('./screens/home.js?v=20261227_ja_auto_hiragana_romaji'),
-  signin: () => import('./screens/signin.js?v=20261227_ja_auto_hiragana_romaji'),
-  studyLanguages: () => import('./screens/study-languages.js?v=20261227_ja_auto_hiragana_romaji'),
-  decks: () => import('./screens/decks.js?v=20261227_ja_auto_hiragana_romaji'),
-  deckWords: () => import('./screens/deck-words.js?v=20261227_ja_auto_hiragana_romaji'),
-  flashcards: () => import('./screens/flashcards.js?v=20261227_ja_auto_hiragana_romaji'),
-  about: () => import('./screens/about.js?v=20261227_ja_auto_hiragana_romaji'),
-  blog: () => import('./screens/blog.js?v=20261227_ja_auto_hiragana_romaji'),
-  scripts: () => import('./screens/scripts.js?v=20261227_ja_auto_hiragana_romaji'),
-  scriptInfo: () => import('./screens/script-info.js?v=20261227_ja_auto_hiragana_romaji'),
-  scriptPractice: () => import('./screens/script-practice.js?v=20261227_ja_auto_hiragana_romaji'),
-  kanji: () => import('./screens/kanji.js?v=20261227_ja_auto_hiragana_romaji'),
-  settings: () => import('./screens/settings.js?v=20261227_ja_auto_hiragana_romaji')
+  home: () => import('./screens/home.js?v=20261227_wordlist_auto_pron'),
+  signin: () => import('./screens/signin.js?v=20261227_wordlist_auto_pron'),
+  studyLanguages: () => import('./screens/study-languages.js?v=20261227_wordlist_auto_pron'),
+  decks: () => import('./screens/decks.js?v=20261227_wordlist_auto_pron'),
+  deckWords: () => import('./screens/deck-words.js?v=20261227_wordlist_auto_pron'),
+  flashcards: () => import('./screens/flashcards.js?v=20261227_wordlist_auto_pron'),
+  about: () => import('./screens/about.js?v=20261227_wordlist_auto_pron'),
+  blog: () => import('./screens/blog.js?v=20261227_wordlist_auto_pron'),
+  scripts: () => import('./screens/scripts.js?v=20261227_wordlist_auto_pron'),
+  scriptInfo: () => import('./screens/script-info.js?v=20261227_wordlist_auto_pron'),
+  scriptPractice: () => import('./screens/script-practice.js?v=20261227_wordlist_auto_pron'),
+  kanji: () => import('./screens/kanji.js?v=20261227_wordlist_auto_pron'),
+  settings: () => import('./screens/settings.js?v=20261227_wordlist_auto_pron')
 };
 const loadedScreens = new Map();
 const pendingScreens = new Map();

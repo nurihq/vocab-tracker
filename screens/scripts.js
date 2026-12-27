@@ -1,6 +1,6 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_ja_auto_hiragana_romaji';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261227_ja_auto_hiragana_romaji';
-import { trackEvent } from '../analytics.js?v=20261227_ja_auto_hiragana_romaji';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_wordlist_auto_pron';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261227_wordlist_auto_pron';
+import { trackEvent } from '../analytics.js?v=20261227_wordlist_auto_pron';
 
 const SCRIPT_LANGUAGES = [
   { code: 'ja', href: '/scripts/japanese', defaultName: 'Japanese', defaultNative: '日本語', defaultFlag: '🇯🇵' },

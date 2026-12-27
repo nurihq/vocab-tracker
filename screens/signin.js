@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261227_ja_auto_hiragana_romaji';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_ja_auto_hiragana_romaji';
-import { Auth, Api } from '../api.js?v=20261227_ja_auto_hiragana_romaji';
-import { trackEvent } from '../analytics.js?v=20261227_ja_auto_hiragana_romaji';
-import { navigate } from '../app.js?v=20261227_ja_auto_hiragana_romaji';
+import { CONFIG } from '../config.js?v=20261227_wordlist_auto_pron';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_wordlist_auto_pron';
+import { Auth, Api } from '../api.js?v=20261227_wordlist_auto_pron';
+import { trackEvent } from '../analytics.js?v=20261227_wordlist_auto_pron';
+import { navigate } from '../app.js?v=20261227_wordlist_auto_pron';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();
