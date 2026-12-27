@@ -1,12 +1,12 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261227_ja_numeral_hiragana_sync';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261227_ja_numeral_hiragana_sync';
-import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, hasAnyAutoPronunciationEnabled, getWordListPronunciationDisplay, fetchAutoPronunciation, fetchJapaneseHiragana, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, shouldColorJapanese, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261227_ja_numeral_hiragana_sync';
-import { Modal } from '../components/modal.js?v=20261227_ja_numeral_hiragana_sync';
-import { trackEvent } from '../analytics.js?v=20261227_ja_numeral_hiragana_sync';
-import { navigate } from '../app.js?v=20261227_ja_numeral_hiragana_sync';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261227_ja_numeral_hiragana_sync';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261227_ja_numeral_hiragana_sync';
-import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20261227_ja_numeral_hiragana_sync';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261227_separate_readings_notes';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261227_separate_readings_notes';
+import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, hasAnyAutoPronunciationEnabled, getWordListReadingDisplay, fetchWordListReading, getCachedJapaneseHiragana, getCachedWordRomanisation, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, shouldColorJapanese, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261227_separate_readings_notes';
+import { Modal } from '../components/modal.js?v=20261227_separate_readings_notes';
+import { trackEvent } from '../analytics.js?v=20261227_separate_readings_notes';
+import { navigate } from '../app.js?v=20261227_separate_readings_notes';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261227_separate_readings_notes';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261227_separate_readings_notes';
+import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20261227_separate_readings_notes';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -86,7 +86,7 @@ export function renderDeckWordsScreen(container, params = {}) {
     if (!isStillMounted()) return;
     const mySeq = ++refreshSeq;
     try {
-      const oldDataStr = JSON.stringify(words.map(w => ({ id: w.wordId, order: w.order, study: w.studyWord, base: w.baseWord, deck: w.deckId })));
+      const oldDataStr = JSON.stringify(words.map(w => ({ id: w.wordId, order: w.order, study: w.studyWord, base: w.baseWord, deck: w.deckId, pron: w.pronunciation || '', hira: w.hiragana || '', rom: w.romanisation || '' })));
       const oldDeckName = getDeckDisplayName(deckId);
       const oldDecksSig = JSON.stringify(allDecks.map(d => ({ id: d.deckId, name: d.name, icon: d.icon, hidden: d.hidden })));
 
@@ -98,7 +98,7 @@ export function renderDeckWordsScreen(container, params = {}) {
       words = wordsRes.words || [];
       allDecks = decksRes.decks || [];
 
-      const newDataStr = JSON.stringify(words.map(w => ({ id: w.wordId, order: w.order, study: w.studyWord, base: w.baseWord, deck: w.deckId })));
+      const newDataStr = JSON.stringify(words.map(w => ({ id: w.wordId, order: w.order, study: w.studyWord, base: w.baseWord, deck: w.deckId, pron: w.pronunciation || '', hira: w.hiragana || '', rom: w.romanisation || '' })));
       const newDeckName = getDeckDisplayName(deckId);
       const newDecksSig = JSON.stringify(allDecks.map(d => ({ id: d.deckId, name: d.name, icon: d.icon, hidden: d.hidden })));
       if (oldDataStr !== newDataStr || oldDeckName !== newDeckName || oldDecksSig !== newDecksSig) {
@@ -142,9 +142,9 @@ export function renderDeckWordsScreen(container, params = {}) {
     const queue = [];
     for (const w of targetWords) {
       if (!(w.studyWord || '').trim()) continue;
-      const disp = getWordListPronunciationDisplay(w.pronunciation, w.studyWord, langCode);
+      const disp = getWordListReadingDisplay(w, langCode);
       if (disp.needsHydrate) {
-        queue.push({ word: w, savedRom: disp.savedRom });
+        queue.push(w);
       }
     }
     if (queue.length === 0) return;
@@ -154,14 +154,8 @@ export function renderDeckWordsScreen(container, params = {}) {
     const worker = async () => {
       while (cursor < queue.length) {
         if (!isStillMounted() || runId !== autoPronRunId) return;
-        const { word: w, savedRom } = queue[cursor++];
-        let autoText = '';
-        if (langCode === 'ja' && savedRom) {
-          const hira = await fetchJapaneseHiragana(w.studyWord);
-          autoText = hira ? `${hira} (${savedRom})` : `(${savedRom})`;
-        } else {
-          autoText = await fetchAutoPronunciation(w.studyWord, langCode);
-        }
+        const w = queue[cursor++];
+        const autoText = await fetchWordListReading(w, langCode);
         if (!isStillMounted() || runId !== autoPronRunId || !autoText) continue;
         const el = container.querySelector(`[data-auto-pron-id="${w.wordId}"]`);
         if (el) {
@@ -260,9 +254,11 @@ export function renderDeckWordsScreen(container, params = {}) {
       const studyMatch = (w.studyWord || '').toLowerCase().includes(q);
       const baseMatch = (w.baseWord || '').toLowerCase().includes(q);
       const pronMatch = (w.pronunciation || '').toLowerCase().includes(q);
+      const hiraMatch = (w.hiragana || '').toLowerCase().includes(q);
+      const romMatch = (w.romanisation || '').toLowerCase().includes(q);
       const dynamicBase = (getCachedWordMeaning(w.studyWord, w.baseWord, langCode, currentBase) || '').toLowerCase();
       const dynamicMatch = dynamicBase.includes(q);
-      return studyMatch || baseMatch || pronMatch || dynamicMatch;
+      return studyMatch || baseMatch || pronMatch || hiraMatch || romMatch || dynamicMatch;
     }) : words;
 
     const canDrag = !isAllDeck && !q && currentSort === 'custom';
@@ -330,8 +326,9 @@ export function renderDeckWordsScreen(container, params = {}) {
             const initialMeaning = getCachedWordMeaning(w.studyWord, w.baseWord, langCode, currentBase);
             const isKhmerDeck = langCode === 'km';
             const khmerPronHtml = isKhmerDeck ? formatStudyPronunciationHtml(w.pronunciation, w.studyWord, langCode) : '';
-            const nonKhmerPron = !isKhmerDeck ? getWordListPronunciationDisplay(w.pronunciation, w.studyWord, langCode) : null;
-            const showNonKhmerSlot = Boolean(nonKhmerPron && (nonKhmerPron.text || nonKhmerPron.needsHydrate));
+            const nonKhmerReading = !isKhmerDeck ? getWordListReadingDisplay(w, langCode) : null;
+            const showReadingSlot = Boolean(nonKhmerReading && (nonKhmerReading.text || nonKhmerReading.needsHydrate));
+            const personalNote = !isKhmerDeck ? String(w.pronunciation || '').trim() : '';
 
             return `
               <div class="word-row ${canDrag ? 'draggable-row' : ''}" 
@@ -344,11 +341,12 @@ export function renderDeckWordsScreen(container, params = {}) {
                       <span class="word-study" data-study-text="${escapeHtml(w.studyWord)}">${(langCode === 'ja' || hasJapaneseScript(w.studyWord)) ? formatJapaneseStudyTextHtml(w.studyWord, shouldColorJapanese()) : formatStudyTextHtml(w.studyWord)}</span>
                       ${isKhmerDeck
                         ? (khmerPronHtml ? `<span class="word-pronunciation">${khmerPronHtml}</span>` : '')
-                        : (showNonKhmerSlot
-                            ? `<span class="word-pronunciation" data-auto-pron-id="${w.wordId}" ${nonKhmerPron.text ? '' : 'style="display: none;"'}>${escapeHtml(nonKhmerPron.text)}</span>`
+                        : (showReadingSlot
+                            ? `<span class="word-pronunciation" data-auto-pron-id="${w.wordId}" ${nonKhmerReading.text ? '' : 'style="display: none;"'}>${escapeHtml(nonKhmerReading.text)}</span>`
                             : '')}
                     </div>
                     <div class="word-base" data-word-base-id="${w.wordId}">${initialMeaning}</div>
+                    ${personalNote ? `<div class="word-note-text">${escapeHtml(personalNote)}</div>` : ''}
                   </div>
                   ${canDrag ? `
                     <div class="word-drag-handle" title="${t('dragToReorder') || 'Hold / drag to reorder'}" onclick="event.preventDefault(); event.stopPropagation();">⋮⋮</div>
@@ -1086,6 +1084,11 @@ export function renderDeckWordsScreen(container, params = {}) {
     const studyExample = getStudyExample();
     const targetDestinationDeck = word.deckId || (deckId.toLowerCase() === 'all' ? 'practicing' : deckId);
 
+    const isJaDeck = langCode === 'ja';
+    const showRomOverride = langCode !== 'km';
+    const autoHiraPlaceholder = isJaDeck ? (getCachedJapaneseHiragana(word.studyWord) || 'Leave blank for auto') : '';
+    const autoRomPlaceholder = showRomOverride ? (getCachedWordRomanisation(word.studyWord, langCode) || 'Leave blank for auto') : '';
+
     const contentHtml = `
       <div class="form-group">
         <label class="form-label">${t('wordInBase', { lang: localizedBaseLangName })}</label>
@@ -1106,9 +1109,24 @@ export function renderDeckWordsScreen(container, params = {}) {
         <div id="edit-khmer-rom-preview" class="khmer-live-rom-preview" style="display: none;"></div>
       </div>
 
+      ${showRomOverride ? `
+        <div class="edit-reading-overrides-grid ${isJaDeck ? 'is-two-col' : ''}">
+          ${isJaDeck ? `
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Hiragana Override <span style="font-weight: normal; opacity: 0.65;">(optional)</span></label>
+              <input type="text" class="form-input" id="edit-hiragana-input" value="${escapeHtml(word.hiragana || '')}" placeholder="${escapeHtml(autoHiraPlaceholder)}" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" />
+            </div>
+          ` : ''}
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Romanisation Override <span style="font-weight: normal; opacity: 0.65;">(optional)</span></label>
+            <input type="text" class="form-input" id="edit-romanisation-input" value="${escapeHtml(word.romanisation || '')}" placeholder="${escapeHtml(autoRomPlaceholder)}" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" />
+          </div>
+        </div>
+      ` : ''}
+
       <div class="form-group">
-        <label class="form-label">${t('pronunciationNotes')}</label>
-        <textarea class="form-input" id="edit-pronunciation-input" rows="2" placeholder="e.g. Tone, phonetic hints, or context notes" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off">${word.pronunciation || ''}</textarea>
+        <label class="form-label">${langCode === 'km' ? t('pronunciationNotes') : 'Notes <span style="font-weight: normal; opacity: 0.7;">(optional)</span>'}</label>
+        <textarea class="form-input" id="edit-pronunciation-input" rows="2" placeholder="${langCode === 'km' ? 'e.g. Tone, phonetic hints, or context notes' : 'e.g. Context, formality, or memory notes (always shown)'}" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off">${word.pronunciation || ''}</textarea>
       </div>
     `;
 
@@ -1120,10 +1138,18 @@ export function renderDeckWordsScreen(container, params = {}) {
         const baseInput = modalEl.querySelector('#edit-base-word-input');
         const studyInput = modalEl.querySelector('#edit-study-word-input');
         const pronInput = modalEl.querySelector('#edit-pronunciation-input');
+        const hiraInput = modalEl.querySelector('#edit-hiragana-input');
+        const romInput = modalEl.querySelector('#edit-romanisation-input');
 
         const baseWord = baseInput ? baseInput.value.trim() : '';
         const studyWord = studyInput ? studyInput.value.trim() : '';
         let pronunciation = pronInput ? pronInput.value.trim() : '';
+        const readingOverrides = showRomOverride
+          ? {
+              hiragana: hiraInput ? hiraInput.value.trim() : '',
+              romanisation: romInput ? romInput.value.trim() : ''
+            }
+          : null;
         if (!pronunciation && langCode === 'km' && isKhmerAutoRomanisationEnabled()) {
           pronunciation = getKhmerWordRomanisation(studyWord);
         }
@@ -1131,7 +1157,7 @@ export function renderDeckWordsScreen(container, params = {}) {
         if (!baseWord && !studyWord) return false;
 
         try {
-          await Api.updateWord(langCode, targetDestinationDeck, word.wordId, baseWord, studyWord, pronunciation);
+          await Api.updateWord(langCode, targetDestinationDeck, word.wordId, baseWord, studyWord, pronunciation, readingOverrides);
           trackEvent('edit_word', { langCode, wordId: word.wordId, hasPronunciation: !!pronunciation });
           if (container._reloadDeckWords) {
             container._reloadDeckWords();

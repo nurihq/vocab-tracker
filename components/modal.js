@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261227_ja_numeral_hiragana_sync';
+import { t } from '../i18n.js?v=20261227_separate_readings_notes';
 
 export const Modal = {
   activeOverlay: null,

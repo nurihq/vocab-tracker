@@ -26,11 +26,11 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261227_ja_numeral_hiragana_sync');
-const { Navbar } = await import('../components/navbar.js?v=20261227_ja_numeral_hiragana_sync');
-const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261227_ja_numeral_hiragana_sync');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261227_ja_numeral_hiragana_sync');
-const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261227_ja_numeral_hiragana_sync');
+const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261227_separate_readings_notes');
+const { Navbar } = await import('../components/navbar.js?v=20261227_separate_readings_notes');
+const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261227_separate_readings_notes');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261227_separate_readings_notes');
+const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261227_separate_readings_notes');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -360,7 +360,7 @@ test('12. Extended Jinmeiyo and Hyogai collections cover 6,973 kanji and resolve
 });
 
 test('13. Japanese translation candidates are identical for mobile "Eleven" vs web "eleven" and filter out numerals/katakana loans', async () => {
-  const { getTranslationCandidates } = await import('../api.js?v=20261227_ja_numeral_hiragana_sync');
+  const { getTranslationCandidates } = await import('../api.js?v=20261227_separate_readings_notes');
   const origFetch = globalThis.fetch;
 
   const queriesSeen = [];
@@ -426,7 +426,7 @@ test('13. Japanese translation candidates are identical for mobile "Eleven" vs w
 });
 
 test('14. normalizeJapaneseSpeechText maps mispronounced standalone numeral kanji to standard hiragana readings', async () => {
-  const { normalizeJapaneseSpeechText, getCachedJapaneseHiragana } = await import('../api.js?v=20261227_ja_numeral_hiragana_sync');
+  const { normalizeJapaneseSpeechText, getCachedJapaneseHiragana } = await import('../api.js?v=20261227_separate_readings_notes');
   assert.equal(normalizeJapaneseSpeechText('八'), 'はち');
   assert.equal(normalizeJapaneseSpeechText('三'), 'さん');
   assert.equal(normalizeJapaneseSpeechText('四'), 'よん');
@@ -458,7 +458,7 @@ test('15. Per-language Auto Romanisation works for Japanese and all languages an
     getLanguageAutoRomanisationPref,
     updateAppSettings,
     fetchWordRomanisation
-  } = await import('../api.js?v=20261227_ja_numeral_hiragana_sync');
+  } = await import('../api.js?v=20261227_separate_readings_notes');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -509,7 +509,7 @@ test('16. Japanese Auto Hiragana and Auto Romanisation work independently and to
     romajiToHiragana,
     fetchJapaneseHiragana,
     fetchAutoPronunciation
-  } = await import('../api.js?v=20261227_ja_numeral_hiragana_sync');
+  } = await import('../api.js?v=20261227_separate_readings_notes');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -570,8 +570,8 @@ test('16. Japanese Auto Hiragana and Auto Romanisation work independently and to
 });
 
 test('17. renderDeckWordsScreen renders without TDZ crash when Japanese Auto Hiragana/Romanisation are enabled and hydrates readings', async () => {
-  const { setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_ja_numeral_hiragana_sync');
-  const { renderDeckWordsScreen } = await import('../screens/deck-words.js?v=20261227_ja_numeral_hiragana_sync');
+  const { setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_separate_readings_notes');
+  const { renderDeckWordsScreen } = await import('../screens/deck-words.js?v=20261227_separate_readings_notes');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
   ls.set('vocab_tracker_local_data', JSON.stringify({
@@ -624,42 +624,50 @@ test('17. renderDeckWordsScreen renders without TDZ crash when Japanese Auto Hir
   }
 });
 
-test('18. filterJapaneseWordListPronunciation hides romaji/hiragana on saved words when disabled', async () => {
-  const { filterJapaneseWordListPronunciation, getWordListPronunciationDisplay, setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_ja_numeral_hiragana_sync');
+test('18. Separate reading overrides (hiragana/romanisation) work cleanly and stay independent of personal notes', async () => {
+  const { getWordListReadingDisplay, fetchWordListReading, setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_separate_readings_notes');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
-  // Saved "きる (kiru)" and "あるく(aruku)"
-  assert.equal(filterJapaneseWordListPronunciation('きる (kiru)', true, true).text, 'きる (kiru)');
-  assert.equal(filterJapaneseWordListPronunciation('きる (kiru)', true, false).text, 'きる');
-  assert.equal(filterJapaneseWordListPronunciation('あるく(aruku)', true, false).text, 'あるく');
-  assert.equal(filterJapaneseWordListPronunciation('うんどう (undō)', true, false).text, 'うんどう');
-  assert.equal(filterJapaneseWordListPronunciation('きる (kiru)', false, true).text, '(kiru)');
-  assert.equal(filterJapaneseWordListPronunciation('あるく(aruku)', false, true).text, '(aruku)');
-  assert.equal(filterJapaneseWordListPronunciation('きる (kiru)', false, false).text, '');
+  // Word with manual reading overrides (e.g. homograph 辛い = tsurai "painful") AND a personal note
+  const homograph = {
+    wordId: 'w-tsurai',
+    studyWord: '辛い',
+    baseWord: 'painful',
+    hiragana: 'つらい',
+    romanisation: 'tsurai',
+    pronunciation: 'also read karai when meaning spicy'
+  };
 
-  // Saved pure romaji like "jūroku"
-  assert.equal(filterJapaneseWordListPronunciation('jūroku', false, false).text, '');
-  assert.equal(filterJapaneseWordListPronunciation('jūroku', false, true).text, '(jūroku)');
-  const onlyHira = filterJapaneseWordListPronunciation('jūroku', true, false);
-  assert.equal(onlyHira.text, '');
-  assert.equal(onlyHira.needsAutoHira, true);
-  assert.equal(onlyHira.savedRom, '');
-
-  // Word list display hides romaji when Auto Romanisation is turned OFF
+  // Both ON: uses manual overrides, never needs network hydration
   setJapaneseAutoHiraganaPref(true);
-  setLanguageAutoRomanisationPref('ja', false);
-  assert.equal(getWordListPronunciationDisplay('たべる (taberu)', '食べる', 'ja').text, 'たべる');
-  // Numeral kanji resolves hiragana synchronously with zero network wait!
-  assert.equal(getWordListPronunciationDisplay('jūroku', '十六', 'ja').text, 'じゅうろく');
-  assert.equal(getWordListPronunciationDisplay('jūroku', '十六', 'ja').needsHydrate, false);
-  // Non-numeral kanji with saved pure romaji schedules async hiragana hydration
-  assert.equal(getWordListPronunciationDisplay('undō', '運動', 'ja').needsHydrate, true);
-  assert.equal(getWordListPronunciationDisplay('undō', '運動', 'ja').text, '');
+  setLanguageAutoRomanisationPref('ja', true);
+  assert.deepEqual(getWordListReadingDisplay(homograph, 'ja'), {
+    text: 'つらい (tsurai)',
+    needsHydrate: false,
+    needsHiraHydrate: false,
+    needsRomHydrate: false
+  });
+  assert.equal(await fetchWordListReading(homograph, 'ja'), 'つらい (tsurai)');
 
-  // Turning BOTH off hides saved pronunciation completely on word list
+  // Auto Hiragana ON, Auto Romanisation OFF: shows hiragana override only
+  setLanguageAutoRomanisationPref('ja', false);
+  assert.equal(getWordListReadingDisplay(homograph, 'ja').text, 'つらい');
+
+  // Auto Hiragana OFF, Auto Romanisation ON: shows bracketed romaji override only
   setJapaneseAutoHiraganaPref(false);
-  assert.equal(getWordListPronunciationDisplay('たべる (taberu)', '食べる', 'ja').text, '');
-  assert.equal(getWordListPronunciationDisplay('jūroku', '十六', 'ja').text, '');
+  setLanguageAutoRomanisationPref('ja', true);
+  assert.equal(getWordListReadingDisplay(homograph, 'ja').text, '(tsurai)');
+
+  // Both OFF: hides reading pill completely (while word.pronunciation note stays intact)
+  setLanguageAutoRomanisationPref('ja', false);
+  assert.equal(getWordListReadingDisplay(homograph, 'ja').text, '');
+  assert.equal(homograph.pronunciation, 'also read karai when meaning spicy');
+
+  // Word with NO overrides falls back to instant numeral hiragana / async romaji hydration
+  setJapaneseAutoHiraganaPref(true);
+  const autoWord = { wordId: 'w-14', studyWord: '十四', baseWord: 'fourteen', pronunciation: '' };
+  assert.equal(getWordListReadingDisplay(autoWord, 'ja').text, 'じゅうよん');
+  assert.equal(getWordListReadingDisplay(autoWord, 'ja').needsHydrate, false);
   ls.clear();
 });

@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261227_ja_numeral_hiragana_sync';
-import { getI18nBaseLang } from './i18n.js?v=20261227_ja_numeral_hiragana_sync';
+import { CONFIG } from './config.js?v=20261227_separate_readings_notes';
+import { getI18nBaseLang } from './i18n.js?v=20261227_separate_readings_notes';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -1195,110 +1195,73 @@ function formatJapaneseAutoPronunciation(hira, rom) {
   return '';
 }
 
-const LATIN_ONLY_PRON_RE = /^[A-Za-zÀ-ÖØ-öø-ÿāīūēōĀĪŪĒŌ\s()[\]'"’.,:;\/\-!?0-9·]+$/;
-const PAREN_ROM_RE = /\s*\(([A-Za-zÀ-ÖØ-öø-ÿāīūēōĀĪŪĒŌ\s'’.,\/\-]+)\)/g;
-const KANA_RUN_RE = /[\u3040-\u309F\u30A0-\u30FF\u30FC]+/g;
-
-// Filter a saved Japanese pronunciation string (e.g. "きる (kiru)", "あるく(aruku)", "jūroku")
-// for display on the word list according to the user's Auto Hiragana & Auto Romanisation toggles.
-// Returns { text, needsAutoHira, savedRom } so pure-romaji saved entries (like "jūroku") can still
-// hydrate auto-hiragana when Auto Hiragana is ON.
-export function filterJapaneseWordListPronunciation(rawPron, wantHira, wantRom) {
-  const s = String(rawPron || '').trim();
-  if (!s) {
-    return { text: '', needsAutoHira: false, savedRom: '' };
-  }
-
-  const hasKana = /[\u3040-\u309F\u30A0-\u30FF]/.test(s);
-  const isPureLatinRom = !hasKana && LATIN_ONLY_PRON_RE.test(s);
-
-  // Saved value is pure romaji (e.g. "jūroku" or "(jūroku)")
-  if (isPureLatinRom) {
-    const cleanRom = s.replace(/^\((.+)\)$/, '$1').trim();
-    if (!wantHira && !wantRom) return { text: '', needsAutoHira: false, savedRom: '' };
-    if (!wantHira && wantRom) return { text: `(${cleanRom})`, needsAutoHira: false, savedRom: cleanRom };
-    // wantHira is true: let caller prepend cached/fetched auto-hiragana
-    return {
-      text: wantRom ? `(${cleanRom})` : '',
-      needsAutoHira: true,
-      savedRom: wantRom ? cleanRom : ''
-    };
-  }
-
-  // Saved value contains kana (e.g. "きる (kiru)", "あるく(aruku)", "なな (nana) or しち (shichi) - ...")
-  if (wantHira && wantRom) {
-    return { text: s, needsAutoHira: false, savedRom: '' };
-  }
-
-  if (wantHira && !wantRom) {
-    // Strip parenthesized romaji segments like " (kiru)" / "(aruku)"
-    const stripped = s
-      .replace(PAREN_ROM_RE, '')
-      .replace(/\s{2,}/g, ' ')
-      .trim();
-    return { text: stripped, needsAutoHira: false, savedRom: '' };
-  }
-
-  if (!wantHira && wantRom) {
-    // Strip kana runs, keep parenthesized romaji and any extra notes cleanly
-    const stripped = s
-      .replace(KANA_RUN_RE, '')
-      .replace(/\s{2,}/g, ' ')
-      .trim();
-    return { text: stripped, needsAutoHira: false, savedRom: '' };
-  }
-
-  // Both Auto Hiragana and Auto Romanisation are OFF -> hide saved hiragana/romaji pronunciation on word list
-  return { text: '', needsAutoHira: false, savedRom: '' };
-}
-
-export function getWordListPronunciationDisplay(rawPron, studyWord, langCode) {
+// Compute the reading/romanisation pill to display on the word list for non-Khmer languages.
+// Uses per-word manual overrides (word.hiragana / word.romanisation) when set, falling back to
+// auto-computed/cached readings. Completely independent of personal notes (word.pronunciation).
+export function getWordListReadingDisplay(word, langCode) {
   const code = String(langCode || '').trim().toLowerCase().split('-')[0];
-  const saved = String(rawPron || '').trim();
+  const studyWord = String(word?.studyWord || '').trim();
+  if (!studyWord || !code || code === 'km') {
+    return { text: '', needsHydrate: false, needsHiraHydrate: false, needsRomHydrate: false };
+  }
 
   if (code === 'ja') {
     const wantHira = shouldAutoHiraganaJapanese();
     const wantRom = shouldAutoRomaniseLanguage('ja');
-    if (!saved) {
-      return {
-        text: getCachedAutoPronunciation(studyWord, 'ja'),
-        needsHydrate: Boolean((wantHira || wantRom) && String(studyWord || '').trim()),
-        savedRom: ''
-      };
+    if (!wantHira && !wantRom) {
+      return { text: '', needsHydrate: false, needsHiraHydrate: false, needsRomHydrate: false };
     }
-    const filtered = filterJapaneseWordListPronunciation(saved, wantHira, wantRom);
-    if (filtered.needsAutoHira) {
-      const cachedHira = getCachedJapaneseHiragana(studyWord);
-      const combined = formatJapaneseAutoPronunciation(cachedHira, filtered.savedRom);
-      return {
-        text: combined,
-        needsHydrate: !cachedHira && Boolean(String(studyWord || '').trim()),
-        savedRom: filtered.savedRom
-      };
-    }
-    return { text: filtered.text, needsHydrate: false, savedRom: '' };
+    const overrideHira = String(word?.hiragana || '').trim();
+    const overrideRom = String(word?.romanisation || '').trim();
+    const hira = wantHira ? (overrideHira || getCachedJapaneseHiragana(studyWord)) : '';
+    const rom = wantRom ? (overrideRom || getCachedWordRomanisation(studyWord, 'ja')) : '';
+    const hasKanji = /[\u4E00-\u9FFF\u3400-\u4DBF\u3005]/.test(studyWord);
+    const needsHiraHydrate = Boolean(wantHira && !overrideHira && !hira && hasKanji);
+    const needsRomHydrate = Boolean(wantRom && !overrideRom && !rom && /[^\u0000-\u007F]/.test(studyWord));
+    return {
+      text: formatJapaneseAutoPronunciation(hira, rom),
+      needsHydrate: needsHiraHydrate || needsRomHydrate,
+      needsHiraHydrate,
+      needsRomHydrate
+    };
   }
 
-  if (code === 'km') {
-    return { text: '', needsHydrate: false, savedRom: '' };
-  }
-
-  // Other non-Latin languages: respect per-language Auto Romanisation toggle on word list
   const wantRom = shouldAutoRomaniseLanguage(code);
   if (!wantRom) {
-    if (saved && LATIN_ONLY_PRON_RE.test(saved)) {
-      return { text: '', needsHydrate: false, savedRom: '' };
-    }
-    return { text: saved, needsHydrate: false, savedRom: '' };
+    return { text: '', needsHydrate: false, needsHiraHydrate: false, needsRomHydrate: false };
   }
-  if (saved) {
-    return { text: saved, needsHydrate: false, savedRom: '' };
-  }
+  const overrideRom = String(word?.romanisation || '').trim();
+  const rom = overrideRom || getCachedWordRomanisation(studyWord, code);
+  const needsRomHydrate = Boolean(!overrideRom && !rom && /[^\u0000-\u007F]/.test(studyWord));
   return {
-    text: getCachedAutoPronunciation(studyWord, code),
-    needsHydrate: Boolean(String(studyWord || '').trim()),
-    savedRom: ''
+    text: rom,
+    needsHydrate: needsRomHydrate,
+    needsHiraHydrate: false,
+    needsRomHydrate
   };
+}
+
+export async function fetchWordListReading(word, langCode) {
+  const code = String(langCode || '').trim().toLowerCase().split('-')[0];
+  const studyWord = String(word?.studyWord || '').trim();
+  if (!studyWord || !code || code === 'km') return '';
+
+  if (code === 'ja') {
+    const wantHira = shouldAutoHiraganaJapanese();
+    const wantRom = shouldAutoRomaniseLanguage('ja');
+    if (!wantHira && !wantRom) return '';
+    const overrideHira = String(word?.hiragana || '').trim();
+    const overrideRom = String(word?.romanisation || '').trim();
+    const [hira, rom] = await Promise.all([
+      wantHira ? (overrideHira ? Promise.resolve(overrideHira) : fetchJapaneseHiragana(studyWord)) : Promise.resolve(''),
+      wantRom ? (overrideRom ? Promise.resolve(overrideRom) : fetchWordRomanisation(studyWord, 'ja')) : Promise.resolve('')
+    ]);
+    return formatJapaneseAutoPronunciation(hira, rom);
+  }
+
+  if (!shouldAutoRomaniseLanguage(code)) return '';
+  const overrideRom = String(word?.romanisation || '').trim();
+  return overrideRom || await fetchWordRomanisation(studyWord, code);
 }
 
 export function getCachedAutoPronunciation(studyWord, langCode) {
@@ -2059,6 +2022,8 @@ export async function syncLocalToCloud() {
                 baseWord: lw.baseWord,
                 studyWord: lw.studyWord,
                 pronunciation: lw.pronunciation || '',
+                ...(lw.hiragana ? { hiragana: lw.hiragana } : {}),
+                ...(lw.romanisation ? { romanisation: lw.romanisation } : {}),
                 createdAt: lw.createdAt || new Date().toISOString()
               };
               if (lw.wordId && !lw.wordId.startsWith('w_')) {
@@ -2092,6 +2057,8 @@ export async function syncLocalToCloud() {
                   baseWord: lw.baseWord,
                   studyWord: lw.studyWord,
                   pronunciation: lw.pronunciation || '',
+                  hiragana: lw.hiragana || '',
+                  romanisation: lw.romanisation || '',
                   createdAt: lw.createdAt
                 })
               });
@@ -2782,9 +2749,11 @@ export const Api = {
     return { words };
   },
 
-  async addWord(langCode, deckId, baseWord, studyWord, pronunciation = '') {
+  async addWord(langCode, deckId, baseWord, studyWord, pronunciation = '', readingOverrides = {}) {
     if (langCode) recordLanguageUsage(langCode);
     const baseLang = getI18nBaseLang();
+    const finalHira = String(readingOverrides?.hiragana || '').trim();
+    const finalRom = String(readingOverrides?.romanisation || '').trim();
     
     // Auto-fill if one is empty
     let finalBase = (baseWord || '').trim();
@@ -2825,6 +2794,8 @@ export const Api = {
       baseWord: finalBase,
       studyWord: finalStudy,
       pronunciation: (pronunciation || '').trim(),
+      ...(finalHira ? { hiragana: finalHira } : {}),
+      ...(finalRom ? { romanisation: finalRom } : {}),
       langCode,
       deckId,
       order: 0,
@@ -2849,6 +2820,8 @@ export const Api = {
             baseWord: finalBase,
             studyWord: finalStudy,
             pronunciation,
+            ...(finalHira ? { hiragana: finalHira } : {}),
+            ...(finalRom ? { romanisation: finalRom } : {}),
             baseLang,
             order: 0
           })
@@ -2872,11 +2845,12 @@ export const Api = {
     return { word: newWord };
   },
 
-  async updateWord(langCode, deckId, wordId, baseWord, studyWord, pronunciation = '') {
+  async updateWord(langCode, deckId, wordId, baseWord, studyWord, pronunciation = '', readingOverrides = null) {
     const baseLang = getI18nBaseLang();
     let finalBase = (baseWord || '').trim();
     let finalStudy = (studyWord || '').trim();
     let finalPron = (pronunciation || '').trim();
+    const hasOverridesArg = readingOverrides && typeof readingOverrides === 'object';
 
     if (!finalStudy && finalBase) {
       finalStudy = await clientAutoTranslate(finalBase, baseLang, langCode);
@@ -2888,11 +2862,21 @@ export const Api = {
     const words = store.words[langCode] || [];
     const target = words.find(w => w.wordId === wordId);
     const originalCreatedAt = target?.createdAt || new Date().toISOString();
+    const finalHira = hasOverridesArg
+      ? String(readingOverrides.hiragana || '').trim()
+      : String(target?.hiragana || '').trim();
+    const finalRom = hasOverridesArg
+      ? String(readingOverrides.romanisation || '').trim()
+      : String(target?.romanisation || '').trim();
 
     if (target) {
       target.baseWord = finalBase;
       target.studyWord = finalStudy;
       target.pronunciation = finalPron;
+      if (finalHira) target.hiragana = finalHira;
+      else delete target.hiragana;
+      if (finalRom) target.romanisation = finalRom;
+      else delete target.romanisation;
       target.createdAt = originalCreatedAt;
       target.updatedAt = new Date().toISOString();
       target._needsSync = true;
@@ -2912,6 +2896,8 @@ export const Api = {
             baseWord: finalBase,
             studyWord: finalStudy,
             pronunciation: finalPron,
+            hiragana: finalHira,
+            romanisation: finalRom,
             baseLang,
             createdAt: originalCreatedAt
           })

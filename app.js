@@ -1,25 +1,25 @@
-import { Navbar } from './components/navbar.js?v=20261227_ja_numeral_hiragana_sync';
-import { Modal } from './components/modal.js?v=20261227_ja_numeral_hiragana_sync';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261227_ja_numeral_hiragana_sync';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261227_ja_numeral_hiragana_sync';
-import { setI18nBaseLang } from './i18n.js?v=20261227_ja_numeral_hiragana_sync';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261227_ja_numeral_hiragana_sync';
-import { trackPageView, trackEvent } from './analytics.js?v=20261227_ja_numeral_hiragana_sync';
+import { Navbar } from './components/navbar.js?v=20261227_separate_readings_notes';
+import { Modal } from './components/modal.js?v=20261227_separate_readings_notes';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261227_separate_readings_notes';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261227_separate_readings_notes';
+import { setI18nBaseLang } from './i18n.js?v=20261227_separate_readings_notes';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261227_separate_readings_notes';
+import { trackPageView, trackEvent } from './analytics.js?v=20261227_separate_readings_notes';
 
 const SCREEN_LOADERS = {
-  home: () => import('./screens/home.js?v=20261227_ja_numeral_hiragana_sync'),
-  signin: () => import('./screens/signin.js?v=20261227_ja_numeral_hiragana_sync'),
-  studyLanguages: () => import('./screens/study-languages.js?v=20261227_ja_numeral_hiragana_sync'),
-  decks: () => import('./screens/decks.js?v=20261227_ja_numeral_hiragana_sync'),
-  deckWords: () => import('./screens/deck-words.js?v=20261227_ja_numeral_hiragana_sync'),
-  flashcards: () => import('./screens/flashcards.js?v=20261227_ja_numeral_hiragana_sync'),
-  about: () => import('./screens/about.js?v=20261227_ja_numeral_hiragana_sync'),
-  blog: () => import('./screens/blog.js?v=20261227_ja_numeral_hiragana_sync'),
-  scripts: () => import('./screens/scripts.js?v=20261227_ja_numeral_hiragana_sync'),
-  scriptInfo: () => import('./screens/script-info.js?v=20261227_ja_numeral_hiragana_sync'),
-  scriptPractice: () => import('./screens/script-practice.js?v=20261227_ja_numeral_hiragana_sync'),
-  kanji: () => import('./screens/kanji.js?v=20261227_ja_numeral_hiragana_sync'),
-  settings: () => import('./screens/settings.js?v=20261227_ja_numeral_hiragana_sync')
+  home: () => import('./screens/home.js?v=20261227_separate_readings_notes'),
+  signin: () => import('./screens/signin.js?v=20261227_separate_readings_notes'),
+  studyLanguages: () => import('./screens/study-languages.js?v=20261227_separate_readings_notes'),
+  decks: () => import('./screens/decks.js?v=20261227_separate_readings_notes'),
+  deckWords: () => import('./screens/deck-words.js?v=20261227_separate_readings_notes'),
+  flashcards: () => import('./screens/flashcards.js?v=20261227_separate_readings_notes'),
+  about: () => import('./screens/about.js?v=20261227_separate_readings_notes'),
+  blog: () => import('./screens/blog.js?v=20261227_separate_readings_notes'),
+  scripts: () => import('./screens/scripts.js?v=20261227_separate_readings_notes'),
+  scriptInfo: () => import('./screens/script-info.js?v=20261227_separate_readings_notes'),
+  scriptPractice: () => import('./screens/script-practice.js?v=20261227_separate_readings_notes'),
+  kanji: () => import('./screens/kanji.js?v=20261227_separate_readings_notes'),
+  settings: () => import('./screens/settings.js?v=20261227_separate_readings_notes')
 };
 const loadedScreens = new Map();
 const pendingScreens = new Map();

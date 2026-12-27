@@ -1,8 +1,8 @@
-import { LANGUAGES } from '../languages.js?v=20261227_ja_numeral_hiragana_sync';
-import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_ja_numeral_hiragana_sync';
-import { Auth, Api } from '../api.js?v=20261227_ja_numeral_hiragana_sync';
-import { trackEvent } from '../analytics.js?v=20261227_ja_numeral_hiragana_sync';
-import { navigate, navigateBack } from '../app.js?v=20261227_ja_numeral_hiragana_sync';
+import { LANGUAGES } from '../languages.js?v=20261227_separate_readings_notes';
+import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_separate_readings_notes';
+import { Auth, Api } from '../api.js?v=20261227_separate_readings_notes';
+import { trackEvent } from '../analytics.js?v=20261227_separate_readings_notes';
+import { navigate, navigateBack } from '../app.js?v=20261227_separate_readings_notes';
 
 export class Navbar {
   constructor(onBaseLangChange, onThemeChange, onSignOut) {
