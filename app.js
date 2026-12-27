@@ -1,25 +1,25 @@
-import { Navbar } from './components/navbar.js?v=20261227_wordlist_auto_pron';
-import { Modal } from './components/modal.js?v=20261227_wordlist_auto_pron';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261227_wordlist_auto_pron';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261227_wordlist_auto_pron';
-import { setI18nBaseLang } from './i18n.js?v=20261227_wordlist_auto_pron';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261227_wordlist_auto_pron';
-import { trackPageView, trackEvent } from './analytics.js?v=20261227_wordlist_auto_pron';
+import { Navbar } from './components/navbar.js?v=20261227_fix_auto_pron_tdz';
+import { Modal } from './components/modal.js?v=20261227_fix_auto_pron_tdz';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261227_fix_auto_pron_tdz';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261227_fix_auto_pron_tdz';
+import { setI18nBaseLang } from './i18n.js?v=20261227_fix_auto_pron_tdz';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261227_fix_auto_pron_tdz';
+import { trackPageView, trackEvent } from './analytics.js?v=20261227_fix_auto_pron_tdz';
 
 const SCREEN_LOADERS = {
-  home: () => import('./screens/home.js?v=20261227_wordlist_auto_pron'),
-  signin: () => import('./screens/signin.js?v=20261227_wordlist_auto_pron'),
-  studyLanguages: () => import('./screens/study-languages.js?v=20261227_wordlist_auto_pron'),
-  decks: () => import('./screens/decks.js?v=20261227_wordlist_auto_pron'),
-  deckWords: () => import('./screens/deck-words.js?v=20261227_wordlist_auto_pron'),
-  flashcards: () => import('./screens/flashcards.js?v=20261227_wordlist_auto_pron'),
-  about: () => import('./screens/about.js?v=20261227_wordlist_auto_pron'),
-  blog: () => import('./screens/blog.js?v=20261227_wordlist_auto_pron'),
-  scripts: () => import('./screens/scripts.js?v=20261227_wordlist_auto_pron'),
-  scriptInfo: () => import('./screens/script-info.js?v=20261227_wordlist_auto_pron'),
-  scriptPractice: () => import('./screens/script-practice.js?v=20261227_wordlist_auto_pron'),
-  kanji: () => import('./screens/kanji.js?v=20261227_wordlist_auto_pron'),
-  settings: () => import('./screens/settings.js?v=20261227_wordlist_auto_pron')
+  home: () => import('./screens/home.js?v=20261227_fix_auto_pron_tdz'),
+  signin: () => import('./screens/signin.js?v=20261227_fix_auto_pron_tdz'),
+  studyLanguages: () => import('./screens/study-languages.js?v=20261227_fix_auto_pron_tdz'),
+  decks: () => import('./screens/decks.js?v=20261227_fix_auto_pron_tdz'),
+  deckWords: () => import('./screens/deck-words.js?v=20261227_fix_auto_pron_tdz'),
+  flashcards: () => import('./screens/flashcards.js?v=20261227_fix_auto_pron_tdz'),
+  about: () => import('./screens/about.js?v=20261227_fix_auto_pron_tdz'),
+  blog: () => import('./screens/blog.js?v=20261227_fix_auto_pron_tdz'),
+  scripts: () => import('./screens/scripts.js?v=20261227_fix_auto_pron_tdz'),
+  scriptInfo: () => import('./screens/script-info.js?v=20261227_fix_auto_pron_tdz'),
+  scriptPractice: () => import('./screens/script-practice.js?v=20261227_fix_auto_pron_tdz'),
+  kanji: () => import('./screens/kanji.js?v=20261227_fix_auto_pron_tdz'),
+  settings: () => import('./screens/settings.js?v=20261227_fix_auto_pron_tdz')
 };
 const loadedScreens = new Map();
 const pendingScreens = new Map();

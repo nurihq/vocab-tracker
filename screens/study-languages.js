@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_wordlist_auto_pron';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261227_wordlist_auto_pron';
-import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20261227_wordlist_auto_pron';
-import { Modal } from '../components/modal.js?v=20261227_wordlist_auto_pron';
-import { trackEvent } from '../analytics.js?v=20261227_wordlist_auto_pron';
-import { navigate } from '../app.js?v=20261227_wordlist_auto_pron';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261227_wordlist_auto_pron';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_fix_auto_pron_tdz';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261227_fix_auto_pron_tdz';
+import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20261227_fix_auto_pron_tdz';
+import { Modal } from '../components/modal.js?v=20261227_fix_auto_pron_tdz';
+import { trackEvent } from '../analytics.js?v=20261227_fix_auto_pron_tdz';
+import { navigate } from '../app.js?v=20261227_fix_auto_pron_tdz';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261227_fix_auto_pron_tdz';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;

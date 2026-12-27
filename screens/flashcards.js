@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261227_wordlist_auto_pron';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261227_wordlist_auto_pron';
-import { Api, getLocalStore, speakText, shouldColorJapanese } from '../api.js?v=20261227_wordlist_auto_pron';
-import { trackEvent } from '../analytics.js?v=20261227_wordlist_auto_pron';
-import { navigate } from '../app.js?v=20261227_wordlist_auto_pron';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261227_wordlist_auto_pron';
-import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20261227_wordlist_auto_pron';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261227_fix_auto_pron_tdz';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261227_fix_auto_pron_tdz';
+import { Api, getLocalStore, speakText, shouldColorJapanese } from '../api.js?v=20261227_fix_auto_pron_tdz';
+import { trackEvent } from '../analytics.js?v=20261227_fix_auto_pron_tdz';
+import { navigate } from '../app.js?v=20261227_fix_auto_pron_tdz';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261227_fix_auto_pron_tdz';
+import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20261227_fix_auto_pron_tdz';
 
 export function renderFlashcardsScreen(container, params = {}) {
   const langCode = params.code || 'ja';

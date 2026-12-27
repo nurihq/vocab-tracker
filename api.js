@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261227_wordlist_auto_pron';
-import { getI18nBaseLang } from './i18n.js?v=20261227_wordlist_auto_pron';
+import { CONFIG } from './config.js?v=20261227_fix_auto_pron_tdz';
+import { getI18nBaseLang } from './i18n.js?v=20261227_fix_auto_pron_tdz';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;

@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261227_wordlist_auto_pron';
+import { t } from '../i18n.js?v=20261227_fix_auto_pron_tdz';
 
 export const Modal = {
   activeOverlay: null,
