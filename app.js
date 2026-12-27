@@ -1,25 +1,25 @@
-import { Navbar } from './components/navbar.js?v=20261227_ja_candidates_fix';
-import { Modal } from './components/modal.js?v=20261227_ja_candidates_fix';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261227_ja_candidates_fix';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261227_ja_candidates_fix';
-import { setI18nBaseLang } from './i18n.js?v=20261227_ja_candidates_fix';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261227_ja_candidates_fix';
-import { trackPageView, trackEvent } from './analytics.js?v=20261227_ja_candidates_fix';
+import { Navbar } from './components/navbar.js?v=20261227_ja_tts_numbers';
+import { Modal } from './components/modal.js?v=20261227_ja_tts_numbers';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261227_ja_tts_numbers';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261227_ja_tts_numbers';
+import { setI18nBaseLang } from './i18n.js?v=20261227_ja_tts_numbers';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261227_ja_tts_numbers';
+import { trackPageView, trackEvent } from './analytics.js?v=20261227_ja_tts_numbers';
 
 const SCREEN_LOADERS = {
-  home: () => import('./screens/home.js?v=20261227_ja_candidates_fix'),
-  signin: () => import('./screens/signin.js?v=20261227_ja_candidates_fix'),
-  studyLanguages: () => import('./screens/study-languages.js?v=20261227_ja_candidates_fix'),
-  decks: () => import('./screens/decks.js?v=20261227_ja_candidates_fix'),
-  deckWords: () => import('./screens/deck-words.js?v=20261227_ja_candidates_fix'),
-  flashcards: () => import('./screens/flashcards.js?v=20261227_ja_candidates_fix'),
-  about: () => import('./screens/about.js?v=20261227_ja_candidates_fix'),
-  blog: () => import('./screens/blog.js?v=20261227_ja_candidates_fix'),
-  scripts: () => import('./screens/scripts.js?v=20261227_ja_candidates_fix'),
-  scriptInfo: () => import('./screens/script-info.js?v=20261227_ja_candidates_fix'),
-  scriptPractice: () => import('./screens/script-practice.js?v=20261227_ja_candidates_fix'),
-  kanji: () => import('./screens/kanji.js?v=20261227_ja_candidates_fix'),
-  settings: () => import('./screens/settings.js?v=20261227_ja_candidates_fix')
+  home: () => import('./screens/home.js?v=20261227_ja_tts_numbers'),
+  signin: () => import('./screens/signin.js?v=20261227_ja_tts_numbers'),
+  studyLanguages: () => import('./screens/study-languages.js?v=20261227_ja_tts_numbers'),
+  decks: () => import('./screens/decks.js?v=20261227_ja_tts_numbers'),
+  deckWords: () => import('./screens/deck-words.js?v=20261227_ja_tts_numbers'),
+  flashcards: () => import('./screens/flashcards.js?v=20261227_ja_tts_numbers'),
+  about: () => import('./screens/about.js?v=20261227_ja_tts_numbers'),
+  blog: () => import('./screens/blog.js?v=20261227_ja_tts_numbers'),
+  scripts: () => import('./screens/scripts.js?v=20261227_ja_tts_numbers'),
+  scriptInfo: () => import('./screens/script-info.js?v=20261227_ja_tts_numbers'),
+  scriptPractice: () => import('./screens/script-practice.js?v=20261227_ja_tts_numbers'),
+  kanji: () => import('./screens/kanji.js?v=20261227_ja_tts_numbers'),
+  settings: () => import('./screens/settings.js?v=20261227_ja_tts_numbers')
 };
 const loadedScreens = new Map();
 const pendingScreens = new Map();

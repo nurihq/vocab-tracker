@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261227_ja_candidates_fix';
-import { getI18nBaseLang } from './i18n.js?v=20261227_ja_candidates_fix';
+import { CONFIG } from './config.js?v=20261227_ja_tts_numbers';
+import { getI18nBaseLang } from './i18n.js?v=20261227_ja_tts_numbers';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -943,13 +943,49 @@ function ensureTtsLifecycleHooks() {
   window.addEventListener('pagehide', () => stopActiveTtsPlayback());
 }
 
+// Google Translate's Japanese TTS misreads several isolated numeral kanji using archaic kun'yomi
+// stems (e.g. 八 -> や "ya", 三 -> み "mi", 百 -> もも "momo", 千 -> ち "chi", 八百 -> やお "yao").
+// Map exact standalone numeral words to unambiguous standard hiragana readings for TTS.
+const JAPANESE_TTS_NUMERAL_OVERRIDES = {
+  '零': 'れい',
+  '〇': 'れい',
+  '一': 'いち',
+  '二': 'に',
+  '三': 'さん',
+  '四': 'よん',
+  '五': 'ご',
+  '六': 'ろく',
+  '七': 'なな',
+  '八': 'はち',
+  '九': 'きゅう',
+  '十': 'じゅう',
+  '百': 'ひゃく',
+  '三百': 'さんびゃく',
+  '六百': 'ろっぴゃく',
+  '八百': 'はっぴゃく',
+  '千': 'せん',
+  '三千': 'さんぜん',
+  '八千': 'はっせん',
+  '万': 'まん',
+  '億': 'おく',
+  '兆': 'ちょう'
+};
+
+export function normalizeJapaneseSpeechText(text) {
+  const s = String(text || '').trim();
+  return JAPANESE_TTS_NUMERAL_OVERRIDES[s] || s;
+}
+
 export function speakText(text, langCode = 'km', btnEl = null) {
-  const cleanText = String(text || '')
+  const rawCleanText = String(text || '')
     .replace(/[\uFEFF\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
     .replace(/[\r\n]+/g, ' ')
     .replace(/\s{2,}/g, ' ')
     .trim();
-  if (!cleanText || typeof window === 'undefined') return;
+  if (!rawCleanText || typeof window === 'undefined') return;
+
+  const normalizedLang = String(langCode || 'km').trim().toLowerCase().split('-')[0];
+  const cleanText = normalizedLang === 'ja' ? normalizeJapaneseSpeechText(rawCleanText) : rawCleanText;
 
   ensureTtsLifecycleHooks();
 
@@ -968,7 +1004,6 @@ export function speakText(text, langCode = 'km', btnEl = null) {
     activeTtsBtn = btnEl;
   }
 
-  const normalizedLang = String(langCode || 'km').trim().toLowerCase().split('-')[0];
   const encodedLang = encodeURIComponent(langCode);
   const encodedText = encodeURIComponent(cleanText);
   const customTtsUrl = normalizedLang === 'xh' && CONFIG.API_ENDPOINTS.tts

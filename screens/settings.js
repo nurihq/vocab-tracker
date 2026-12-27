@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261227_ja_candidates_fix';
-import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldAutoRomaniseKhmer, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261227_ja_candidates_fix';
-import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261227_ja_candidates_fix';
-import { trackEvent } from '../analytics.js?v=20261227_ja_candidates_fix';
+import { t, autoTranslateUi } from '../i18n.js?v=20261227_ja_tts_numbers';
+import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldAutoRomaniseKhmer, shouldAutoTranslateKhmerAdd } from '../api.js?v=20261227_ja_tts_numbers';
+import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20261227_ja_tts_numbers';
+import { trackEvent } from '../analytics.js?v=20261227_ja_tts_numbers';
 
 function escapeHtml(str) {
   return String(str || '')

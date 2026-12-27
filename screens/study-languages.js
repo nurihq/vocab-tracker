@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_ja_candidates_fix';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261227_ja_candidates_fix';
-import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20261227_ja_candidates_fix';
-import { Modal } from '../components/modal.js?v=20261227_ja_candidates_fix';
-import { trackEvent } from '../analytics.js?v=20261227_ja_candidates_fix';
-import { navigate } from '../app.js?v=20261227_ja_candidates_fix';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261227_ja_candidates_fix';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_ja_tts_numbers';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261227_ja_tts_numbers';
+import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20261227_ja_tts_numbers';
+import { Modal } from '../components/modal.js?v=20261227_ja_tts_numbers';
+import { trackEvent } from '../analytics.js?v=20261227_ja_tts_numbers';
+import { navigate } from '../app.js?v=20261227_ja_tts_numbers';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261227_ja_tts_numbers';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;

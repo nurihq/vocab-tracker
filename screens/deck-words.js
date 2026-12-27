@@ -1,12 +1,12 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261227_ja_candidates_fix';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261227_ja_candidates_fix';
-import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, shouldColorJapanese, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261227_ja_candidates_fix';
-import { Modal } from '../components/modal.js?v=20261227_ja_candidates_fix';
-import { trackEvent } from '../analytics.js?v=20261227_ja_candidates_fix';
-import { navigate } from '../app.js?v=20261227_ja_candidates_fix';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261227_ja_candidates_fix';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261227_ja_candidates_fix';
-import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20261227_ja_candidates_fix';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261227_ja_tts_numbers';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261227_ja_tts_numbers';
+import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, shouldColorJapanese, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261227_ja_tts_numbers';
+import { Modal } from '../components/modal.js?v=20261227_ja_tts_numbers';
+import { trackEvent } from '../analytics.js?v=20261227_ja_tts_numbers';
+import { navigate } from '../app.js?v=20261227_ja_tts_numbers';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261227_ja_tts_numbers';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261227_ja_tts_numbers';
+import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20261227_ja_tts_numbers';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';

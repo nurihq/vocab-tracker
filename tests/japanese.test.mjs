@@ -26,11 +26,11 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261227_ja_candidates_fix');
-const { Navbar } = await import('../components/navbar.js?v=20261227_ja_candidates_fix');
-const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261227_ja_candidates_fix');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261227_ja_candidates_fix');
-const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261227_ja_candidates_fix');
+const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261227_ja_tts_numbers');
+const { Navbar } = await import('../components/navbar.js?v=20261227_ja_tts_numbers');
+const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261227_ja_tts_numbers');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261227_ja_tts_numbers');
+const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261227_ja_tts_numbers');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -360,7 +360,7 @@ test('12. Extended Jinmeiyo and Hyogai collections cover 6,973 kanji and resolve
 });
 
 test('13. Japanese translation candidates are identical for mobile "Eleven" vs web "eleven" and filter out numerals/katakana loans', async () => {
-  const { getTranslationCandidates } = await import('../api.js?v=20261227_ja_candidates_fix');
+  const { getTranslationCandidates } = await import('../api.js?v=20261227_ja_tts_numbers');
   const origFetch = globalThis.fetch;
 
   const queriesSeen = [];
@@ -423,4 +423,20 @@ test('13. Japanese translation candidates are identical for mobile "Eleven" vs w
   } finally {
     globalThis.fetch = origFetch;
   }
+});
+
+test('14. normalizeJapaneseSpeechText maps mispronounced standalone numeral kanji to standard hiragana readings', async () => {
+  const { normalizeJapaneseSpeechText } = await import('../api.js?v=20261227_ja_tts_numbers');
+  assert.equal(normalizeJapaneseSpeechText('八'), 'はち');
+  assert.equal(normalizeJapaneseSpeechText('三'), 'さん');
+  assert.equal(normalizeJapaneseSpeechText('四'), 'よん');
+  assert.equal(normalizeJapaneseSpeechText('七'), 'なな');
+  assert.equal(normalizeJapaneseSpeechText('九'), 'きゅう');
+  assert.equal(normalizeJapaneseSpeechText('百'), 'ひゃく');
+  assert.equal(normalizeJapaneseSpeechText('千'), 'せん');
+  assert.equal(normalizeJapaneseSpeechText('八百'), 'はっぴゃく');
+  // Non-standalone compounds stay untouched so TTS reads them naturally
+  assert.equal(normalizeJapaneseSpeechText('八つ'), '八つ');
+  assert.equal(normalizeJapaneseSpeechText('八百屋'), '八百屋');
+  assert.equal(normalizeJapaneseSpeechText('食べる'), '食べる');
 });

@@ -1,8 +1,8 @@
-import { escapeHtml } from '../languages.js?v=20261227_ja_candidates_fix';
-import { speakText, shouldColorJapanese } from '../api.js?v=20261227_ja_candidates_fix';
-import { trackEvent } from '../analytics.js?v=20261227_ja_candidates_fix';
-import { navigate } from '../app.js?v=20261227_ja_candidates_fix';
-import { ALL_KANJI_DECKS } from '../scripts/data/kanji-collections.js?v=20261227_ja_candidates_fix';
+import { escapeHtml } from '../languages.js?v=20261227_ja_tts_numbers';
+import { speakText, shouldColorJapanese } from '../api.js?v=20261227_ja_tts_numbers';
+import { trackEvent } from '../analytics.js?v=20261227_ja_tts_numbers';
+import { navigate } from '../app.js?v=20261227_ja_tts_numbers';
+import { ALL_KANJI_DECKS } from '../scripts/data/kanji-collections.js?v=20261227_ja_tts_numbers';
 
 // Complete Hiragana -> Romaji table (basic, dakuten, handakuten, small kana)
 const HIRAGANA_ROMAJI = {
@@ -71,7 +71,7 @@ let readingTypesCache = null;
 export async function ensureJapaneseReadingTypesLoaded() {
   if (readingTypesCache) return readingTypesCache;
   if (!readingTypesPromise) {
-    readingTypesPromise = import('../scripts/data/japanese-reading-types.js?v=20261227_ja_candidates_fix').then((mod) => {
+    readingTypesPromise = import('../scripts/data/japanese-reading-types.js?v=20261227_ja_tts_numbers').then((mod) => {
       readingTypesCache = {
         onOnly: mod.ON_ONLY_KANJI || new Set(),
         kunOnly: mod.KUN_ONLY_KANJI || new Set(),
@@ -195,7 +195,7 @@ export function formatJapaneseStudyTextHtml(text, colorEnabled = null, dictOverr
 async function loadKanjiLookup() {
   if (kanjiLookupCache) return kanjiLookupCache;
   if (!kanjiLookupPromise) {
-    kanjiLookupPromise = import('../scripts/data/kanji-data.js?v=20261227_ja_candidates_fix').then((mod) => {
+    kanjiLookupPromise = import('../scripts/data/kanji-data.js?v=20261227_ja_tts_numbers').then((mod) => {
       const byChar = new Map();
       for (const item of (mod.KANJI_LIST || [])) {
         byChar.set(item.k, item);
@@ -220,8 +220,8 @@ export async function loadExtendedKanjiLookup() {
   if (base.extendedLoaded) return base;
   if (!kanjiExtendedLookupPromise) {
     kanjiExtendedLookupPromise = Promise.all([
-      import('../scripts/data/kanji-jinmeiyo-data.js?v=20261227_ja_candidates_fix'),
-      import('../scripts/data/kanji-hyogai-data.js?v=20261227_ja_candidates_fix')
+      import('../scripts/data/kanji-jinmeiyo-data.js?v=20261227_ja_tts_numbers'),
+      import('../scripts/data/kanji-hyogai-data.js?v=20261227_ja_tts_numbers')
     ]).then(([jinMod, hyoMod]) => {
       for (const item of (jinMod.JINMEIYO_LIST || [])) {
         if (!base.byChar.has(item.k)) base.byChar.set(item.k, item);

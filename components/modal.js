@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261227_ja_candidates_fix';
+import { t } from '../i18n.js?v=20261227_ja_tts_numbers';
 
 export const Modal = {
   activeOverlay: null,
