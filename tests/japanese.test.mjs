@@ -26,11 +26,11 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261226_kanji_all_collections');
-const { Navbar } = await import('../components/navbar.js?v=20261226_kanji_all_collections');
-const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261226_kanji_all_collections');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261226_kanji_all_collections');
-const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261226_kanji_all_collections');
+const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261227_auth_30d_session');
+const { Navbar } = await import('../components/navbar.js?v=20261227_auth_30d_session');
+const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261227_auth_30d_session');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261227_auth_30d_session');
+const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261227_auth_30d_session');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),

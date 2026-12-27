@@ -594,3 +594,33 @@ test('12. Race condition: stale in-flight GET /decks resolving right after addDe
   assert.ok(foundInStore, 'localStorage must retain newly created deck with its name');
   assert.equal(foundInStore.name, 'Animals');
 });
+
+test('13. Auth.isTokenValid decodes base64url JWTs and fetchWithAuth slides 30-day session expiry', async () => {
+  const device = createMemoryStorage();
+  setupDevice(device);
+
+  // Create a base64url JWT payload containing URL-safe chars ('-' and '_') without '=' padding
+  const futureExp = Math.floor(Date.now() / 1000) + 30 * 24 * 3600;
+  const headerB64 = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
+  const payloadB64 = Buffer.from(JSON.stringify({ sub: 'u_1', name: 'A???>~', exp: futureExp })).toString('base64url');
+  assert.ok(payloadB64.includes('-') || payloadB64.includes('_') || payloadB64.length % 4 !== 0);
+  const urlSafeJwt = `${headerB64}.${payloadB64}.sig`;
+
+  Auth.setToken(urlSafeJwt);
+  assert.equal(Auth.isTokenValid(), true, 'base64url JWT should decode cleanly as valid');
+
+  // Simulate expiring local session window that slides forward on refreshed sessionToken
+  const refreshedJwt = `${headerB64}.${Buffer.from(JSON.stringify({ sub: 'u_1', exp: futureExp + 3600 })).toString('base64url')}.sig2`;
+  Auth.setSessionExpiry(Date.now() + 1000);
+  const beforeExp = Auth.getSessionExpiry();
+
+  globalThis.fetch = async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({ languages: [], sessionToken: refreshedJwt })
+  });
+
+  await Api.getLanguages();
+  assert.equal(Auth.getToken(), refreshedJwt);
+  assert.ok(Auth.getSessionExpiry() > beforeExp + 25 * 24 * 3600 * 1000, 'Session expiry should slide forward ~30 days');
+});

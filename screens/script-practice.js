@@ -1,16 +1,16 @@
-import { autoTranslateUi } from '../i18n.js?v=20261226_kanji_all_collections';
-import { trackEvent } from '../analytics.js?v=20261226_kanji_all_collections';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261226_kanji_all_collections';
+import { autoTranslateUi } from '../i18n.js?v=20261227_auth_30d_session';
+import { trackEvent } from '../analytics.js?v=20261227_auth_30d_session';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261227_auth_30d_session';
 const SCRIPT_PRACTICE_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261226_kanji_all_collections'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261226_kanji_all_collections'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261226_kanji_all_collections'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261226_kanji_all_collections'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261226_kanji_all_collections'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261226_kanji_all_collections'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261226_kanji_all_collections'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261226_kanji_all_collections'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261226_kanji_all_collections')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261227_auth_30d_session'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261227_auth_30d_session'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261227_auth_30d_session'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261227_auth_30d_session'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261227_auth_30d_session'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261227_auth_30d_session'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261227_auth_30d_session'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261227_auth_30d_session'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261227_auth_30d_session')
 };
 const loadedPracticeData = new Map();
 

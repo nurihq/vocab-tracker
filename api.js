@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261226_kanji_all_collections';
-import { getI18nBaseLang } from './i18n.js?v=20261226_kanji_all_collections';
+import { CONFIG } from './config.js?v=20261227_auth_30d_session';
+import { getI18nBaseLang } from './i18n.js?v=20261227_auth_30d_session';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -1011,6 +1011,19 @@ export function speakKhmer(text, btnEl = null) {
   speakText(text, 'km', btnEl);
 }
 
+function decodeJwtPayload(token) {
+  if (!token || typeof token !== 'string') return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  try {
+    let b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4 !== 0) b64 += '=';
+    return JSON.parse(atob(b64));
+  } catch (e) {
+    return null;
+  }
+}
+
 export const Auth = {
   getToken() {
     return localStorage.getItem(AUTH_TOKEN_KEY);
@@ -1038,12 +1051,8 @@ export const Auth = {
   isTokenValid() {
     const token = this.getToken();
     if (!token) return false;
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      return typeof payload.exp === 'number' && (payload.exp * 1000) > Date.now();
-    } catch (e) {
-      return false;
-    }
+    const payload = decodeJwtPayload(token);
+    return Boolean(payload && typeof payload.exp === 'number' && (payload.exp * 1000) > Date.now());
   },
   isAuthenticated() {
     const user = this.getUser();
@@ -1081,15 +1090,16 @@ export async function attemptSilentGoogleRefresh() {
         callback: (response) => {
           if (response && response.credential) {
             Auth.setToken(response.credential);
-            try {
-              const payload = JSON.parse(atob(response.credential.split('.')[1]));
+            const payload = decodeJwtPayload(response.credential);
+            if (payload) {
               Auth.setUser({
                 sub: payload.sub,
                 name: payload.name,
                 email: payload.email,
                 picture: payload.picture
               });
-            } catch (e) {}
+              Auth.setSessionExpiry();
+            }
             syncLocalToCloud().catch(() => {});
             isRefreshingToken = false;
             resolve(true);
@@ -1162,9 +1172,10 @@ async function fetchWithAuth(url, options = {}) {
     throw new Error(data.error || `HTTP error ${response.status}`);
   }
 
-  // Sliding 24-hour session window: adopt refreshed sessionToken if returned
+  // Sliding 30-day session window: adopt refreshed sessionToken if returned
   if (data && data.sessionToken) {
     Auth.setToken(data.sessionToken);
+    Auth.setSessionExpiry();
   }
 
   return data;

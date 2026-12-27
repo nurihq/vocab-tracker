@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261226_kanji_all_collections';
+import { t } from '../i18n.js?v=20261227_auth_30d_session';
 
 export const Modal = {
   activeOverlay: null,
