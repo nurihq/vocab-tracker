@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261227_hiragana_modal_click';
+import { t } from '../i18n.js?v=20261227_ja_cardinal_numbers';
 
 export const Modal = {
   activeOverlay: null,

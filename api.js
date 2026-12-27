@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261227_hiragana_modal_click';
-import { getI18nBaseLang } from './i18n.js?v=20261227_hiragana_modal_click';
+import { CONFIG } from './config.js?v=20261227_ja_cardinal_numbers';
+import { getI18nBaseLang } from './i18n.js?v=20261227_ja_cardinal_numbers';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -885,18 +885,42 @@ export async function getTranslationCandidates(text, targetLang = 'km', sourceLa
 
   // Merge in deterministic priority order:
   // - Khmer: Wiktionary -> MyMemory exact -> Google Translate -> MyMemory primary -> partial
-  // - Japanese: Jotoba native -> Google Translate (excluding katakana loans if native exists) -> Jotoba kana -> Jotoba loan (if no native) -> uncommon fallback
+  // - Japanese: Exact cardinal number (when applicable) -> Jotoba native -> Google Translate (excluding katakana loans if native exists, and excluding redundant "Xの" forms) -> Jotoba kana -> Jotoba loan (if no native) -> uncommon fallback
   // - Other languages: Google Translate -> MyMemory exact -> MyMemory primary -> partial
   let priorityLists;
   if (cleanTo === 'km') {
     priorityLists = [wiktTemplates, wiktLemmas, mmExact, gtxPri, mmPrimary, lowPri];
   } else if (cleanTo === 'ja') {
-    const hasNativeJa = jaNativePri.length > 0 || jaNativeKana.length > 0;
-    const filteredGtxJa = hasNativeJa ? gtxPri.filter(x => !isPureKatakana(x)) : gtxPri;
-    priorityLists = [jaNativePri, filteredGtxJa, jaNativeKana];
-    if (!hasNativeJa) {
-      priorityLists.push(jaLoanPri);
-      if (jaLoanPri.length === 0) priorityLists.push(jaUncommon);
+    const jaCardinal = (cleanFrom === 'en' || cleanFrom === 'auto')
+      ? getJapaneseCardinalNumberInfo(queryText)
+      : null;
+
+    if (jaCardinal && jaCardinal.value >= 11) {
+      // For compound/multi-digit cardinal numbers (>= 11), Google Translate & Jotoba frequently return
+      // Arabic/full-width digits ("30", "３０", "１万"), broken determiner forms ("三十の"), or dictionary
+      // typos ("匕十" for 70). Always lead with the exact mathematical Kanji + standard Hiragana,
+      // followed only by clean pure-kana readings from Jotoba (e.g. じゅうし alongside じゅうよん).
+      const jaNumPri = [jaCardinal.kanji, jaCardinal.hiragana, ...jaCardinal.extras].filter(Boolean);
+      const cleanKanaAlts = jaNativeKana.filter(x => /^[\u3040-\u309F]+$/.test(x));
+      priorityLists = [jaNumPri, cleanKanaAlts];
+    } else {
+      const jaNumPri = jaCardinal
+        ? [jaCardinal.kanji, jaCardinal.hiragana, ...jaCardinal.extras].filter(Boolean)
+        : [];
+      const hasNativeJa = jaNumPri.length > 0 || jaNativePri.length > 0 || jaNativeKana.length > 0;
+      const baseKnownSet = new Set([...jaNumPri, ...jaNativePri, ...gtxPri]);
+      const filteredGtxJa = gtxPri.filter(x => {
+        if (hasNativeJa && isPureKatakana(x)) return false;
+        // Drop redundant/determiner "Xの" forms from Google dictionary (e.g. "三十の", "黄色の") when "X" exists
+        if (x.length >= 2 && x.endsWith('の') && baseKnownSet.has(x.slice(0, -1))) return false;
+        if (jaCardinal && /[0-9０-９]/.test(x)) return false;
+        return true;
+      });
+      priorityLists = [jaNumPri, jaNativePri, filteredGtxJa, jaNativeKana];
+      if (!hasNativeJa) {
+        priorityLists.push(jaLoanPri);
+        if (jaLoanPri.length === 0) priorityLists.push(jaUncommon);
+      }
     }
   } else {
     priorityLists = [wiktTemplates, wiktLemmas, gtxPri, mmExact, mmPrimary, lowPri];
@@ -1452,6 +1476,157 @@ export function japaneseKanjiNumberToHiragana(text) {
 export function normalizeJapaneseSpeechText(text) {
   const s = String(text || '').trim();
   return japaneseKanjiNumberToHiragana(s) || s;
+}
+
+const EN_NUM_ONES = {
+  zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5,
+  six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+  eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15,
+  sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19
+};
+
+const EN_NUM_TENS = {
+  twenty: 20, thirty: 30, forty: 40, fifty: 50,
+  sixty: 60, seventy: 70, eighty: 80, ninety: 90
+};
+
+const EN_NUM_SCALES = {
+  thousand: 1000,
+  million: 1000000,
+  billion: 1000000000
+};
+
+export function parseEnglishCardinalNumber(text) {
+  const raw = String(text || '').trim().toLowerCase();
+  if (!raw) return null;
+
+  // Plain non-negative integer digits (e.g. "30", "1,000")
+  if (/^\d{1,3}(?:,\d{3})*$|^\d+$/.test(raw)) {
+    const num = Number(raw.replace(/,/g, ''));
+    return (Number.isSafeInteger(num) && num >= 0 && num <= 999999999999) ? num : null;
+  }
+
+  const tokens = raw.replace(/-/g, ' ').split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return null;
+  if (tokens.length === 1 && tokens[0] === 'zero') return 0;
+  if (tokens.includes('zero')) return null;
+
+  let total = 0;
+  let group = 0;
+  let hasNumberToken = false;
+  let lastKind = 'start'; // 'start' | 'a' | 'one' | 'ten' | 'hundred' | 'scale' | 'and'
+  let lastScale = Infinity;
+
+  for (const tok of tokens) {
+    if (tok === 'and') {
+      if (lastKind !== 'hundred' && lastKind !== 'scale') return null;
+      lastKind = 'and';
+      continue;
+    }
+    if (tok === 'a') {
+      if (lastKind !== 'start' && lastKind !== 'scale') return null;
+      group += 1;
+      lastKind = 'a';
+      continue;
+    }
+    if (tok in EN_NUM_ONES) {
+      const val = EN_NUM_ONES[tok];
+      if (lastKind === 'ten' && val >= 1 && val <= 9) {
+        group += val;
+      } else if (lastKind === 'start' || lastKind === 'hundred' || lastKind === 'scale' || lastKind === 'and') {
+        group += val;
+      } else {
+        return null;
+      }
+      hasNumberToken = true;
+      lastKind = 'one';
+      continue;
+    }
+    if (tok in EN_NUM_TENS) {
+      if (lastKind !== 'start' && lastKind !== 'hundred' && lastKind !== 'scale' && lastKind !== 'and') return null;
+      group += EN_NUM_TENS[tok];
+      hasNumberToken = true;
+      lastKind = 'ten';
+      continue;
+    }
+    if (tok === 'hundred') {
+      if (lastKind === 'start' || lastKind === 'scale') {
+        group = 100;
+      } else if ((lastKind === 'one' || lastKind === 'a') && group >= 1 && group <= 9) {
+        group *= 100;
+      } else {
+        return null;
+      }
+      hasNumberToken = true;
+      lastKind = 'hundred';
+      continue;
+    }
+    if (tok in EN_NUM_SCALES) {
+      const scale = EN_NUM_SCALES[tok];
+      if (scale >= lastScale) return null;
+      if (lastKind === 'start' || lastKind === 'scale') {
+        group = 1;
+      } else if (lastKind === 'and') {
+        return null;
+      }
+      total += group * scale;
+      group = 0;
+      lastScale = scale;
+      hasNumberToken = true;
+      lastKind = 'scale';
+      continue;
+    }
+    return null;
+  }
+
+  if (!hasNumberToken || lastKind === 'and' || lastKind === 'a') return null;
+  const result = total + group;
+  return (Number.isSafeInteger(result) && result >= 0 && result <= 999999999999) ? result : null;
+}
+
+const JA_KANJI_DIGITS = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+
+function intChunkToJapaneseKanji(n) {
+  let out = '';
+  const thousands = Math.floor(n / 1000);
+  const hundreds = Math.floor((n % 1000) / 100);
+  const tens = Math.floor((n % 100) / 10);
+  const ones = n % 10;
+  if (thousands > 0) out += (thousands === 1 ? '' : JA_KANJI_DIGITS[thousands]) + '千';
+  if (hundreds > 0) out += (hundreds === 1 ? '' : JA_KANJI_DIGITS[hundreds]) + '百';
+  if (tens > 0) out += (tens === 1 ? '' : JA_KANJI_DIGITS[tens]) + '十';
+  if (ones > 0) out += JA_KANJI_DIGITS[ones];
+  return out;
+}
+
+export function intToJapaneseKanji(n) {
+  if (!Number.isSafeInteger(n) || n < 0 || n > 999999999999) return '';
+  if (n === 0) return '零';
+
+  let rem = n;
+  let out = '';
+  for (const [unitVal, unitChar] of [[100000000, '億'], [10000, '万']]) {
+    if (rem >= unitVal) {
+      const chunk = Math.floor(rem / unitVal);
+      rem %= unitVal;
+      out += intChunkToJapaneseKanji(chunk) + unitChar;
+    }
+  }
+  if (rem > 0) out += intChunkToJapaneseKanji(rem);
+  return out;
+}
+
+export function getJapaneseCardinalNumberInfo(text) {
+  const value = parseEnglishCardinalNumber(text);
+  if (value === null) return null;
+  const kanji = intToJapaneseKanji(value);
+  if (!kanji) return null;
+  const hiragana = japaneseKanjiNumberToHiragana(kanji);
+  const extras = [];
+  if (value === 0) extras.push('ゼロ');
+  if (value === 10000) extras.push('万', 'まん');
+  if (value === 100000000) extras.push('億', 'おく');
+  return { value, kanji, hiragana, extras };
 }
 
 export function speakText(text, langCode = 'km', btnEl = null) {

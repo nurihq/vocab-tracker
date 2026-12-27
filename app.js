@@ -1,25 +1,25 @@
-import { Navbar } from './components/navbar.js?v=20261227_hiragana_modal_click';
-import { Modal } from './components/modal.js?v=20261227_hiragana_modal_click';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261227_hiragana_modal_click';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261227_hiragana_modal_click';
-import { setI18nBaseLang } from './i18n.js?v=20261227_hiragana_modal_click';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261227_hiragana_modal_click';
-import { trackPageView, trackEvent } from './analytics.js?v=20261227_hiragana_modal_click';
+import { Navbar } from './components/navbar.js?v=20261227_ja_cardinal_numbers';
+import { Modal } from './components/modal.js?v=20261227_ja_cardinal_numbers';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261227_ja_cardinal_numbers';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261227_ja_cardinal_numbers';
+import { setI18nBaseLang } from './i18n.js?v=20261227_ja_cardinal_numbers';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261227_ja_cardinal_numbers';
+import { trackPageView, trackEvent } from './analytics.js?v=20261227_ja_cardinal_numbers';
 
 const SCREEN_LOADERS = {
-  home: () => import('./screens/home.js?v=20261227_hiragana_modal_click'),
-  signin: () => import('./screens/signin.js?v=20261227_hiragana_modal_click'),
-  studyLanguages: () => import('./screens/study-languages.js?v=20261227_hiragana_modal_click'),
-  decks: () => import('./screens/decks.js?v=20261227_hiragana_modal_click'),
-  deckWords: () => import('./screens/deck-words.js?v=20261227_hiragana_modal_click'),
-  flashcards: () => import('./screens/flashcards.js?v=20261227_hiragana_modal_click'),
-  about: () => import('./screens/about.js?v=20261227_hiragana_modal_click'),
-  blog: () => import('./screens/blog.js?v=20261227_hiragana_modal_click'),
-  scripts: () => import('./screens/scripts.js?v=20261227_hiragana_modal_click'),
-  scriptInfo: () => import('./screens/script-info.js?v=20261227_hiragana_modal_click'),
-  scriptPractice: () => import('./screens/script-practice.js?v=20261227_hiragana_modal_click'),
-  kanji: () => import('./screens/kanji.js?v=20261227_hiragana_modal_click'),
-  settings: () => import('./screens/settings.js?v=20261227_hiragana_modal_click')
+  home: () => import('./screens/home.js?v=20261227_ja_cardinal_numbers'),
+  signin: () => import('./screens/signin.js?v=20261227_ja_cardinal_numbers'),
+  studyLanguages: () => import('./screens/study-languages.js?v=20261227_ja_cardinal_numbers'),
+  decks: () => import('./screens/decks.js?v=20261227_ja_cardinal_numbers'),
+  deckWords: () => import('./screens/deck-words.js?v=20261227_ja_cardinal_numbers'),
+  flashcards: () => import('./screens/flashcards.js?v=20261227_ja_cardinal_numbers'),
+  about: () => import('./screens/about.js?v=20261227_ja_cardinal_numbers'),
+  blog: () => import('./screens/blog.js?v=20261227_ja_cardinal_numbers'),
+  scripts: () => import('./screens/scripts.js?v=20261227_ja_cardinal_numbers'),
+  scriptInfo: () => import('./screens/script-info.js?v=20261227_ja_cardinal_numbers'),
+  scriptPractice: () => import('./screens/script-practice.js?v=20261227_ja_cardinal_numbers'),
+  kanji: () => import('./screens/kanji.js?v=20261227_ja_cardinal_numbers'),
+  settings: () => import('./screens/settings.js?v=20261227_ja_cardinal_numbers')
 };
 const loadedScreens = new Map();
 const pendingScreens = new Map();

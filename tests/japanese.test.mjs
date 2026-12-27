@@ -26,11 +26,11 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261227_hiragana_modal_click');
-const { Navbar } = await import('../components/navbar.js?v=20261227_hiragana_modal_click');
-const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261227_hiragana_modal_click');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261227_hiragana_modal_click');
-const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261227_hiragana_modal_click');
+const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261227_ja_cardinal_numbers');
+const { Navbar } = await import('../components/navbar.js?v=20261227_ja_cardinal_numbers');
+const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261227_ja_cardinal_numbers');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261227_ja_cardinal_numbers');
+const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261227_ja_cardinal_numbers');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -360,7 +360,7 @@ test('12. Extended Jinmeiyo and Hyogai collections cover 6,973 kanji and resolve
 });
 
 test('13. Japanese translation candidates are identical for mobile "Eleven" vs web "eleven" and filter out numerals/katakana loans', async () => {
-  const { getTranslationCandidates } = await import('../api.js?v=20261227_hiragana_modal_click');
+  const { getTranslationCandidates } = await import('../api.js?v=20261227_ja_cardinal_numbers');
   const origFetch = globalThis.fetch;
 
   const queriesSeen = [];
@@ -426,7 +426,7 @@ test('13. Japanese translation candidates are identical for mobile "Eleven" vs w
 });
 
 test('14. normalizeJapaneseSpeechText maps mispronounced standalone numeral kanji to standard hiragana readings', async () => {
-  const { normalizeJapaneseSpeechText, getCachedJapaneseHiragana } = await import('../api.js?v=20261227_hiragana_modal_click');
+  const { normalizeJapaneseSpeechText, getCachedJapaneseHiragana } = await import('../api.js?v=20261227_ja_cardinal_numbers');
   assert.equal(normalizeJapaneseSpeechText('八'), 'はち');
   assert.equal(normalizeJapaneseSpeechText('三'), 'さん');
   assert.equal(normalizeJapaneseSpeechText('四'), 'よん');
@@ -458,7 +458,7 @@ test('15. Per-language Auto Romanisation works for Japanese and all languages an
     getLanguageAutoRomanisationPref,
     updateAppSettings,
     fetchWordRomanisation
-  } = await import('../api.js?v=20261227_hiragana_modal_click');
+  } = await import('../api.js?v=20261227_ja_cardinal_numbers');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -509,7 +509,7 @@ test('16. Japanese Auto Hiragana and Auto Romanisation work independently and to
     romajiToHiragana,
     fetchJapaneseHiragana,
     fetchAutoPronunciation
-  } = await import('../api.js?v=20261227_hiragana_modal_click');
+  } = await import('../api.js?v=20261227_ja_cardinal_numbers');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -570,8 +570,8 @@ test('16. Japanese Auto Hiragana and Auto Romanisation work independently and to
 });
 
 test('17. renderDeckWordsScreen renders without TDZ crash when Japanese Auto Hiragana/Romanisation are enabled and hydrates readings', async () => {
-  const { setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_hiragana_modal_click');
-  const { renderDeckWordsScreen } = await import('../screens/deck-words.js?v=20261227_hiragana_modal_click');
+  const { setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_ja_cardinal_numbers');
+  const { renderDeckWordsScreen } = await import('../screens/deck-words.js?v=20261227_ja_cardinal_numbers');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
   ls.set('vocab_tracker_local_data', JSON.stringify({
@@ -634,7 +634,7 @@ test('17. renderDeckWordsScreen renders without TDZ crash when Japanese Auto Hir
 });
 
 test('18. Separate reading overrides (hiragana/romanisation) work cleanly and stay independent of personal notes', async () => {
-  const { getWordListReadingDisplay, fetchWordListReading, setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_hiragana_modal_click');
+  const { getWordListReadingDisplay, fetchWordListReading, setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_ja_cardinal_numbers');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -679,4 +679,65 @@ test('18. Separate reading overrides (hiragana/romanisation) work cleanly and st
   assert.equal(getWordListReadingDisplay(autoWord, 'ja').text, 'じゅうよん');
   assert.equal(getWordListReadingDisplay(autoWord, 'ja').needsHydrate, false);
   ls.clear();
+});
+
+test('19. English cardinal numbers resolve cleanly to exact Japanese Kanji + Hiragana without broken の or dictionary typos', async () => {
+  const {
+    parseEnglishCardinalNumber,
+    intToJapaneseKanji,
+    getTranslationCandidates
+  } = await import('../api.js?v=20261227_ja_cardinal_numbers');
+
+  assert.equal(parseEnglishCardinalNumber('thirty'), 30);
+  assert.equal(parseEnglishCardinalNumber('Twenty-One'), 21);
+  assert.equal(parseEnglishCardinalNumber('seventy'), 70);
+  assert.equal(parseEnglishCardinalNumber('three hundred and five'), 305);
+  assert.equal(parseEnglishCardinalNumber('ten thousand'), 10000);
+  assert.equal(parseEnglishCardinalNumber('30'), 30);
+  assert.equal(parseEnglishCardinalNumber('thirty minutes'), null);
+  assert.equal(parseEnglishCardinalNumber('one day'), null);
+  assert.equal(parseEnglishCardinalNumber('a'), null);
+
+  assert.equal(intToJapaneseKanji(30), '三十');
+  assert.equal(intToJapaneseKanji(70), '七十');
+  assert.equal(intToJapaneseKanji(21), '二十一');
+  assert.equal(intToJapaneseKanji(305), '三百五');
+  assert.equal(intToJapaneseKanji(10000), '一万');
+
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options = {}) => {
+    if (String(url).includes('jotoba.de')) {
+      const body = JSON.parse(options.body || '{}');
+      if (body.query === 'thirty') {
+        return { ok: true, json: async () => ({ words: [{ reading: { kanji: '３０', kana: 'さんじゅう' }, common: true, senses: [{ glosses: ['thirty', '30'], misc: null }] }] }) };
+      }
+      if (body.query === 'seventy') {
+        return { ok: true, json: async () => ({ words: [{ reading: { kanji: '７０', kana: 'ななじゅう' }, common: false, senses: [{ glosses: ['seventy', '70'], misc: null }] }] }) };
+      }
+      return { ok: true, json: async () => ({ words: [] }) };
+    }
+    if (String(url).includes('translate.googleapis.com')) {
+      const q = new URL(url).searchParams.get('q');
+      if (q === 'thirty') {
+        return { ok: true, json: async () => [[['30', 'thirty']], [['', ['三十の']]]] };
+      }
+      if (q === 'seventy') {
+        return { ok: true, json: async () => [[['70', 'seventy']], [['', ['匕十']]]] };
+      }
+      if (q === 'twenty one') {
+        return { ok: true, json: async () => [[['21', 'twenty one']], null] };
+      }
+      return { ok: true, json: async () => [[['', q]], null] };
+    }
+    return { ok: false, json: async () => ({}) };
+  };
+
+  try {
+    assert.deepEqual(await getTranslationCandidates('thirty', 'ja', 'en'), ['三十', 'さんじゅう']);
+    assert.deepEqual(await getTranslationCandidates('seventy', 'ja', 'en'), ['七十', 'ななじゅう']);
+    assert.deepEqual(await getTranslationCandidates('twenty one', 'ja', 'en'), ['二十一', 'にじゅういち']);
+    assert.deepEqual(await getTranslationCandidates('ten thousand', 'ja', 'en'), ['一万', 'いちまん', '万', 'まん']);
+  } finally {
+    globalThis.fetch = origFetch;
+  }
 });

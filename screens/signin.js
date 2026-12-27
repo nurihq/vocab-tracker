@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261227_hiragana_modal_click';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_hiragana_modal_click';
-import { Auth, Api } from '../api.js?v=20261227_hiragana_modal_click';
-import { trackEvent } from '../analytics.js?v=20261227_hiragana_modal_click';
-import { navigate } from '../app.js?v=20261227_hiragana_modal_click';
+import { CONFIG } from '../config.js?v=20261227_ja_cardinal_numbers';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_ja_cardinal_numbers';
+import { Auth, Api } from '../api.js?v=20261227_ja_cardinal_numbers';
+import { trackEvent } from '../analytics.js?v=20261227_ja_cardinal_numbers';
+import { navigate } from '../app.js?v=20261227_ja_cardinal_numbers';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();
