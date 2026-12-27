@@ -1,16 +1,16 @@
-import { autoTranslateUi } from '../i18n.js?v=20261227_modal_autofocus';
-import { trackEvent } from '../analytics.js?v=20261227_modal_autofocus';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261227_modal_autofocus';
+import { autoTranslateUi } from '../i18n.js?v=20261227_ja_number_kun_color';
+import { trackEvent } from '../analytics.js?v=20261227_ja_number_kun_color';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261227_ja_number_kun_color';
 const SCRIPT_PRACTICE_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261227_modal_autofocus'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261227_modal_autofocus'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261227_modal_autofocus'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261227_modal_autofocus'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261227_modal_autofocus'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261227_modal_autofocus'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261227_modal_autofocus'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261227_modal_autofocus'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261227_modal_autofocus')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261227_ja_number_kun_color'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261227_ja_number_kun_color'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261227_ja_number_kun_color'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261227_ja_number_kun_color'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261227_ja_number_kun_color'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261227_ja_number_kun_color'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261227_ja_number_kun_color'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261227_ja_number_kun_color'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261227_ja_number_kun_color')
 };
 const loadedPracticeData = new Map();
 

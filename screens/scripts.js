@@ -1,6 +1,6 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_modal_autofocus';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261227_modal_autofocus';
-import { trackEvent } from '../analytics.js?v=20261227_modal_autofocus';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_ja_number_kun_color';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261227_ja_number_kun_color';
+import { trackEvent } from '../analytics.js?v=20261227_ja_number_kun_color';
 
 const SCRIPT_LANGUAGES = [
   { code: 'ja', href: '/scripts/japanese', defaultName: 'Japanese', defaultNative: '日本語', defaultFlag: '🇯🇵' },

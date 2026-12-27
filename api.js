@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261227_modal_autofocus';
-import { getI18nBaseLang } from './i18n.js?v=20261227_modal_autofocus';
+import { CONFIG } from './config.js?v=20261227_ja_number_kun_color';
+import { getI18nBaseLang } from './i18n.js?v=20261227_ja_number_kun_color';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;

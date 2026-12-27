@@ -1,8 +1,8 @@
-import { LANGUAGES } from '../languages.js?v=20261227_modal_autofocus';
-import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_modal_autofocus';
-import { Auth, Api } from '../api.js?v=20261227_modal_autofocus';
-import { trackEvent } from '../analytics.js?v=20261227_modal_autofocus';
-import { navigate, navigateBack } from '../app.js?v=20261227_modal_autofocus';
+import { LANGUAGES } from '../languages.js?v=20261227_ja_number_kun_color';
+import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_ja_number_kun_color';
+import { Auth, Api } from '../api.js?v=20261227_ja_number_kun_color';
+import { trackEvent } from '../analytics.js?v=20261227_ja_number_kun_color';
+import { navigate, navigateBack } from '../app.js?v=20261227_ja_number_kun_color';
 
 export class Navbar {
   constructor(onBaseLangChange, onThemeChange, onSignOut) {

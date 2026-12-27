@@ -26,11 +26,11 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261227_modal_autofocus');
-const { Navbar } = await import('../components/navbar.js?v=20261227_modal_autofocus');
-const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261227_modal_autofocus');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261227_modal_autofocus');
-const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261227_modal_autofocus');
+const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261227_ja_number_kun_color');
+const { Navbar } = await import('../components/navbar.js?v=20261227_ja_number_kun_color');
+const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261227_ja_number_kun_color');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261227_ja_number_kun_color');
+const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261227_ja_number_kun_color');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -210,6 +210,19 @@ test('8. Japanese Kanji On/Kun coloring classifies compounds, exceptions, jukuji
   assert.equal(typesOf('本'), 'o');
   assert.equal(typesOf('山'), 'k');
   assert.equal(typesOf('果物を食べる'), 'kkk');
+  // Standalone cardinal numbers: 四 (よん) and 七 (なな) are consistently Kun'yomi (green)
+  assert.equal(typesOf('四'), 'k');
+  assert.equal(typesOf('十四'), 'ok');
+  assert.equal(typesOf('四十'), 'ko');
+  assert.equal(typesOf('二十四'), 'ook');
+  assert.equal(typesOf('七'), 'k');
+  assert.equal(typesOf('十七'), 'ok');
+  assert.equal(typesOf('七十'), 'ko');
+  assert.equal(typesOf('九'), 'o');
+  assert.equal(typesOf('十九'), 'oo');
+  // Non-number compounds using 四/七 keep their On'yomi readings (しがつ / しちがつ)
+  assert.equal(typesOf('四月'), 'oo');
+  assert.equal(typesOf('七月'), 'oo');
 
   const html = formatJapaneseStudyTextHtml('本屋', true);
   assert.match(html, /class="jp-kanji-on">本<\/span>/);
@@ -360,7 +373,7 @@ test('12. Extended Jinmeiyo and Hyogai collections cover 6,973 kanji and resolve
 });
 
 test('13. Japanese translation candidates are identical for mobile "Eleven" vs web "eleven" and filter out numerals/katakana loans', async () => {
-  const { getTranslationCandidates } = await import('../api.js?v=20261227_modal_autofocus');
+  const { getTranslationCandidates } = await import('../api.js?v=20261227_ja_number_kun_color');
   const origFetch = globalThis.fetch;
 
   const queriesSeen = [];
@@ -426,7 +439,7 @@ test('13. Japanese translation candidates are identical for mobile "Eleven" vs w
 });
 
 test('14. normalizeJapaneseSpeechText maps mispronounced standalone numeral kanji to standard hiragana readings', async () => {
-  const { normalizeJapaneseSpeechText, getCachedJapaneseHiragana } = await import('../api.js?v=20261227_modal_autofocus');
+  const { normalizeJapaneseSpeechText, getCachedJapaneseHiragana } = await import('../api.js?v=20261227_ja_number_kun_color');
   assert.equal(normalizeJapaneseSpeechText('八'), 'はち');
   assert.equal(normalizeJapaneseSpeechText('三'), 'さん');
   assert.equal(normalizeJapaneseSpeechText('四'), 'よん');
@@ -458,7 +471,7 @@ test('15. Per-language Auto Romanisation works for Japanese and all languages an
     getLanguageAutoRomanisationPref,
     updateAppSettings,
     fetchWordRomanisation
-  } = await import('../api.js?v=20261227_modal_autofocus');
+  } = await import('../api.js?v=20261227_ja_number_kun_color');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -509,7 +522,7 @@ test('16. Japanese Auto Hiragana and Auto Romanisation work independently and to
     romajiToHiragana,
     fetchJapaneseHiragana,
     fetchAutoPronunciation
-  } = await import('../api.js?v=20261227_modal_autofocus');
+  } = await import('../api.js?v=20261227_ja_number_kun_color');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -570,8 +583,8 @@ test('16. Japanese Auto Hiragana and Auto Romanisation work independently and to
 });
 
 test('17. renderDeckWordsScreen renders without TDZ crash when Japanese Auto Hiragana/Romanisation are enabled and hydrates readings', async () => {
-  const { setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_modal_autofocus');
-  const { renderDeckWordsScreen } = await import('../screens/deck-words.js?v=20261227_modal_autofocus');
+  const { setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_ja_number_kun_color');
+  const { renderDeckWordsScreen } = await import('../screens/deck-words.js?v=20261227_ja_number_kun_color');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
   ls.set('vocab_tracker_local_data', JSON.stringify({
@@ -634,7 +647,7 @@ test('17. renderDeckWordsScreen renders without TDZ crash when Japanese Auto Hir
 });
 
 test('18. Separate reading overrides (hiragana/romanisation) work cleanly and stay independent of personal notes', async () => {
-  const { getWordListReadingDisplay, fetchWordListReading, setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_modal_autofocus');
+  const { getWordListReadingDisplay, fetchWordListReading, setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_ja_number_kun_color');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -686,7 +699,7 @@ test('19. English cardinal numbers resolve cleanly to exact Japanese Kanji + Hir
     parseEnglishCardinalNumber,
     intToJapaneseKanji,
     getTranslationCandidates
-  } = await import('../api.js?v=20261227_modal_autofocus');
+  } = await import('../api.js?v=20261227_ja_number_kun_color');
 
   assert.equal(parseEnglishCardinalNumber('thirty'), 30);
   assert.equal(parseEnglishCardinalNumber('Twenty-One'), 21);

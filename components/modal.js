@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261227_modal_autofocus';
+import { t } from '../i18n.js?v=20261227_ja_number_kun_color';
 
 export const Modal = {
   activeOverlay: null,

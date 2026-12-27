@@ -1,7 +1,7 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20261227_modal_autofocus';
-import { Auth } from '../api.js?v=20261227_modal_autofocus';
-import { trackEvent } from '../analytics.js?v=20261227_modal_autofocus';
-import { navigate } from '../app.js?v=20261227_modal_autofocus';
+import { t, autoTranslateUi } from '../i18n.js?v=20261227_ja_number_kun_color';
+import { Auth } from '../api.js?v=20261227_ja_number_kun_color';
+import { trackEvent } from '../analytics.js?v=20261227_ja_number_kun_color';
+import { navigate } from '../app.js?v=20261227_ja_number_kun_color';
 
 const CONTACT_ENDPOINT = 'https://5osdsd7re7htcmddembdmucjv40ikqlo.lambda-url.us-east-1.on.aws/';
 const CONTACT_DOMAIN = 'monogenesis.org';
