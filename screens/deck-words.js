@@ -1,12 +1,12 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261227_small_kana_notes';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261227_small_kana_notes';
-import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, hasAnyAutoPronunciationEnabled, getWordListReadingDisplay, fetchWordListReading, getCachedJapaneseHiragana, getCachedWordRomanisation, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, shouldColorJapanese, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261227_small_kana_notes';
-import { Modal } from '../components/modal.js?v=20261227_small_kana_notes';
-import { trackEvent } from '../analytics.js?v=20261227_small_kana_notes';
-import { navigate } from '../app.js?v=20261227_small_kana_notes';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261227_small_kana_notes';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261227_small_kana_notes';
-import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20261227_small_kana_notes';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261227_kanji_phonetic_context';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261227_kanji_phonetic_context';
+import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, hasAnyAutoPronunciationEnabled, getWordListReadingDisplay, fetchWordListReading, getCachedJapaneseHiragana, getCachedWordRomanisation, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, shouldColorJapanese, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261227_kanji_phonetic_context';
+import { Modal } from '../components/modal.js?v=20261227_kanji_phonetic_context';
+import { trackEvent } from '../analytics.js?v=20261227_kanji_phonetic_context';
+import { navigate } from '../app.js?v=20261227_kanji_phonetic_context';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261227_kanji_phonetic_context';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261227_kanji_phonetic_context';
+import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20261227_kanji_phonetic_context';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';

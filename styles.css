@@ -7581,6 +7581,27 @@ body.is-script-practice-route .main-content {
   line-height: 1.5;
 }
 
+.kanji-origin-sound-note {
+  margin-top: 0.5rem;
+  padding: 0.55rem 0.72rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border-left: 3px solid rgba(198, 40, 40, 0.45);
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: var(--text-secondary);
+}
+
+.kanji-origin-sound-note strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.kanji-origin-sound-label {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
 .kanji-radicals-row {
   display: flex;
   flex-wrap: wrap;

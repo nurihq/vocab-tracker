@@ -1,16 +1,16 @@
-import { autoTranslateUi } from '../i18n.js?v=20261227_small_kana_notes';
-import { trackEvent } from '../analytics.js?v=20261227_small_kana_notes';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261227_small_kana_notes';
+import { autoTranslateUi } from '../i18n.js?v=20261227_kanji_phonetic_context';
+import { trackEvent } from '../analytics.js?v=20261227_kanji_phonetic_context';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261227_kanji_phonetic_context';
 const SCRIPT_PRACTICE_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261227_small_kana_notes'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261227_small_kana_notes'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261227_small_kana_notes'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261227_small_kana_notes'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261227_small_kana_notes'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261227_small_kana_notes'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261227_small_kana_notes'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261227_small_kana_notes'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261227_small_kana_notes')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261227_kanji_phonetic_context'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261227_kanji_phonetic_context'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261227_kanji_phonetic_context'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261227_kanji_phonetic_context'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261227_kanji_phonetic_context'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261227_kanji_phonetic_context'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261227_kanji_phonetic_context'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261227_kanji_phonetic_context'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261227_kanji_phonetic_context')
 };
 const loadedPracticeData = new Map();
 

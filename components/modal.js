@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261227_small_kana_notes';
+import { t } from '../i18n.js?v=20261227_kanji_phonetic_context';
 
 export const Modal = {
   activeOverlay: null,

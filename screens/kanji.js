@@ -1,11 +1,11 @@
-import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261227_small_kana_notes';
-import { trackEvent } from '../analytics.js?v=20261227_small_kana_notes';
-import { navigate, navigateBack } from '../app.js?v=20261227_small_kana_notes';
-import { escapeHtml } from '../languages.js?v=20261227_small_kana_notes';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText, shouldExpandKanjiChineseByDefault } from '../api.js?v=20261227_small_kana_notes';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261227_small_kana_notes';
-import { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } from '../scripts/data/kanji-collections.js?v=20261227_small_kana_notes';
-import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261227_small_kana_notes';
+import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261227_kanji_phonetic_context';
+import { trackEvent } from '../analytics.js?v=20261227_kanji_phonetic_context';
+import { navigate, navigateBack } from '../app.js?v=20261227_kanji_phonetic_context';
+import { escapeHtml } from '../languages.js?v=20261227_kanji_phonetic_context';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText, shouldExpandKanjiChineseByDefault } from '../api.js?v=20261227_kanji_phonetic_context';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261227_kanji_phonetic_context';
+import { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } from '../scripts/data/kanji-collections.js?v=20261227_kanji_phonetic_context';
+import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261227_kanji_phonetic_context';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -27,9 +27,9 @@ async function loadCollectionKanji(collectionId) {
   if (LOADED_COLLECTIONS[collectionId]) return LOADED_COLLECTIONS[collectionId];
   if (!COLLECTION_LOAD_PROMISES[collectionId]) {
     const loader = collectionId === 'jinmeiyo'
-      ? import('../scripts/data/kanji-jinmeiyo-data.js?v=20261227_small_kana_notes').then(m => m.JINMEIYO_LIST || [])
+      ? import('../scripts/data/kanji-jinmeiyo-data.js?v=20261227_kanji_phonetic_context').then(m => m.JINMEIYO_LIST || [])
       : collectionId === 'hyogai'
-        ? import('../scripts/data/kanji-hyogai-data.js?v=20261227_small_kana_notes').then(m => m.HYOGAI_LIST || [])
+        ? import('../scripts/data/kanji-hyogai-data.js?v=20261227_kanji_phonetic_context').then(m => m.HYOGAI_LIST || [])
         : Promise.resolve([]);
     COLLECTION_LOAD_PROMISES[collectionId] = loader.then((list) => {
       LOADED_COLLECTIONS[collectionId] = list;
@@ -148,6 +148,73 @@ export function hiraganaToRomaji(str) {
     i++;
   }
   return out;
+}
+
+function stripKanaVoicing(str) {
+  return String(str || '').normalize('NFD').replace(/[\u3099\u309A]/g, '').normalize('NFC');
+}
+
+function formatKanaWithRomaji(kana) {
+  const clean = String(kana || '').replace(/[.-]/g, '').trim();
+  if (!clean) return '';
+  const rom = hiraganaToRomaji(clean);
+  return rom ? `<strong>${escapeHtml(clean)}</strong> (${escapeHtml(rom)})` : `<strong>${escapeHtml(clean)}</strong>`;
+}
+
+export function buildKanjiOriginContext(item, kanjiMap = ALL_KANJI_BY_CHAR) {
+  const rawOrigin = String(item?.o || '').trim();
+  const match = rawOrigin.match(/^(Phono-semantic compound:\s*.+?,\s*while\s+)([^\s,.;()]+)(\s+gives the historical sound\.?)$/i);
+  if (!match) {
+    return { mainHtml: escapeHtml(rawOrigin), soundNoteHtml: '' };
+  }
+
+  const [, prefix, phoneticChar] = match;
+  const pItem = kanjiMap?.get(phoneticChar) || null;
+  const pMeaning = pItem?.m?.[0] ? pItem.m[0].toLowerCase() : '';
+
+  const mainHtml = pMeaning
+    ? `${escapeHtml(prefix)}<strong>${escapeHtml(phoneticChar)}</strong> (${escapeHtml(pMeaning)}) gives the Chinese-origin sound.`
+    : `${escapeHtml(prefix)}<strong>${escapeHtml(phoneticChar)}</strong> gives the historical Chinese sound.`;
+
+  const myOns = (item?.on || []).map(x => String(x || '').replace(/[.-]/g, '').trim()).filter(Boolean);
+  const pOns = (pItem?.on || []).map(x => String(x || '').replace(/[.-]/g, '').trim()).filter(Boolean);
+  const primaryKun = (item?.kun?.[0] || '').replace(/[.-]/g, '').trim();
+
+  let soundBody = '';
+  const exactOn = myOns.find(o => pOns.includes(o));
+  if (exactOn) {
+    soundBody = `Both <strong>${escapeHtml(phoneticChar)}</strong> and <strong>${escapeHtml(item.k)}</strong> still share the Japanese On'yomi ${formatKanaWithRomaji(exactOn)}.`;
+  } else {
+    let voicedMyOn = '';
+    let voicedPOn = '';
+    for (const o of myOns) {
+      const stripped = stripKanaVoicing(o);
+      const hit = pOns.find(po => stripKanaVoicing(po) === stripped);
+      if (hit) {
+        voicedMyOn = o;
+        voicedPOn = hit;
+        break;
+      }
+    }
+    if (voicedMyOn && voicedPOn) {
+      soundBody = `<strong>${escapeHtml(phoneticChar)}</strong> (${formatKanaWithRomaji(voicedPOn)}) → <strong>${escapeHtml(item.k)}</strong> (${formatKanaWithRomaji(voicedMyOn)}) — the same Chinese-origin On'yomi sound, differing only in voicing.`;
+    } else if (pOns.length > 0 && myOns.length > 0) {
+      soundBody = `<strong>${escapeHtml(phoneticChar)}</strong> (${formatKanaWithRomaji(pOns[0])}) and <strong>${escapeHtml(item.k)}</strong> (${formatKanaWithRomaji(myOns[0])}) sounded alike in Old Chinese (~2,500+ years ago), though centuries of sound change shifted their modern Japanese On'yomi.`;
+    } else if (myOns.length > 0) {
+      soundBody = `<strong>${escapeHtml(phoneticChar)}</strong> was borrowed for its Old Chinese pronunciation (not its meaning) when this kanji was formed; today that sound relates to the On'yomi ${formatKanaWithRomaji(myOns[0])}.`;
+    } else {
+      soundBody = `<strong>${escapeHtml(phoneticChar)}</strong> was borrowed for its Old Chinese pronunciation (not its meaning) when this kanji was formed.`;
+    }
+  }
+
+  if (primaryKun) {
+    soundBody += ` The native Japanese Kun'yomi (${formatKanaWithRomaji(primaryKun)}) is a separate spoken word and does not come from <strong>${escapeHtml(phoneticChar)}</strong>.`;
+  }
+
+  return {
+    mainHtml,
+    soundNoteHtml: `<div class="kanji-origin-sound-note"><span class="kanji-origin-sound-label">Sound link:</span> ${soundBody}</div>`
+  };
 }
 
 function loadKanjiLearned() {
@@ -376,7 +443,7 @@ async function loadKanjiReadingGlosses(forChar = '') {
       return { glosses: extendedGlossesCache, chinese: extendedChineseCache };
     }
     if (!extendedGlossesPromise) {
-      extendedGlossesPromise = import('../scripts/data/kanji-extended-glosses.js?v=20261227_small_kana_notes')
+      extendedGlossesPromise = import('../scripts/data/kanji-extended-glosses.js?v=20261227_kanji_phonetic_context')
         .then((mod) => {
           extendedGlossesCache = mod.EXTENDED_KANJI_READING_GLOSSES || {};
           extendedChineseCache = mod.EXTENDED_KANJI_CHINESE_MEANINGS || {};
@@ -394,7 +461,7 @@ async function loadKanjiReadingGlosses(forChar = '') {
     return { glosses: readingGlossesCache, chinese: chineseMeaningsCache };
   }
   if (!readingGlossesPromise) {
-    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261227_small_kana_notes')
+    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261227_kanji_phonetic_context')
       .then((mod) => {
         readingGlossesCache = mod.KANJI_READING_GLOSSES || {};
         chineseMeaningsCache = mod.KANJI_CHINESE_MEANINGS || {};
@@ -761,7 +828,13 @@ function openKanjiDetailModal(item, options = {}) {
 
         <div class="kanji-modal-origin">
           <div class="kanji-origin-title">📜 Origin & Structure</div>
-          <p class="kanji-origin-text">${escapeHtml(item.o)}</p>
+          ${(() => {
+            const originCtx = buildKanjiOriginContext(item, ALL_KANJI_BY_CHAR);
+            return `
+              <p class="kanji-origin-text">${originCtx.mainHtml}</p>
+              ${originCtx.soundNoteHtml}
+            `;
+          })()}
           <div id="kanji-evolution-slot">${buildEvolutionStripHtml(ancientStages, item.k, getCachedChineseMeaning(item.k)?.[2])}</div>
           ${item.rad && item.rad.length > 0 ? `
             <div class="kanji-radicals-row">
