@@ -1,8 +1,8 @@
-import { escapeHtml } from '../languages.js?v=20261227_ja_reading_types_logic';
-import { speakText, shouldColorJapanese, japaneseKanjiNumberToHiragana } from '../api.js?v=20261227_ja_reading_types_logic';
-import { trackEvent } from '../analytics.js?v=20261227_ja_reading_types_logic';
-import { navigate } from '../app.js?v=20261227_ja_reading_types_logic';
-import { ALL_KANJI_DECKS } from '../scripts/data/kanji-collections.js?v=20261227_ja_reading_types_logic';
+import { escapeHtml } from '../languages.js?v=20261227_small_kana_notes';
+import { speakText, shouldColorJapanese, japaneseKanjiNumberToHiragana } from '../api.js?v=20261227_small_kana_notes';
+import { trackEvent } from '../analytics.js?v=20261227_small_kana_notes';
+import { navigate } from '../app.js?v=20261227_small_kana_notes';
+import { ALL_KANJI_DECKS } from '../scripts/data/kanji-collections.js?v=20261227_small_kana_notes';
 
 // Complete Hiragana -> Romaji table (basic, dakuten, handakuten, small kana)
 const HIRAGANA_ROMAJI = {
@@ -71,7 +71,7 @@ let readingTypesCache = null;
 export async function ensureJapaneseReadingTypesLoaded() {
   if (readingTypesCache) return readingTypesCache;
   if (!readingTypesPromise) {
-    readingTypesPromise = import('../scripts/data/japanese-reading-types.js?v=20261227_ja_reading_types_logic').then((mod) => {
+    readingTypesPromise = import('../scripts/data/japanese-reading-types.js?v=20261227_small_kana_notes').then((mod) => {
       readingTypesCache = {
         onOnly: mod.ON_ONLY_KANJI || new Set(),
         kunOnly: mod.KUN_ONLY_KANJI || new Set(),
@@ -249,7 +249,7 @@ export function formatJapaneseStudyTextHtml(text, colorEnabled = null, dictOverr
 async function loadKanjiLookup() {
   if (kanjiLookupCache) return kanjiLookupCache;
   if (!kanjiLookupPromise) {
-    kanjiLookupPromise = import('../scripts/data/kanji-data.js?v=20261227_ja_reading_types_logic').then((mod) => {
+    kanjiLookupPromise = import('../scripts/data/kanji-data.js?v=20261227_small_kana_notes').then((mod) => {
       const byChar = new Map();
       for (const item of (mod.KANJI_LIST || [])) {
         byChar.set(item.k, item);
@@ -274,8 +274,8 @@ export async function loadExtendedKanjiLookup() {
   if (base.extendedLoaded) return base;
   if (!kanjiExtendedLookupPromise) {
     kanjiExtendedLookupPromise = Promise.all([
-      import('../scripts/data/kanji-jinmeiyo-data.js?v=20261227_ja_reading_types_logic'),
-      import('../scripts/data/kanji-hyogai-data.js?v=20261227_ja_reading_types_logic')
+      import('../scripts/data/kanji-jinmeiyo-data.js?v=20261227_small_kana_notes'),
+      import('../scripts/data/kanji-hyogai-data.js?v=20261227_small_kana_notes')
     ]).then(([jinMod, hyoMod]) => {
       for (const item of (jinMod.JINMEIYO_LIST || [])) {
         if (!base.byChar.has(item.k)) base.byChar.set(item.k, item);
@@ -327,6 +327,305 @@ export function hasJapaneseScript(text) {
   return /[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF\u3400-\u4DBF\u3005]/.test(String(text || ''));
 }
 
+// Complete Yōon (ゃ/ゅ/ょ, ャ/ュ/ョ) and small-vowel combination romaji lookup
+const JA_COMBO_ROMAJI = {
+  // Hiragana yōon
+  'きゃ': 'kya', 'きゅ': 'kyu', 'きょ': 'kyo',
+  'ぎゃ': 'gya', 'ぎゅ': 'gyu', 'ぎょ': 'gyo',
+  'しゃ': 'sha', 'しゅ': 'shu', 'しょ': 'sho',
+  'じゃ': 'ja',  'じゅ': 'ju',  'じょ': 'jo',
+  'ちゃ': 'cha', 'ちゅ': 'chu', 'ちょ': 'cho',
+  'ぢゃ': 'ja',  'ぢゅ': 'ju',  'ぢょ': 'jo',
+  'にゃ': 'nya', 'にゅ': 'nyu', 'にょ': 'nyo',
+  'ひゃ': 'hya', 'ひゅ': 'hyu', 'ひょ': 'hyo',
+  'びゃ': 'bya', 'びゅ': 'byu', 'びょ': 'byo',
+  'ぴゃ': 'pya', 'ぴゅ': 'pyu', 'ぴょ': 'pyo',
+  'みゃ': 'mya', 'みゅ': 'myu', 'みょ': 'myo',
+  'りゃ': 'rya', 'りゅ': 'ryu', 'りょ': 'ryo',
+  // Katakana yōon
+  'キャ': 'kya', 'キュ': 'kyu', 'キョ': 'kyo',
+  'ギャ': 'gya', 'ギュ': 'gyu', 'ギョ': 'gyo',
+  'シャ': 'sha', 'シュ': 'shu', 'ショ': 'sho',
+  'ジャ': 'ja',  'ジュ': 'ju',  'ジョ': 'jo',
+  'チャ': 'cha', 'チュ': 'chu', 'チョ': 'cho',
+  'ヂャ': 'ja',  'ヂュ': 'ju',  'ヂョ': 'jo',
+  'ニャ': 'nya', 'ニュ': 'nyu', 'ニョ': 'nyo',
+  'ヒャ': 'hya', 'ヒュ': 'hyu', 'ヒョ': 'hyo',
+  'ビャ': 'bya', 'ビュ': 'byu', 'ビョ': 'byo',
+  'ピャ': 'pya', 'ピュ': 'pyu', 'ピョ': 'pyo',
+  'ミャ': 'mya', 'ミュ': 'myu', 'ミョ': 'myo',
+  'リャ': 'rya', 'リュ': 'ryu', 'リョ': 'ryo',
+  'テュ': 'tyu', 'デュ': 'dyu', 'フュ': 'fyu',
+  // Small vowel foreign/extended blends (Katakana & Hiragana)
+  'ファ': 'fa',  'フィ': 'fi',  'フェ': 'fe',  'フォ': 'fo',
+  'ティ': 'ti',  'ディ': 'di',  'トゥ': 'tu',  'ドゥ': 'du',
+  'ウィ': 'wi',  'ウェ': 'we',  'ウォ': 'wo',
+  'チェ': 'che', 'シェ': 'she', 'ジェ': 'je',
+  'ツァ': 'tsa', 'ツィ': 'tsi', 'ツェ': 'tse', 'ツォ': 'tso',
+  'ヴァ': 'va',  'ヴィ': 'vi',  'ヴェ': 've',  'ヴォ': 'vo',
+  'ふぁ': 'fa',  'ふぃ': 'fi',  'ふぇ': 'fe',  'ふぉ': 'fo',
+  'てぃ': 'ti',  'でぃ': 'di',  'ちぇ': 'che', 'しぇ': 'she', 'じぇ': 'je',
+  'うぃ': 'wi',  'うぇ': 'we',  'うぉ': 'wo',
+  // Small wa
+  'くゎ': 'kwa', 'ぐゎ': 'gwa', 'クヮ': 'kwa', 'グヮ': 'gwa'
+};
+
+const SMALL_KANA_LETTER_INFO = {
+  // Hiragana small forms (indexed by base char)
+  'つ': {
+    smallChar: 'っ', baseChar: 'つ', roleName: 'sokuon',
+    shortAction: 'Doubles the following consonant',
+    description: 'Doubles the following consonant, adding a brief pause before it (e.g. きっぷ kippu, ちょっと chotto). At the end of a word, it marks an abrupt stop.'
+  },
+  'や': {
+    smallChar: 'ゃ', baseChar: 'や', roleName: 'yōon',
+    shortAction: 'Blends with preceding -i sound into -ya',
+    description: 'Blends with a preceding -i sound into a single syllable (e.g. きゃ kya, しゃ sha, ちゃ cha, じゃ ja).'
+  },
+  'ゆ': {
+    smallChar: 'ゅ', baseChar: 'ゆ', roleName: 'yōon',
+    shortAction: 'Blends with preceding -i sound into -yu',
+    description: 'Blends with a preceding -i sound into a single syllable (e.g. きゅ kyu, しゅ shu, ちゅ chu, じゅ ju).'
+  },
+  'よ': {
+    smallChar: 'ょ', baseChar: 'よ', roleName: 'yōon',
+    shortAction: 'Blends with preceding -i sound into -yo',
+    description: 'Blends with a preceding -i sound into a single syllable (e.g. きょ kyo, しょ sho, ちょ cho, じょ jo).'
+  },
+  'あ': {
+    smallChar: 'ぁ', baseChar: 'あ', roleName: 'small vowel',
+    shortAction: 'Modifies or trails the preceding vowel to -a',
+    description: 'Softens or trails an -a vowel sound in casual speech, or blends with a preceding kana (e.g. ふぁ fa).'
+  },
+  'い': {
+    smallChar: 'ぃ', baseChar: 'い', roleName: 'small vowel',
+    shortAction: 'Modifies or trails the preceding vowel to -i',
+    description: 'Softens or trails an -i vowel sound, or blends with a preceding kana to form sounds like てぃ (ti) and ふぃ (fi).'
+  },
+  'う': {
+    smallChar: 'ぅ', baseChar: 'う', roleName: 'small vowel',
+    shortAction: 'Modifies or trails the preceding vowel to -u',
+    description: 'Softens or trails a -u vowel sound in casual speech or exclamations.'
+  },
+  'え': {
+    smallChar: 'ぇ', baseChar: 'え', roleName: 'small vowel',
+    shortAction: 'Modifies or trails the preceding vowel to -e',
+    description: 'Softens or trails an -e vowel sound, or blends with a preceding kana (e.g. ちぇ che, しぇ she).'
+  },
+  'お': {
+    smallChar: 'ぉ', baseChar: 'お', roleName: 'small vowel',
+    shortAction: 'Modifies or trails the preceding vowel to -o',
+    description: 'Softens or trails an -o vowel sound, or blends with a preceding kana (e.g. ふぉ fo, うぉ wo).'
+  },
+  'わ': {
+    smallChar: 'ゎ', baseChar: 'わ', roleName: 'small wa',
+    shortAction: 'Blends into a -wa glide',
+    description: 'Rarely used; blends with く/ぐ to form a kwa/gwa sound (e.g. くゎ kwa).'
+  },
+  // Katakana small forms (indexed by base char)
+  'ツ': {
+    smallChar: 'ッ', baseChar: 'ツ', roleName: 'sokuon',
+    shortAction: 'Doubles the following consonant',
+    description: 'Doubles the following consonant, adding a brief pause before it (e.g. カップ kappu, ベッド beddo). At the end of a word, it marks an abrupt stop.'
+  },
+  'ヤ': {
+    smallChar: 'ャ', baseChar: 'ヤ', roleName: 'yōon',
+    shortAction: 'Blends with preceding -i sound into -ya',
+    description: 'Blends with a preceding -i sound into a single syllable (e.g. キャ kya, シャ sha, チャ cha, ジャ ja).'
+  },
+  'ユ': {
+    smallChar: 'ュ', baseChar: 'ユ', roleName: 'yōon',
+    shortAction: 'Blends with preceding -i sound into -yu',
+    description: 'Blends with a preceding -i sound into a single syllable (e.g. キュ kyu, シュ shu, チュ chu, ジュ ju).'
+  },
+  'ヨ': {
+    smallChar: 'ョ', baseChar: 'ヨ', roleName: 'yōon',
+    shortAction: 'Blends with preceding -i sound into -yo',
+    description: 'Blends with a preceding -i sound into a single syllable (e.g. キョ kyo, ショ sho, チョ cho, ジョ jo).'
+  },
+  'ア': {
+    smallChar: 'ァ', baseChar: 'ア', roleName: 'small vowel',
+    shortAction: 'Forms foreign -a sounds',
+    description: 'Modifies the preceding kana to form foreign sounds not native to Japanese (e.g. ファ fa, ヴァ va, ツァ tsa).'
+  },
+  'イ': {
+    smallChar: 'ィ', baseChar: 'イ', roleName: 'small vowel',
+    shortAction: 'Forms foreign -i sounds',
+    description: 'Modifies the preceding kana to form foreign sounds not native to Japanese (e.g. ティ ti, ディ di, フィ fi, ウィ wi).'
+  },
+  'ウ': {
+    smallChar: 'ゥ', baseChar: 'ウ', roleName: 'small vowel',
+    shortAction: 'Forms foreign -u sounds',
+    description: 'Modifies the preceding kana to form foreign sounds not native to Japanese (e.g. トゥ tu, ドゥ du).'
+  },
+  'エ': {
+    smallChar: 'ェ', baseChar: 'エ', roleName: 'small vowel',
+    shortAction: 'Forms foreign -e sounds',
+    description: 'Modifies the preceding kana to form foreign sounds not native to Japanese (e.g. チェ che, シェ she, ジェ je, フェ fe, ウェ we).'
+  },
+  'オ': {
+    smallChar: 'ォ', baseChar: 'オ', roleName: 'small vowel',
+    shortAction: 'Forms foreign -o sounds',
+    description: 'Modifies the preceding kana to form foreign sounds not native to Japanese (e.g. フォ fo, ウォ wo, ヴォ vo).'
+  },
+  'ワ': {
+    smallChar: 'ヮ', baseChar: 'ワ', roleName: 'small wa',
+    shortAction: 'Forms foreign -wa glide',
+    description: 'Rarely used; combines with ク/グ to form a kwa/gwa sound (e.g. クヮ kwa).'
+  }
+};
+
+export function getJapaneseSmallKanaLetterInfo(char) {
+  const ch = String(char || '');
+  if (!ch) return null;
+  if (SMALL_KANA_LETTER_INFO[ch]) return SMALL_KANA_LETTER_INFO[ch];
+  const base = HIRAGANA_SMALL_TO_BASE[ch] || KATAKANA_SMALL_TO_BASE[ch];
+  if (base && ch !== 'ゔ' && ch !== 'ヴ' && SMALL_KANA_LETTER_INFO[base]) {
+    return SMALL_KANA_LETTER_INFO[base];
+  }
+  return null;
+}
+
+const LONG_VOWEL_MACRON = { a: 'ā', i: 'ī', u: 'ū', e: 'ē', o: 'ō' };
+
+function lengthenRomaji(rom) {
+  if (!rom) return '';
+  const last = rom[rom.length - 1];
+  return LONG_VOWEL_MACRON[last] ? rom.slice(0, -1) + LONG_VOWEL_MACRON[last] : rom;
+}
+
+function getKanaSingleRomaji(ch) {
+  return HIRAGANA_ROMAJI[ch] || KATAKANA_ROMAJI[ch] || '';
+}
+
+export function getJapaneseWordModifierNotes(text) {
+  const chars = Array.from(String(text || ''));
+  const notes = [];
+  const seenKeys = new Set();
+
+  const pushNote = (key, note) => {
+    if (seenKeys.has(key)) return;
+    seenKeys.add(key);
+    notes.push(note);
+  };
+
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    const prevCh = i > 0 ? chars[i - 1] : '';
+    const nextCh = i + 1 < chars.length ? chars[i + 1] : '';
+
+    // 1. Small tsu (っ / ッ) — sokuon
+    if (ch === 'っ' || ch === 'ッ') {
+      if (!nextCh) {
+        pushNote(`${ch}:end`, {
+          char: ch,
+          label: `Small ${ch}`,
+          text: 'Marks an abrupt stop at the end of the word.'
+        });
+      } else {
+        // Check if nextCh starts a yōon/small-vowel combo (e.g. っ + し + ゃ -> ssha)
+        const next2 = (i + 2 < chars.length) ? (nextCh + chars[i + 2]) : '';
+        const comboRom = next2 ? JA_COMBO_ROMAJI[next2] : '';
+        const nextDisplay = comboRom ? next2 : nextCh;
+        const nextRom = comboRom || getKanaSingleRomaji(nextCh);
+        if (nextRom && /^[bcdfghjklmnpqrstvwxyz]/.test(nextRom)) {
+          const doubled = nextRom.startsWith('ch') ? `t${nextRom}` : `${nextRom[0]}${nextRom}`;
+          pushNote(`${ch}:${nextDisplay}`, {
+            char: ch,
+            label: `Small ${ch}`,
+            text: `Doubles the following consonant: ${nextDisplay} → ${doubled} (brief pause before "${doubled[0]}").`
+          });
+        } else {
+          pushNote(`${ch}:generic`, {
+            char: ch,
+            label: `Small ${ch}`,
+            text: 'Doubles the following consonant, adding a brief pause before it.'
+          });
+        }
+      }
+      continue;
+    }
+
+    // 2. Small ya / yu / yo (ゃ/ゅ/ょ, ャ/ュ/ョ) — yōon
+    if ('ゃゅょャュョ'.includes(ch)) {
+      const pair = prevCh + ch;
+      const comboRom = prevCh ? JA_COMBO_ROMAJI[pair] : '';
+      if (comboRom) {
+        pushNote(`${ch}:${pair}`, {
+          char: ch,
+          label: `Small ${ch}`,
+          text: `Blends with ${prevCh} into one syllable: ${pair} (${comboRom}).`
+        });
+      } else {
+        pushNote(`${ch}:generic`, {
+          char: ch,
+          label: `Small ${ch}`,
+          text: 'Blends with the preceding -i sound into a single syllable.'
+        });
+      }
+      continue;
+    }
+
+    // 3. Small vowels (ぁ/ぃ/ぅ/ぇ/ぉ, ァ/ィ/ゥ/ェ/ォ)
+    if ('ぁぃぅぇぉァィゥェォ'.includes(ch)) {
+      const pair = prevCh + ch;
+      const comboRom = prevCh ? JA_COMBO_ROMAJI[pair] : '';
+      if (comboRom) {
+        pushNote(`${ch}:${pair}`, {
+          char: ch,
+          label: `Small ${ch}`,
+          text: `Modifies ${prevCh} to form the sound ${pair} (${comboRom}).`
+        });
+      } else {
+        pushNote(`${ch}:generic`, {
+          char: ch,
+          label: `Small ${ch}`,
+          text: 'Softens or modifies the preceding vowel sound.'
+        });
+      }
+      continue;
+    }
+
+    // 4. Small wa (ゎ / ヮ)
+    if (ch === 'ゎ' || ch === 'ヮ') {
+      const pair = prevCh + ch;
+      const comboRom = prevCh ? JA_COMBO_ROMAJI[pair] : '';
+      pushNote(`${ch}:${comboRom || 'generic'}`, {
+        char: ch,
+        label: `Small ${ch}`,
+        text: comboRom
+          ? `Blends with ${prevCh} into one syllable: ${pair} (${comboRom}).`
+          : 'Blends with the preceding kana into a -wa glide.'
+      });
+      continue;
+    }
+
+    // 5. Prolonged sound mark (ー) — chōonpu
+    if (ch === 'ー') {
+      const prevPair = (i >= 2) ? (chars[i - 2] + prevCh) : '';
+      const prevComboRom = prevPair ? JA_COMBO_ROMAJI[prevPair] : '';
+      const baseGlyph = prevComboRom ? prevPair : prevCh;
+      const baseRom = prevComboRom || getKanaSingleRomaji(prevCh);
+      const longRom = lengthenRomaji(baseRom);
+      if (baseGlyph && longRom && longRom !== baseRom) {
+        pushNote(`ー:${baseGlyph}`, {
+          char: 'ー',
+          label: 'Long ー',
+          text: `Stretches the preceding vowel sound: ${baseGlyph}ー (${longRom}).`
+        });
+      } else {
+        pushNote('ー:generic', {
+          char: 'ー',
+          label: 'Long ー',
+          text: 'Stretches (doubles the length of) the preceding vowel sound.'
+        });
+      }
+    }
+  }
+
+  return notes;
+}
+
 export function parseJapaneseWordTokens(text, kanjiLookup = null) {
   const chars = Array.from(String(text || ''));
   const kanjiTypes = getJapaneseKanjiReadingTypes(text);
@@ -340,12 +639,15 @@ export function parseJapaneseWordTokens(text, kanjiLookup = null) {
       const keyboardChar = HIRAGANA_SMALL_TO_BASE[ch] || ch;
       const romaji = HIRAGANA_ROMAJI[ch] || '';
       const isSmall = Boolean(HIRAGANA_SMALL_TO_BASE[ch] && ch !== 'ゔ');
+      const smallInfo = isSmall ? getJapaneseSmallKanaLetterInfo(ch) : null;
       tokens.push({
         char: ch,
         display: ch,
         kind: 'hiragana',
+        isSmall,
+        modifierHint: smallInfo ? smallInfo.shortAction : '',
         subLabel: isSmall ? `(${romaji})` : romaji,
-        scriptLabel: 'Hiragana',
+        scriptLabel: isSmall ? 'Small' : 'Hiragana',
         keyboardChar,
         speakText: keyboardChar,
         route: '/scripts/japanese/hiragana'
@@ -359,12 +661,16 @@ export function parseJapaneseWordTokens(text, kanjiLookup = null) {
       const keyboardChar = isLongMark ? null : (KATAKANA_SMALL_TO_BASE[ch] || ch);
       const romaji = KATAKANA_ROMAJI[ch] || '';
       const isSmall = Boolean(KATAKANA_SMALL_TO_BASE[ch] && ch !== 'ヴ');
+      const smallInfo = isSmall ? getJapaneseSmallKanaLetterInfo(ch) : null;
       tokens.push({
         char: ch,
         display: ch,
         kind: 'katakana',
+        isSmall,
+        isLongMark,
+        modifierHint: isLongMark ? 'Stretches the preceding vowel sound' : (smallInfo ? smallInfo.shortAction : ''),
         subLabel: isSmall ? `(${romaji})` : romaji,
-        scriptLabel: 'Katakana',
+        scriptLabel: isLongMark ? 'Long' : (isSmall ? 'Small' : 'Katakana'),
         keyboardChar,
         speakText: isLongMark ? '' : (keyboardChar || ch),
         route: '/scripts/japanese/katakana'
@@ -523,15 +829,19 @@ export function openJapaneseWordZoomModal(word, options = {}) {
       <div class="khmer-zoom-tokens jp-zoom-tokens" aria-label="Tap any character to locate it in Hiragana, Katakana, or Kanji">
         ${tokens.map((tok, idx) => {
           const rTypeClass = tok.kind === 'kanji' && tok.readingType ? ` is-jp-kanji-${tok.readingType}` : '';
+          const modClass = (tok.isSmall || tok.isLongMark) ? ' is-jp-small-kana' : '';
           const rTypeText = tok.readingType === 'j' ? 'Kokuji' : tok.readingType === 'o' ? "On'yomi" : tok.readingType === 'k' ? "Kun'yomi" : '';
+          const scriptName = tok.kind === 'katakana' ? 'Katakana' : 'Hiragana';
           const titleText = tok.kind === 'kanji'
             ? (tok.deckName ? `Locate ${tok.display}${rTypeText ? ` (${rTypeText})` : ''} in ${tok.deckName} Kanji deck` : `Explore ${tok.display} in Kanji`)
-            : `Locate ${tok.display} on ${tok.scriptLabel} keyboard`;
+            : (tok.modifierHint
+                ? `${tok.modifierHint} — tap to locate on ${scriptName} keyboard`
+                : `Locate ${tok.display} on ${scriptName} keyboard`);
           return `
             <div class="khmer-zoom-token-item">
               <div role="button"
                    tabindex="0"
-                   class="khmer-zoom-token-pill jp-zoom-token-pill is-jp-${tok.kind}${rTypeClass}"
+                   class="khmer-zoom-token-pill jp-zoom-token-pill is-jp-${tok.kind}${rTypeClass}${modClass}"
                    data-jp-token-index="${idx}"
                    title="${escapeHtml(titleText)}">
                 <span class="jp-zoom-token-kind">${escapeHtml(tok.scriptLabel)}</span>
@@ -554,9 +864,24 @@ export function openJapaneseWordZoomModal(word, options = {}) {
     `;
   }
 
+  function renderModifierNotesSection(notes) {
+    if (!notes || notes.length === 0) return '';
+    return `
+      <div class="jp-zoom-modifier-notes" aria-label="Small kana and pronunciation notes">
+        ${notes.map(n => `
+          <div class="jp-zoom-modifier-row">
+            <span class="jp-zoom-modifier-badge">${escapeHtml(n.char)}</span>
+            <span class="jp-zoom-modifier-text"><strong>${escapeHtml(n.label)}</strong> — ${escapeHtml(n.text)}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
   function renderContent() {
     if (isClosed) return;
     const tokens = parseJapaneseWordTokens(word.studyWord, activeLookup);
+    const modifierNotes = getJapaneseWordModifierNotes(word.studyWord);
 
     overlay.innerHTML = `
       <div class="modal-box khmer-word-zoom-box jp-word-zoom-box" role="dialog" aria-modal="true">
@@ -581,6 +906,7 @@ export function openJapaneseWordZoomModal(word, options = {}) {
         </div>
         ${word.pronunciation ? `<div class="jp-zoom-pronunciation">${escapeHtml(word.pronunciation)}</div>` : ''}
         ${renderTokensSection(tokens)}
+        ${renderModifierNotesSection(modifierNotes)}
         <div class="khmer-zoom-hint">Tap any character to locate it in its script or Kanji deck, or tap 🔊 to listen</div>
       </div>
     `;

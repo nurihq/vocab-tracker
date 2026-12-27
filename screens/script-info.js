@@ -1,18 +1,19 @@
-import { autoTranslateUi } from '../i18n.js?v=20261227_ja_reading_types_logic';
-import { escapeHtml } from '../languages.js?v=20261227_ja_reading_types_logic';
-import { trackEvent } from '../analytics.js?v=20261227_ja_reading_types_logic';
-import { navigate, navigateBack } from '../app.js?v=20261227_ja_reading_types_logic';
-import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261227_ja_reading_types_logic';
+import { autoTranslateUi } from '../i18n.js?v=20261227_small_kana_notes';
+import { escapeHtml } from '../languages.js?v=20261227_small_kana_notes';
+import { trackEvent } from '../analytics.js?v=20261227_small_kana_notes';
+import { navigate, navigateBack } from '../app.js?v=20261227_small_kana_notes';
+import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20261227_small_kana_notes';
+import { getJapaneseSmallKanaLetterInfo } from '../components/japanese-word-modal.js?v=20261227_small_kana_notes';
 const SCRIPT_INFO_DATA_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261227_ja_reading_types_logic'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261227_ja_reading_types_logic'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261227_ja_reading_types_logic'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261227_ja_reading_types_logic'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261227_ja_reading_types_logic'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261227_ja_reading_types_logic'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261227_ja_reading_types_logic'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261227_ja_reading_types_logic'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261227_ja_reading_types_logic')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261227_small_kana_notes'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261227_small_kana_notes'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261227_small_kana_notes'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261227_small_kana_notes'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261227_small_kana_notes'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261227_small_kana_notes'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261227_small_kana_notes'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261227_small_kana_notes'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261227_small_kana_notes')
 };
 const loadedScriptInfoData = new Map();
 
@@ -957,6 +958,7 @@ function renderJapaneseExpandedKeyboardScreen(container, scriptId, sections) {
     if (!selectedCharSlot) return '';
     const { char, romaji, groupLabel } = selectedCharSlot;
     const isRemembered = Boolean(learnedMap[char]);
+    const smallKanaInfo = getJapaneseSmallKanaLetterInfo(char);
 
     return `
       <div class="jp-focus-overlay char-action-overlay" id="char-action-overlay" role="dialog" aria-modal="true">
@@ -973,6 +975,16 @@ function renderJapaneseExpandedKeyboardScreen(container, scriptId, sections) {
             <div class="char-action-romaji">${romaji}</div>
             ${groupLabel ? `<div class="char-action-submeta">${groupLabel}</div>` : ''}
           </div>
+
+          ${smallKanaInfo ? `
+            <div class="char-action-small-note">
+              <div class="char-action-small-note-header">
+                <span class="char-action-small-glyph">${escapeHtml(smallKanaInfo.smallChar)}</span>
+                <span class="char-action-small-title">Small form · ${escapeHtml(smallKanaInfo.roleName)}</span>
+              </div>
+              <p class="char-action-small-desc">${escapeHtml(smallKanaInfo.description)}</p>
+            </div>
+          ` : ''}
 
           <div class="char-action-buttons">
             <button

@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261227_ja_reading_types_logic';
+import { t } from '../i18n.js?v=20261227_small_kana_notes';
 
 export const Modal = {
   activeOverlay: null,

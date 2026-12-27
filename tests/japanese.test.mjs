@@ -26,11 +26,11 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261227_ja_reading_types_logic');
-const { Navbar } = await import('../components/navbar.js?v=20261227_ja_reading_types_logic');
-const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261227_ja_reading_types_logic');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261227_ja_reading_types_logic');
-const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261227_ja_reading_types_logic');
+const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261227_small_kana_notes');
+const { Navbar } = await import('../components/navbar.js?v=20261227_small_kana_notes');
+const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261227_small_kana_notes');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261227_small_kana_notes');
+const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261227_small_kana_notes');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -398,7 +398,7 @@ test('12. Extended Jinmeiyo and Hyogai collections cover 6,973 kanji and resolve
 });
 
 test('13. Japanese translation candidates are identical for mobile "Eleven" vs web "eleven" and filter out numerals/katakana loans', async () => {
-  const { getTranslationCandidates } = await import('../api.js?v=20261227_ja_reading_types_logic');
+  const { getTranslationCandidates } = await import('../api.js?v=20261227_small_kana_notes');
   const origFetch = globalThis.fetch;
 
   const queriesSeen = [];
@@ -464,7 +464,7 @@ test('13. Japanese translation candidates are identical for mobile "Eleven" vs w
 });
 
 test('14. normalizeJapaneseSpeechText maps mispronounced standalone numeral kanji to standard hiragana readings', async () => {
-  const { normalizeJapaneseSpeechText, getCachedJapaneseHiragana } = await import('../api.js?v=20261227_ja_reading_types_logic');
+  const { normalizeJapaneseSpeechText, getCachedJapaneseHiragana } = await import('../api.js?v=20261227_small_kana_notes');
   assert.equal(normalizeJapaneseSpeechText('八'), 'はち');
   assert.equal(normalizeJapaneseSpeechText('三'), 'さん');
   assert.equal(normalizeJapaneseSpeechText('四'), 'よん');
@@ -496,7 +496,7 @@ test('15. Per-language Auto Romanisation works for Japanese and all languages an
     getLanguageAutoRomanisationPref,
     updateAppSettings,
     fetchWordRomanisation
-  } = await import('../api.js?v=20261227_ja_reading_types_logic');
+  } = await import('../api.js?v=20261227_small_kana_notes');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -547,7 +547,7 @@ test('16. Japanese Auto Hiragana and Auto Romanisation work independently and to
     romajiToHiragana,
     fetchJapaneseHiragana,
     fetchAutoPronunciation
-  } = await import('../api.js?v=20261227_ja_reading_types_logic');
+  } = await import('../api.js?v=20261227_small_kana_notes');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -608,8 +608,8 @@ test('16. Japanese Auto Hiragana and Auto Romanisation work independently and to
 });
 
 test('17. renderDeckWordsScreen renders without TDZ crash when Japanese Auto Hiragana/Romanisation are enabled and hydrates readings', async () => {
-  const { setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_ja_reading_types_logic');
-  const { renderDeckWordsScreen } = await import('../screens/deck-words.js?v=20261227_ja_reading_types_logic');
+  const { setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_small_kana_notes');
+  const { renderDeckWordsScreen } = await import('../screens/deck-words.js?v=20261227_small_kana_notes');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
   ls.set('vocab_tracker_local_data', JSON.stringify({
@@ -672,7 +672,7 @@ test('17. renderDeckWordsScreen renders without TDZ crash when Japanese Auto Hir
 });
 
 test('18. Separate reading overrides (hiragana/romanisation) work cleanly and stay independent of personal notes', async () => {
-  const { getWordListReadingDisplay, fetchWordListReading, setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_ja_reading_types_logic');
+  const { getWordListReadingDisplay, fetchWordListReading, setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261227_small_kana_notes');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -724,7 +724,7 @@ test('19. English cardinal numbers resolve cleanly to exact Japanese Kanji + Hir
     parseEnglishCardinalNumber,
     intToJapaneseKanji,
     getTranslationCandidates
-  } = await import('../api.js?v=20261227_ja_reading_types_logic');
+  } = await import('../api.js?v=20261227_small_kana_notes');
 
   assert.equal(parseEnglishCardinalNumber('thirty'), 30);
   assert.equal(parseEnglishCardinalNumber('Twenty-One'), 21);
@@ -778,4 +778,51 @@ test('19. English cardinal numbers resolve cleanly to exact Japanese Kanji + Hir
   } finally {
     globalThis.fetch = origFetch;
   }
+});
+
+test('20. Small kana explanations cover letter modal and contextual word modal notes (っ/ッ, ゃゅょ, small vowels, ー)', async () => {
+  const {
+    getJapaneseSmallKanaLetterInfo,
+    getJapaneseWordModifierNotes
+  } = await import('../components/japanese-word-modal.js?v=20261227_small_kana_notes');
+
+  // Letter modal info by base char or small char
+  const tsuInfo = getJapaneseSmallKanaLetterInfo('つ');
+  assert.equal(tsuInfo.smallChar, 'っ');
+  assert.match(tsuInfo.description, /doubles the following consonant/i);
+  assert.deepEqual(getJapaneseSmallKanaLetterInfo('っ'), tsuInfo);
+
+  const yoInfo = getJapaneseSmallKanaLetterInfo('よ');
+  assert.equal(yoInfo.smallChar, 'ょ');
+  assert.match(yoInfo.description, /single syllable/i);
+
+  const katIInfo = getJapaneseSmallKanaLetterInfo('イ');
+  assert.equal(katIInfo.smallChar, 'ィ');
+  assert.match(katIInfo.description, /ティ/);
+
+  assert.equal(getJapaneseSmallKanaLetterInfo('か'), null);
+
+  // Word modal contextual notes
+  const chottoNotes = getJapaneseWordModifierNotes('ちょっと');
+  assert.equal(chottoNotes.length, 2);
+  assert.equal(chottoNotes[0].char, 'ょ');
+  assert.match(chottoNotes[0].text, /ちょ \(cho\)/);
+  assert.equal(chottoNotes[1].char, 'っ');
+  assert.match(chottoNotes[1].text, /と → tto/);
+
+  const itchiNotes = getJapaneseWordModifierNotes('いっち');
+  assert.equal(itchiNotes.length, 1);
+  assert.match(itchiNotes[0].text, /ち → tchi/);
+
+  const juuyonNotes = getJapaneseWordModifierNotes('じゅうよん');
+  assert.equal(juuyonNotes.length, 1);
+  assert.match(juuyonNotes[0].text, /じゅ \(ju\)/);
+
+  const partyNotes = getJapaneseWordModifierNotes('パーティー');
+  assert.equal(partyNotes.length, 3);
+  assert.match(partyNotes[0].text, /パー \(pā\)/);
+  assert.match(partyNotes[1].text, /ティ \(ti\)/);
+  assert.match(partyNotes[2].text, /ティー \(tī\)/);
+
+  assert.deepEqual(getJapaneseWordModifierNotes('さくら'), []);
 });

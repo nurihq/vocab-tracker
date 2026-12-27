@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_ja_reading_types_logic';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261227_ja_reading_types_logic';
-import { Api, getLocalStore } from '../api.js?v=20261227_ja_reading_types_logic';
-import { Modal } from '../components/modal.js?v=20261227_ja_reading_types_logic';
-import { trackEvent } from '../analytics.js?v=20261227_ja_reading_types_logic';
-import { navigate } from '../app.js?v=20261227_ja_reading_types_logic';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261227_ja_reading_types_logic';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_small_kana_notes';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261227_small_kana_notes';
+import { Api, getLocalStore } from '../api.js?v=20261227_small_kana_notes';
+import { Modal } from '../components/modal.js?v=20261227_small_kana_notes';
+import { trackEvent } from '../analytics.js?v=20261227_small_kana_notes';
+import { navigate } from '../app.js?v=20261227_small_kana_notes';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261227_small_kana_notes';
 
 export function renderDecksScreen(container, params = {}) {
   const langCode = params.code || 'ja';

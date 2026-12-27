@@ -1,16 +1,16 @@
-import { autoTranslateUi } from '../i18n.js?v=20261227_ja_reading_types_logic';
-import { trackEvent } from '../analytics.js?v=20261227_ja_reading_types_logic';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261227_ja_reading_types_logic';
+import { autoTranslateUi } from '../i18n.js?v=20261227_small_kana_notes';
+import { trackEvent } from '../analytics.js?v=20261227_small_kana_notes';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261227_small_kana_notes';
 const SCRIPT_PRACTICE_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261227_ja_reading_types_logic'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261227_ja_reading_types_logic'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261227_ja_reading_types_logic'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261227_ja_reading_types_logic'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261227_ja_reading_types_logic'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261227_ja_reading_types_logic'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261227_ja_reading_types_logic'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261227_ja_reading_types_logic'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261227_ja_reading_types_logic')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261227_small_kana_notes'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261227_small_kana_notes'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261227_small_kana_notes'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261227_small_kana_notes'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261227_small_kana_notes'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261227_small_kana_notes'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261227_small_kana_notes'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261227_small_kana_notes'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261227_small_kana_notes')
 };
 const loadedPracticeData = new Map();
 
