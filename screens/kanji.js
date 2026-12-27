@@ -1,11 +1,11 @@
-import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261227_kanji_phonetic_context';
-import { trackEvent } from '../analytics.js?v=20261227_kanji_phonetic_context';
-import { navigate, navigateBack } from '../app.js?v=20261227_kanji_phonetic_context';
-import { escapeHtml } from '../languages.js?v=20261227_kanji_phonetic_context';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText, shouldExpandKanjiChineseByDefault } from '../api.js?v=20261227_kanji_phonetic_context';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261227_kanji_phonetic_context';
-import { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } from '../scripts/data/kanji-collections.js?v=20261227_kanji_phonetic_context';
-import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261227_kanji_phonetic_context';
+import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261227_kanji_modal_mobile_fix';
+import { trackEvent } from '../analytics.js?v=20261227_kanji_modal_mobile_fix';
+import { navigate, navigateBack } from '../app.js?v=20261227_kanji_modal_mobile_fix';
+import { escapeHtml } from '../languages.js?v=20261227_kanji_modal_mobile_fix';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText, shouldExpandKanjiChineseByDefault } from '../api.js?v=20261227_kanji_modal_mobile_fix';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261227_kanji_modal_mobile_fix';
+import { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } from '../scripts/data/kanji-collections.js?v=20261227_kanji_modal_mobile_fix';
+import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261227_kanji_modal_mobile_fix';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -27,9 +27,9 @@ async function loadCollectionKanji(collectionId) {
   if (LOADED_COLLECTIONS[collectionId]) return LOADED_COLLECTIONS[collectionId];
   if (!COLLECTION_LOAD_PROMISES[collectionId]) {
     const loader = collectionId === 'jinmeiyo'
-      ? import('../scripts/data/kanji-jinmeiyo-data.js?v=20261227_kanji_phonetic_context').then(m => m.JINMEIYO_LIST || [])
+      ? import('../scripts/data/kanji-jinmeiyo-data.js?v=20261227_kanji_modal_mobile_fix').then(m => m.JINMEIYO_LIST || [])
       : collectionId === 'hyogai'
-        ? import('../scripts/data/kanji-hyogai-data.js?v=20261227_kanji_phonetic_context').then(m => m.HYOGAI_LIST || [])
+        ? import('../scripts/data/kanji-hyogai-data.js?v=20261227_kanji_modal_mobile_fix').then(m => m.HYOGAI_LIST || [])
         : Promise.resolve([]);
     COLLECTION_LOAD_PROMISES[collectionId] = loader.then((list) => {
       LOADED_COLLECTIONS[collectionId] = list;
@@ -443,7 +443,7 @@ async function loadKanjiReadingGlosses(forChar = '') {
       return { glosses: extendedGlossesCache, chinese: extendedChineseCache };
     }
     if (!extendedGlossesPromise) {
-      extendedGlossesPromise = import('../scripts/data/kanji-extended-glosses.js?v=20261227_kanji_phonetic_context')
+      extendedGlossesPromise = import('../scripts/data/kanji-extended-glosses.js?v=20261227_kanji_modal_mobile_fix')
         .then((mod) => {
           extendedGlossesCache = mod.EXTENDED_KANJI_READING_GLOSSES || {};
           extendedChineseCache = mod.EXTENDED_KANJI_CHINESE_MEANINGS || {};
@@ -461,7 +461,7 @@ async function loadKanjiReadingGlosses(forChar = '') {
     return { glosses: readingGlossesCache, chinese: chineseMeaningsCache };
   }
   if (!readingGlossesPromise) {
-    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261227_kanji_phonetic_context')
+    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261227_kanji_modal_mobile_fix')
       .then((mod) => {
         readingGlossesCache = mod.KANJI_READING_GLOSSES || {};
         chineseMeaningsCache = mod.KANJI_CHINESE_MEANINGS || {};
@@ -696,27 +696,28 @@ function openKanjiDetailModal(item, options = {}) {
               <span class="kanji-modal-meaning-caption">Japanese Meaning</span>
               <h2 class="kanji-modal-meaning">${escapeHtml(item.m.join(', '))}</h2>
             </div>
-            <div class="kanji-modal-meta-row">
-              <span class="badge">${item.s} ${item.s === 1 ? 'stroke' : 'strokes'}</span>
-              <button type="button"
-                      class="tile-action-btn kanji-modal-sound-btn"
-                      id="kanji-modal-sound-btn"
-                      title="Most common reading (${preferredTypeLabel}): ${escapeHtml(preferred.display)}${preferred.romaji ? ` (${escapeHtml(preferred.romaji)})` : ''}"
-                      aria-label="Play most common reading">
-                ${speakerSvg}
-              </button>
+            <div class="kanji-modal-hero-bottom">
+              <div class="kanji-modal-meta-row">
+                <span class="badge">${item.s} ${item.s === 1 ? 'stroke' : 'strokes'}</span>
+                <button type="button"
+                        class="tile-action-btn kanji-modal-sound-btn"
+                        id="kanji-modal-sound-btn"
+                        title="Most common reading (${preferredTypeLabel}): ${escapeHtml(preferred.display)}${preferred.romaji ? ` (${escapeHtml(preferred.romaji)})` : ''}"
+                        aria-label="Play most common reading">
+                  ${speakerSvg}
+                </button>
+              </div>
+              <label class="kanji-learned-toggle ${isLearned ? 'is-learned' : ''}" for="kanji-modal-toggle-learned" title="${isLearned ? 'Unmark as learned' : 'Mark as learned'}">
+                <input type="checkbox" id="kanji-modal-toggle-learned" class="kanji-learned-checkbox" ${isLearned ? 'checked' : ''} />
+                <span class="kanji-learned-box" aria-hidden="true">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </span>
+                <span class="kanji-learned-label">Learned</span>
+              </label>
             </div>
           </div>
-
-          <label class="kanji-learned-toggle ${isLearned ? 'is-learned' : ''}" for="kanji-modal-toggle-learned" title="${isLearned ? 'Unmark as learned' : 'Mark as learned'}">
-            <input type="checkbox" id="kanji-modal-toggle-learned" class="kanji-learned-checkbox" ${isLearned ? 'checked' : ''} />
-            <span class="kanji-learned-box" aria-hidden="true">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="20 6 9 17 4 12"/>
-              </svg>
-            </span>
-            <span class="kanji-learned-label">Learned</span>
-          </label>
         </div>
 
         <div class="kanji-modal-readings">

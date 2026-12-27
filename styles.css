@@ -6804,7 +6804,7 @@ body.is-script-practice-route .main-content {
 .kanji-modal-hero {
   display: flex;
   gap: 1rem;
-  align-items: center;
+  align-items: stretch;
   flex-wrap: nowrap;
   padding-bottom: 1rem;
   border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
@@ -6885,9 +6885,22 @@ body.is-script-practice-route .main-content {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 0.55rem;
+}
+
+.kanji-modal-meaning-group {
+  padding-right: 2rem;
+}
+
+.kanji-modal-hero-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 0.5rem;
+  flex-wrap: wrap;
+  width: 100%;
 }
 
 .kanji-learned-toggle {
@@ -6904,7 +6917,6 @@ body.is-script-practice-route .main-content {
   cursor: pointer;
   flex-shrink: 0;
   user-select: none;
-  align-self: flex-end;
   margin-left: auto;
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.12s ease;
 }
@@ -7025,12 +7037,18 @@ body.is-script-practice-route .main-content {
 
 @media (max-width: 520px) {
   .kanji-modal-hero {
-    flex-wrap: wrap;
-    gap: 0.8rem;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 0.75rem;
   }
 
   .kanji-modal-hero-info {
-    padding-right: 2.1rem;
+    min-height: 84px;
+    gap: 0.45rem;
+  }
+
+  .kanji-modal-meaning-group {
+    padding-right: 1.85rem;
   }
 
   .kanji-modal-glyph-wrap {
@@ -7046,8 +7064,8 @@ body.is-script-practice-route .main-content {
   }
 
   .kanji-learned-toggle {
-    padding: 0.4rem 0.68rem;
-    font-size: 0.78rem;
+    padding: 0.36rem 0.62rem;
+    font-size: 0.76rem;
   }
 }
 
@@ -7466,7 +7484,9 @@ body.is-script-practice-route .main-content {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 2rem;
   min-width: 2rem;
+  max-width: 2rem;
   height: 2rem;
   padding: 0 0.25rem;
   border-radius: 7px;
@@ -7485,6 +7505,12 @@ body.is-script-practice-route .main-content {
 .kanji-chinese-glyph.is-ancient-svg {
   padding: 0.16rem;
   cursor: default;
+  overflow: hidden;
+}
+
+.kanji-chinese-glyph.is-ancient-svg .kanji-ancient-svg {
+  width: 1.62rem;
+  height: 1.62rem;
 }
 
 .kanji-ancient-svg {

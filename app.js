@@ -1,25 +1,25 @@
-import { Navbar } from './components/navbar.js?v=20261227_kanji_phonetic_context';
-import { Modal } from './components/modal.js?v=20261227_kanji_phonetic_context';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261227_kanji_phonetic_context';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261227_kanji_phonetic_context';
-import { setI18nBaseLang } from './i18n.js?v=20261227_kanji_phonetic_context';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261227_kanji_phonetic_context';
-import { trackPageView, trackEvent } from './analytics.js?v=20261227_kanji_phonetic_context';
+import { Navbar } from './components/navbar.js?v=20261227_kanji_modal_mobile_fix';
+import { Modal } from './components/modal.js?v=20261227_kanji_modal_mobile_fix';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20261227_kanji_modal_mobile_fix';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20261227_kanji_modal_mobile_fix';
+import { setI18nBaseLang } from './i18n.js?v=20261227_kanji_modal_mobile_fix';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20261227_kanji_modal_mobile_fix';
+import { trackPageView, trackEvent } from './analytics.js?v=20261227_kanji_modal_mobile_fix';
 
 const SCREEN_LOADERS = {
-  home: () => import('./screens/home.js?v=20261227_kanji_phonetic_context'),
-  signin: () => import('./screens/signin.js?v=20261227_kanji_phonetic_context'),
-  studyLanguages: () => import('./screens/study-languages.js?v=20261227_kanji_phonetic_context'),
-  decks: () => import('./screens/decks.js?v=20261227_kanji_phonetic_context'),
-  deckWords: () => import('./screens/deck-words.js?v=20261227_kanji_phonetic_context'),
-  flashcards: () => import('./screens/flashcards.js?v=20261227_kanji_phonetic_context'),
-  about: () => import('./screens/about.js?v=20261227_kanji_phonetic_context'),
-  blog: () => import('./screens/blog.js?v=20261227_kanji_phonetic_context'),
-  scripts: () => import('./screens/scripts.js?v=20261227_kanji_phonetic_context'),
-  scriptInfo: () => import('./screens/script-info.js?v=20261227_kanji_phonetic_context'),
-  scriptPractice: () => import('./screens/script-practice.js?v=20261227_kanji_phonetic_context'),
-  kanji: () => import('./screens/kanji.js?v=20261227_kanji_phonetic_context'),
-  settings: () => import('./screens/settings.js?v=20261227_kanji_phonetic_context')
+  home: () => import('./screens/home.js?v=20261227_kanji_modal_mobile_fix'),
+  signin: () => import('./screens/signin.js?v=20261227_kanji_modal_mobile_fix'),
+  studyLanguages: () => import('./screens/study-languages.js?v=20261227_kanji_modal_mobile_fix'),
+  decks: () => import('./screens/decks.js?v=20261227_kanji_modal_mobile_fix'),
+  deckWords: () => import('./screens/deck-words.js?v=20261227_kanji_modal_mobile_fix'),
+  flashcards: () => import('./screens/flashcards.js?v=20261227_kanji_modal_mobile_fix'),
+  about: () => import('./screens/about.js?v=20261227_kanji_modal_mobile_fix'),
+  blog: () => import('./screens/blog.js?v=20261227_kanji_modal_mobile_fix'),
+  scripts: () => import('./screens/scripts.js?v=20261227_kanji_modal_mobile_fix'),
+  scriptInfo: () => import('./screens/script-info.js?v=20261227_kanji_modal_mobile_fix'),
+  scriptPractice: () => import('./screens/script-practice.js?v=20261227_kanji_modal_mobile_fix'),
+  kanji: () => import('./screens/kanji.js?v=20261227_kanji_modal_mobile_fix'),
+  settings: () => import('./screens/settings.js?v=20261227_kanji_modal_mobile_fix')
 };
 const loadedScreens = new Map();
 const pendingScreens = new Map();
