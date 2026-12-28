@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261227_kanji_modal_mobile_fix';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261227_kanji_modal_mobile_fix';
-import { Auth, Api } from '../api.js?v=20261227_kanji_modal_mobile_fix';
-import { trackEvent } from '../analytics.js?v=20261227_kanji_modal_mobile_fix';
-import { navigate } from '../app.js?v=20261227_kanji_modal_mobile_fix';
+import { CONFIG } from '../config.js?v=20261228_kanji_auto_open_modal';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261228_kanji_auto_open_modal';
+import { Auth, Api } from '../api.js?v=20261228_kanji_auto_open_modal';
+import { trackEvent } from '../analytics.js?v=20261228_kanji_auto_open_modal';
+import { navigate } from '../app.js?v=20261228_kanji_auto_open_modal';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();
