@@ -1,11 +1,11 @@
-import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261228_kanji_origin_visual';
-import { trackEvent } from '../analytics.js?v=20261228_kanji_origin_visual';
-import { navigate, navigateBack } from '../app.js?v=20261228_kanji_origin_visual';
-import { escapeHtml } from '../languages.js?v=20261228_kanji_origin_visual';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText, shouldExpandKanjiChineseByDefault } from '../api.js?v=20261228_kanji_origin_visual';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261228_kanji_origin_visual';
-import { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } from '../scripts/data/kanji-collections.js?v=20261228_kanji_origin_visual';
-import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261228_kanji_origin_visual';
+import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261228_kanji_origin_clean_jp';
+import { trackEvent } from '../analytics.js?v=20261228_kanji_origin_clean_jp';
+import { navigate, navigateBack } from '../app.js?v=20261228_kanji_origin_clean_jp';
+import { escapeHtml } from '../languages.js?v=20261228_kanji_origin_clean_jp';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText, shouldExpandKanjiChineseByDefault } from '../api.js?v=20261228_kanji_origin_clean_jp';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261228_kanji_origin_clean_jp';
+import { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } from '../scripts/data/kanji-collections.js?v=20261228_kanji_origin_clean_jp';
+import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261228_kanji_origin_clean_jp';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -27,9 +27,9 @@ async function loadCollectionKanji(collectionId) {
   if (LOADED_COLLECTIONS[collectionId]) return LOADED_COLLECTIONS[collectionId];
   if (!COLLECTION_LOAD_PROMISES[collectionId]) {
     const loader = collectionId === 'jinmeiyo'
-      ? import('../scripts/data/kanji-jinmeiyo-data.js?v=20261228_kanji_origin_visual').then(m => m.JINMEIYO_LIST || [])
+      ? import('../scripts/data/kanji-jinmeiyo-data.js?v=20261228_kanji_origin_clean_jp').then(m => m.JINMEIYO_LIST || [])
       : collectionId === 'hyogai'
-        ? import('../scripts/data/kanji-hyogai-data.js?v=20261228_kanji_origin_visual').then(m => m.HYOGAI_LIST || [])
+        ? import('../scripts/data/kanji-hyogai-data.js?v=20261228_kanji_origin_clean_jp').then(m => m.HYOGAI_LIST || [])
         : Promise.resolve([]);
     COLLECTION_LOAD_PROMISES[collectionId] = loader.then((list) => {
       LOADED_COLLECTIONS[collectionId] = list;
@@ -161,56 +161,25 @@ function formatKanaWithRomaji(kana) {
   return rom ? `<strong>${escapeHtml(clean)}</strong> (${escapeHtml(rom)})` : `<strong>${escapeHtml(clean)}</strong>`;
 }
 
-const ORIGIN_MEANING_STOPWORDS = new Set([
-  'a', 'an', 'the', 'of', 'to', 'in', 'on', 'at', 'for', 'with', 'by', 'or', 'and',
-  'be', 'as', 'from', 'into', 'up', 'out', 'off', 'one', 'ones', 'becoming', 'make',
-  'get', 'do', 'go', 'radical', 'kanji', 'character', 'small', 'big', 'large', 'old',
-  'new', 'good', 'bad', 'level', 'play', 'thing', 'things', 'person', 'place', 'state'
-]);
-
-function findSharedOriginMeaning(itemMeanings, phoneticMeanings) {
-  const toWords = (arr) => {
-    const out = new Map();
-    for (const raw of (arr || [])) {
-      const words = String(raw || '').toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/);
-      for (const w of words) {
-        if (w.length >= 4 && !ORIGIN_MEANING_STOPWORDS.has(w) && !out.has(w)) {
-          out.set(w, w);
-        }
-      }
-    }
-    return out;
-  };
-  const a = toWords(itemMeanings);
-  const b = toWords(phoneticMeanings);
-  for (const word of a.keys()) {
-    if (b.has(word)) return word;
-  }
-  return '';
-}
-
 export function buildKanjiOriginContext(item, kanjiMap = ALL_KANJI_BY_CHAR) {
   const rawOrigin = String(item?.o || '').trim();
 
-  // 1. Two-part Category + Sound compound (3,724 kanji across Joyo/Jinmeiyo/Hyogai)
+  // 1. Two-part compound (3,724 kanji across Joyo/Jinmeiyo/Hyogai): show clean visual pieces + Japanese On'yomi link if it matches
   const phonoMatch = rawOrigin.match(/^Phono-semantic compound:\s*([^\s(]+)\s*\(([^)]+)\)\s*gives the meaning,\s*while\s+([^\s,.;()]+)\s+gives the historical sound\.?$/i);
   if (phonoMatch) {
     const [, meaningChar, meaningGloss, phoneticChar] = phonoMatch;
     const pItem = (phoneticChar !== item?.k) ? (kanjiMap?.get(phoneticChar) || null) : null;
     const pMeaning = pItem?.m?.[0] ? pItem.m[0].toLowerCase() : '';
-    const sharedMeaning = pItem ? findSharedOriginMeaning(item?.m, pItem.m) : '';
-    const isDualRole = Boolean(sharedMeaning);
 
     const myOns = (item?.on || []).map(x => String(x || '').replace(/[.-]/g, '').trim()).filter(Boolean);
     const pOns = (pItem?.on || []).map(x => String(x || '').replace(/[.-]/g, '').trim()).filter(Boolean);
-    const primaryKun = (item?.kun?.[0] || '').replace(/[.-]/g, '').trim();
 
-    let soundChipLine = '';
-    let soundRelation = '';
+    let rightSubline = 'component';
+    let sharedOnNote = '';
     const exactOn = myOns.find(o => pOns.includes(o));
     if (exactOn) {
-      soundChipLine = formatKanaWithRomaji(exactOn);
-      soundRelation = `the On'yomi sound ${formatKanaWithRomaji(exactOn)}`;
+      rightSubline = `On'yomi ${formatKanaWithRomaji(exactOn)}`;
+      sharedOnNote = `Shares On'yomi ${formatKanaWithRomaji(exactOn)} with <strong>${escapeHtml(phoneticChar)}</strong>.`;
     } else {
       let voicedMyOn = '';
       let voicedPOn = '';
@@ -224,69 +193,39 @@ export function buildKanjiOriginContext(item, kanjiMap = ALL_KANJI_BY_CHAR) {
         }
       }
       if (voicedMyOn && voicedPOn) {
-        soundChipLine = `${escapeHtml(voicedPOn)} → ${formatKanaWithRomaji(voicedMyOn)}`;
-        soundRelation = `its Chinese-origin sound (${formatKanaWithRomaji(voicedPOn)} → ${formatKanaWithRomaji(voicedMyOn)}, differing only in voicing)`;
-      } else if (pOns.length > 0 && myOns.length > 0) {
-        soundChipLine = `${escapeHtml(pOns[0])} → ${escapeHtml(myOns[0])}`;
-        soundRelation = `its Old Chinese sound (which shifted over time from ${formatKanaWithRomaji(pOns[0])} to ${formatKanaWithRomaji(myOns[0])})`;
-      } else if (myOns.length > 0) {
-        soundChipLine = `→ ${formatKanaWithRomaji(myOns[0])}`;
-        soundRelation = `its Old Chinese sound (now On'yomi ${formatKanaWithRomaji(myOns[0])})`;
-      } else {
-        soundRelation = 'its Old Chinese pronunciation';
+        rightSubline = `${escapeHtml(voicedPOn)} → ${formatKanaWithRomaji(voicedMyOn)}`;
+        sharedOnNote = `Shares On'yomi sound with <strong>${escapeHtml(phoneticChar)}</strong> (${formatKanaWithRomaji(voicedPOn)} → ${formatKanaWithRomaji(voicedMyOn)}).`;
       }
     }
-
-    const catPartText = `<strong>${escapeHtml(meaningChar)}</strong> (${escapeHtml(meaningGloss)})`;
-    const soundPartText = pMeaning
-      ? `<strong>${escapeHtml(phoneticChar)}</strong> (${escapeHtml(pMeaning)})`
-      : `<strong>${escapeHtml(phoneticChar)}</strong>`;
-
-    const takeaway1 = isDualRole
-      ? `<strong>How it works:</strong> ${catPartText} sets the category, while ${soundPartText} gives both the "${escapeHtml(sharedMeaning)}" meaning and ${soundRelation}.`
-      : `<strong>How it works:</strong> ${catPartText} sets the category; ${soundPartText} is there for ${soundRelation}, not its meaning.`;
-
-    const takeaway2 = primaryKun
-      ? `<strong>Why it doesn't sound like ${escapeHtml(primaryKun)}:</strong> Native Japanese ${formatKanaWithRomaji(primaryKun)} is a separate spoken word — the sound part only explains the Chinese-origin On'yomi.`
-      : '';
-
-    const rightRoleLabel = isDualRole ? 'Meaning & Sound' : 'Sound Only';
 
     const breakdownHtml = `
       <div class="kanji-origin-equation" aria-label="Kanji component breakdown">
         <div class="kanji-origin-part is-meaning">
-          <span class="kanji-origin-part-role">Category</span>
           <div class="kanji-origin-part-main">
             <span class="kanji-origin-part-glyph">${escapeHtml(meaningChar)}</span>
             <div class="kanji-origin-part-meta">
               <span class="kanji-origin-part-gloss">${escapeHtml(meaningGloss)}</span>
-              <span class="kanji-origin-part-reading">radical clue</span>
+              <span class="kanji-origin-part-reading">radical</span>
             </div>
           </div>
         </div>
         <span class="kanji-origin-plus" aria-hidden="true">+</span>
-        <div class="kanji-origin-part is-sound">
-          <span class="kanji-origin-part-role">${rightRoleLabel}</span>
+        <div class="kanji-origin-part ${sharedOnNote ? 'is-sound' : ''}">
           <div class="kanji-origin-part-main">
             <span class="kanji-origin-part-glyph">${escapeHtml(phoneticChar)}</span>
             <div class="kanji-origin-part-meta">
-              <span class="kanji-origin-part-gloss">${escapeHtml(pMeaning || 'phonetic part')}</span>
-              ${soundChipLine ? `<span class="kanji-origin-part-reading">${soundChipLine}</span>` : ''}
+              <span class="kanji-origin-part-gloss">${escapeHtml(pMeaning || 'component')}</span>
+              <span class="kanji-origin-part-reading">${rightSubline}</span>
             </div>
           </div>
         </div>
       </div>
-      <ul class="kanji-origin-takeaways">
-        <li>${takeaway1}</li>
-        ${takeaway2 ? `<li>${takeaway2}</li>` : ''}
-      </ul>
+      ${sharedOnNote ? `<p class="kanji-origin-shared-note">${sharedOnNote}</p>` : ''}
     `;
 
     return {
-      badge: isDualRole ? 'Category + Meaning & Sound' : 'Category + Sound',
-      badgeTitle: isDualRole
-        ? 'The radical sets the category, while the other part supplies both meaning and Chinese-origin sound'
-        : 'The radical sets the category, while the other part hints at the Chinese-origin On\'yomi sound',
+      badge: '',
+      badgeTitle: '',
       bodyHtml: breakdownHtml
     };
   }
@@ -558,7 +497,7 @@ async function loadKanjiReadingGlosses(forChar = '') {
       return { glosses: extendedGlossesCache, chinese: extendedChineseCache };
     }
     if (!extendedGlossesPromise) {
-      extendedGlossesPromise = import('../scripts/data/kanji-extended-glosses.js?v=20261228_kanji_origin_visual')
+      extendedGlossesPromise = import('../scripts/data/kanji-extended-glosses.js?v=20261228_kanji_origin_clean_jp')
         .then((mod) => {
           extendedGlossesCache = mod.EXTENDED_KANJI_READING_GLOSSES || {};
           extendedChineseCache = mod.EXTENDED_KANJI_CHINESE_MEANINGS || {};
@@ -576,7 +515,7 @@ async function loadKanjiReadingGlosses(forChar = '') {
     return { glosses: readingGlossesCache, chinese: chineseMeaningsCache };
   }
   if (!readingGlossesPromise) {
-    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261228_kanji_origin_visual')
+    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261228_kanji_origin_clean_jp')
       .then((mod) => {
         readingGlossesCache = mod.KANJI_READING_GLOSSES || {};
         chineseMeaningsCache = mod.KANJI_CHINESE_MEANINGS || {};
