@@ -7601,38 +7601,182 @@ body.is-script-practice-route .main-content {
   margin-bottom: 0.35rem;
 }
 
+.kanji-origin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.kanji-origin-header .kanji-origin-title {
+  margin-bottom: 0;
+}
+
+.kanji-origin-type-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.18rem 0.52rem;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
 .kanji-origin-text {
   margin: 0;
   font-size: 0.94rem;
   line-height: 1.5;
 }
 
-.kanji-origin-sound-note {
-  margin-top: 0.5rem;
-  padding: 0.55rem 0.72rem;
-  border-radius: var(--radius-sm);
-  background: var(--bg-subtle);
-  border-left: 3px solid rgba(198, 40, 40, 0.45);
-  font-size: 0.82rem;
-  line-height: 1.48;
+.kanji-origin-equation {
+  display: flex;
+  align-items: stretch;
+  gap: 0.45rem;
+}
+
+.kanji-origin-part {
+  flex: 1;
+  min-width: 0;
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.kanji-origin-part.is-meaning {
+  border-top: 2.5px solid rgba(59, 130, 246, 0.55);
+}
+
+.kanji-origin-part.is-sound {
+  border-top: 2.5px solid rgba(198, 40, 40, 0.55);
+}
+
+.kanji-origin-part-role {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.kanji-origin-part.is-meaning .kanji-origin-part-role {
+  color: #2563eb;
+}
+
+[data-theme="dark"] .kanji-origin-part.is-meaning .kanji-origin-part-role {
+  color: #60a5fa;
+}
+
+.kanji-origin-part.is-sound .kanji-origin-part-role {
+  color: #c62828;
+}
+
+[data-theme="dark"] .kanji-origin-part.is-sound .kanji-origin-part-role {
+  color: #f87171;
+}
+
+.kanji-origin-part-main {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.kanji-origin-part-glyph {
+  font-family: 'Noto Sans JP', var(--font-sans);
+  font-size: 1.7rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text-primary);
+  flex-shrink: 0;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  cursor: text;
+}
+
+.kanji-origin-part-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.kanji-origin-part-gloss {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.25;
+  text-transform: capitalize;
+  word-break: break-word;
+}
+
+.kanji-origin-part-reading {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  line-height: 1.25;
+}
+
+.kanji-origin-plus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  padding: 0 0.05rem;
+}
+
+.kanji-origin-takeaways {
+  margin: 0.6rem 0 0;
+  padding-left: 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  font-size: 0.81rem;
+  line-height: 1.45;
   color: var(--text-secondary);
 }
 
-.kanji-origin-sound-note strong {
+.kanji-origin-takeaways strong {
   color: var(--text-primary);
   font-weight: 600;
 }
 
-.kanji-origin-sound-label {
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
 .kanji-radicals-row {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 0.4rem;
-  margin-top: 0.65rem;
+  margin-top: 0.7rem;
+}
+
+.kanji-radicals-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-right: 0.15rem;
+}
+
+@media (max-width: 420px) {
+  .kanji-origin-equation {
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .kanji-origin-plus {
+    font-size: 0.85rem;
+    line-height: 1;
+  }
 }
 
 .kanji-radical-chip {

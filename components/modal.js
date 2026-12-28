@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261228_kanji_auto_open_modal';
+import { t } from '../i18n.js?v=20261228_kanji_origin_visual';
 
 export const Modal = {
   activeOverlay: null,

@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261228_kanji_auto_open_modal';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261228_kanji_auto_open_modal';
-import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20261228_kanji_auto_open_modal';
-import { Modal } from '../components/modal.js?v=20261228_kanji_auto_open_modal';
-import { trackEvent } from '../analytics.js?v=20261228_kanji_auto_open_modal';
-import { navigate } from '../app.js?v=20261228_kanji_auto_open_modal';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261228_kanji_auto_open_modal';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261228_kanji_origin_visual';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261228_kanji_origin_visual';
+import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20261228_kanji_origin_visual';
+import { Modal } from '../components/modal.js?v=20261228_kanji_origin_visual';
+import { trackEvent } from '../analytics.js?v=20261228_kanji_origin_visual';
+import { navigate } from '../app.js?v=20261228_kanji_origin_visual';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261228_kanji_origin_visual';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;
