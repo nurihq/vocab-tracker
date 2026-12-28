@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261228_kanji_origin_clean_jp';
+import { t } from '../i18n.js?v=20261228_kanji_modal_restructure';
 
 export const Modal = {
   activeOverlay: null,

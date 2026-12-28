@@ -1,16 +1,16 @@
-import { autoTranslateUi } from '../i18n.js?v=20261228_kanji_origin_clean_jp';
-import { trackEvent } from '../analytics.js?v=20261228_kanji_origin_clean_jp';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261228_kanji_origin_clean_jp';
+import { autoTranslateUi } from '../i18n.js?v=20261228_kanji_modal_restructure';
+import { trackEvent } from '../analytics.js?v=20261228_kanji_modal_restructure';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261228_kanji_modal_restructure';
 const SCRIPT_PRACTICE_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261228_kanji_origin_clean_jp'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261228_kanji_origin_clean_jp'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261228_kanji_origin_clean_jp'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261228_kanji_origin_clean_jp'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261228_kanji_origin_clean_jp'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261228_kanji_origin_clean_jp'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261228_kanji_origin_clean_jp'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261228_kanji_origin_clean_jp'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261228_kanji_origin_clean_jp')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261228_kanji_modal_restructure'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261228_kanji_modal_restructure'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261228_kanji_modal_restructure'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261228_kanji_modal_restructure'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261228_kanji_modal_restructure'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261228_kanji_modal_restructure'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261228_kanji_modal_restructure'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261228_kanji_modal_restructure'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261228_kanji_modal_restructure')
 };
 const loadedPracticeData = new Map();
 

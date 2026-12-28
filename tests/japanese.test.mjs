@@ -26,11 +26,11 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261228_kanji_origin_clean_jp');
-const { Navbar } = await import('../components/navbar.js?v=20261228_kanji_origin_clean_jp');
-const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261228_kanji_origin_clean_jp');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261228_kanji_origin_clean_jp');
-const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261228_kanji_origin_clean_jp');
+const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261228_kanji_modal_restructure');
+const { Navbar } = await import('../components/navbar.js?v=20261228_kanji_modal_restructure');
+const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261228_kanji_modal_restructure');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261228_kanji_modal_restructure');
+const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261228_kanji_modal_restructure');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -398,7 +398,7 @@ test('12. Extended Jinmeiyo and Hyogai collections cover 6,973 kanji and resolve
 });
 
 test('13. Japanese translation candidates are identical for mobile "Eleven" vs web "eleven" and filter out numerals/katakana loans', async () => {
-  const { getTranslationCandidates } = await import('../api.js?v=20261228_kanji_origin_clean_jp');
+  const { getTranslationCandidates } = await import('../api.js?v=20261228_kanji_modal_restructure');
   const origFetch = globalThis.fetch;
 
   const queriesSeen = [];
@@ -464,7 +464,7 @@ test('13. Japanese translation candidates are identical for mobile "Eleven" vs w
 });
 
 test('14. normalizeJapaneseSpeechText maps mispronounced standalone numeral kanji to standard hiragana readings', async () => {
-  const { normalizeJapaneseSpeechText, getCachedJapaneseHiragana } = await import('../api.js?v=20261228_kanji_origin_clean_jp');
+  const { normalizeJapaneseSpeechText, getCachedJapaneseHiragana } = await import('../api.js?v=20261228_kanji_modal_restructure');
   assert.equal(normalizeJapaneseSpeechText('八'), 'はち');
   assert.equal(normalizeJapaneseSpeechText('三'), 'さん');
   assert.equal(normalizeJapaneseSpeechText('四'), 'よん');
@@ -496,7 +496,7 @@ test('15. Per-language Auto Romanisation works for Japanese and all languages an
     getLanguageAutoRomanisationPref,
     updateAppSettings,
     fetchWordRomanisation
-  } = await import('../api.js?v=20261228_kanji_origin_clean_jp');
+  } = await import('../api.js?v=20261228_kanji_modal_restructure');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -547,7 +547,7 @@ test('16. Japanese Auto Hiragana and Auto Romanisation work independently and to
     romajiToHiragana,
     fetchJapaneseHiragana,
     fetchAutoPronunciation
-  } = await import('../api.js?v=20261228_kanji_origin_clean_jp');
+  } = await import('../api.js?v=20261228_kanji_modal_restructure');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -608,8 +608,8 @@ test('16. Japanese Auto Hiragana and Auto Romanisation work independently and to
 });
 
 test('17. renderDeckWordsScreen renders without TDZ crash when Japanese Auto Hiragana/Romanisation are enabled and hydrates readings', async () => {
-  const { setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261228_kanji_origin_clean_jp');
-  const { renderDeckWordsScreen } = await import('../screens/deck-words.js?v=20261228_kanji_origin_clean_jp');
+  const { setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261228_kanji_modal_restructure');
+  const { renderDeckWordsScreen } = await import('../screens/deck-words.js?v=20261228_kanji_modal_restructure');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
   ls.set('vocab_tracker_local_data', JSON.stringify({
@@ -672,7 +672,7 @@ test('17. renderDeckWordsScreen renders without TDZ crash when Japanese Auto Hir
 });
 
 test('18. Separate reading overrides (hiragana/romanisation) work cleanly and stay independent of personal notes', async () => {
-  const { getWordListReadingDisplay, fetchWordListReading, setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261228_kanji_origin_clean_jp');
+  const { getWordListReadingDisplay, fetchWordListReading, setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261228_kanji_modal_restructure');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -724,7 +724,7 @@ test('19. English cardinal numbers resolve cleanly to exact Japanese Kanji + Hir
     parseEnglishCardinalNumber,
     intToJapaneseKanji,
     getTranslationCandidates
-  } = await import('../api.js?v=20261228_kanji_origin_clean_jp');
+  } = await import('../api.js?v=20261228_kanji_modal_restructure');
 
   assert.equal(parseEnglishCardinalNumber('thirty'), 30);
   assert.equal(parseEnglishCardinalNumber('Twenty-One'), 21);
@@ -784,7 +784,7 @@ test('20. Small kana explanations cover letter modal and contextual word modal n
   const {
     getJapaneseSmallKanaLetterInfo,
     getJapaneseWordModifierNotes
-  } = await import('../components/japanese-word-modal.js?v=20261228_kanji_origin_clean_jp');
+  } = await import('../components/japanese-word-modal.js?v=20261228_kanji_modal_restructure');
 
   // Letter modal info by base char or small char
   const tsuInfo = getJapaneseSmallKanaLetterInfo('つ');
@@ -827,34 +827,35 @@ test('20. Small kana explanations cover letter modal and contextual word modal n
   assert.deepEqual(getJapaneseWordModifierNotes('さくら'), []);
 });
 
-test('21. buildKanjiOriginContext renders clean Japanese-focused visual component breakdown without Chinese jargon', async () => {
-  const { buildKanjiOriginContext } = await import('../screens/kanji.js?v=20261228_kanji_origin_clean_jp');
-  const { JINMEIYO_LIST } = await import('../scripts/data/kanji-jinmeiyo-data.js?v=20261228_kanji_origin_clean_jp');
+test('21. buildKanjiOriginContext separates visual Shape & Parts from On\'yomi sound clues', async () => {
+  const { buildKanjiOriginContext } = await import('../screens/kanji.js?v=20261228_kanji_modal_restructure');
+  const { JINMEIYO_LIST } = await import('../scripts/data/kanji-jinmeiyo-data.js?v=20261228_kanji_modal_restructure');
 
-  // 嬉 = 女 (woman) + 喜 (rejoice, shared On'yomi き)
+  // 嬉 = 女 (woman) + 喜 (rejoice) in Shape & Parts; shared On'yomi き goes in On'yomi section
   const ureshii = JINMEIYO_LIST.find(k => k.k === '嬉');
   const ureshiiCtx = buildKanjiOriginContext(ureshii, kanjiLookup.byChar);
+  assert.equal(ureshiiCtx.kind, 'compound');
   assert.match(ureshiiCtx.bodyHtml, /女/);
   assert.match(ureshiiCtx.bodyHtml, /喜/);
-  assert.match(ureshiiCtx.bodyHtml, /Shares On'yomi.*き.*ki.*with.*喜/);
-  assert.doesNotMatch(ureshiiCtx.bodyHtml, /Old Chinese|Phono-semantic|\(\(/i);
+  assert.doesNotMatch(ureshiiCtx.bodyHtml, /On'yomi|Old Chinese|Phono-semantic/i);
+  assert.match(ureshiiCtx.onSoundClueHtml, /shares.*き.*ki.*with.*喜/);
 
-  // 鯨 = 魚 (fish) + 京 (capital, voiced On'yomi けい -> げい)
+  // 鯨 = 魚 (fish) + 京 (capital) in Shape & Parts; voiced On'yomi けい -> げい goes in On'yomi section
   const whale = kanjiLookup.byChar.get('鯨');
   const whaleCtx = buildKanjiOriginContext(whale, kanjiLookup.byChar);
   assert.match(whaleCtx.bodyHtml, /魚/);
   assert.match(whaleCtx.bodyHtml, /京/);
-  assert.match(whaleCtx.bodyHtml, /Shares On'yomi sound with.*京.*けい.*げい/);
-  assert.doesNotMatch(whaleCtx.bodyHtml, /not its meaning|Old Chinese/i);
+  assert.match(whaleCtx.onSoundClueHtml, /voiced from.*京.*けい.*げい/);
 
-  // 村 = 木 (wood) + 寸 (measurement) — no shared Japanese On'yomi, stays clean without Chinese history lecture
+  // 村 = 木 (wood) + 寸 (measurement) — no shared Japanese On'yomi, so no On'yomi sound clue
   const villageCtx = buildKanjiOriginContext(kanjiLookup.byChar.get('村'), kanjiLookup.byChar);
   assert.match(villageCtx.bodyHtml, /木/);
   assert.match(villageCtx.bodyHtml, /寸/);
-  assert.doesNotMatch(villageCtx.bodyHtml, /Old Chinese|Shares On'yomi/i);
+  assert.equal(villageCtx.onSoundClueHtml, '');
 
   // 山 -> Picture Origin badge, strips "Pictograph of" prefix
   const mtnCtx = buildKanjiOriginContext(kanjiLookup.byChar.get('山'), kanjiLookup.byChar);
+  assert.equal(mtnCtx.kind, 'pictograph');
   assert.equal(mtnCtx.badge, 'Picture Origin');
   assert.doesNotMatch(mtnCtx.bodyHtml, /^<p[^>]*>Pictograph/i);
 });
