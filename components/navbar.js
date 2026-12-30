@@ -1,8 +1,8 @@
-import { LANGUAGES } from '../languages.js?v=20261230_fix_legacy_word_delete';
-import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261230_fix_legacy_word_delete';
-import { Auth, Api } from '../api.js?v=20261230_fix_legacy_word_delete';
-import { trackEvent } from '../analytics.js?v=20261230_fix_legacy_word_delete';
-import { navigate, navigateBack } from '../app.js?v=20261230_fix_legacy_word_delete';
+import { LANGUAGES } from '../languages.js?v=20261230_katakana_auto_hiragana';
+import { t, setI18nBaseLang, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261230_katakana_auto_hiragana';
+import { Auth, Api } from '../api.js?v=20261230_katakana_auto_hiragana';
+import { trackEvent } from '../analytics.js?v=20261230_katakana_auto_hiragana';
+import { navigate, navigateBack } from '../app.js?v=20261230_katakana_auto_hiragana';
 
 export class Navbar {
   constructor(onBaseLangChange, onThemeChange, onSignOut) {

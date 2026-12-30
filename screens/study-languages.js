@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261230_fix_legacy_word_delete';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261230_fix_legacy_word_delete';
-import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20261230_fix_legacy_word_delete';
-import { Modal } from '../components/modal.js?v=20261230_fix_legacy_word_delete';
-import { trackEvent } from '../analytics.js?v=20261230_fix_legacy_word_delete';
-import { navigate } from '../app.js?v=20261230_fix_legacy_word_delete';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261230_fix_legacy_word_delete';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261230_katakana_auto_hiragana';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261230_katakana_auto_hiragana';
+import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20261230_katakana_auto_hiragana';
+import { Modal } from '../components/modal.js?v=20261230_katakana_auto_hiragana';
+import { trackEvent } from '../analytics.js?v=20261230_katakana_auto_hiragana';
+import { navigate } from '../app.js?v=20261230_katakana_auto_hiragana';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261230_katakana_auto_hiragana';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;

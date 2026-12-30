@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261230_fix_legacy_word_delete';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261230_fix_legacy_word_delete';
-import { Auth, Api } from '../api.js?v=20261230_fix_legacy_word_delete';
-import { trackEvent } from '../analytics.js?v=20261230_fix_legacy_word_delete';
-import { navigate } from '../app.js?v=20261230_fix_legacy_word_delete';
+import { CONFIG } from '../config.js?v=20261230_katakana_auto_hiragana';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261230_katakana_auto_hiragana';
+import { Auth, Api } from '../api.js?v=20261230_katakana_auto_hiragana';
+import { trackEvent } from '../analytics.js?v=20261230_katakana_auto_hiragana';
+import { navigate } from '../app.js?v=20261230_katakana_auto_hiragana';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();

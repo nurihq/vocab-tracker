@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261230_fix_legacy_word_delete';
-import { getI18nBaseLang } from './i18n.js?v=20261230_fix_legacy_word_delete';
+import { CONFIG } from './config.js?v=20261230_katakana_auto_hiragana';
+import { getI18nBaseLang } from './i18n.js?v=20261230_katakana_auto_hiragana';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -1193,26 +1193,41 @@ export async function fetchWordRomanisation(text, langCode = 'ja') {
   }
 }
 
+export function katakanaToHiragana(text) {
+  return String(text || '').replace(/[\u30A1-\u30F6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+}
+
 export function getCachedJapaneseHiragana(text) {
   const trimmed = String(text || '').trim();
   if (!trimmed) return '';
-  // Auto-Hiragana is only for words containing Kanji (skip pure Hiragana/Katakana)
-  if (!/[\u4E00-\u9FFF\u3400-\u4DBF\u3005]/.test(trimmed)) return '';
+  const hasKanji = /[\u4E00-\u9FFF\u3400-\u4DBF\u3005]/.test(trimmed);
+  const hasKatakana = /[\u30A1-\u30F6]/.test(trimmed);
+  // Skip pure Hiragana (already Hiragana) and non-Japanese text
+  if (!hasKanji && !hasKatakana) return '';
+  // Words with Katakana (pure Katakana or Katakana + Hiragana like マジうける) convert synchronously
+  if (!hasKanji && hasKatakana) {
+    return katakanaToHiragana(trimmed);
+  }
   const numReading = japaneseKanjiNumberToHiragana(trimmed);
   if (numReading) return numReading;
   const store = getJaHiraStore();
-  return store[trimmed] || '';
+  return store[trimmed] ? katakanaToHiragana(store[trimmed]) : '';
 }
 
 export async function fetchJapaneseHiragana(text) {
   const trimmed = String(text || '').trim();
   if (!trimmed) return '';
-  if (!/[\u4E00-\u9FFF\u3400-\u4DBF\u3005]/.test(trimmed)) return '';
+  const hasKanji = /[\u4E00-\u9FFF\u3400-\u4DBF\u3005]/.test(trimmed);
+  const hasKatakana = /[\u30A1-\u30F6]/.test(trimmed);
+  if (!hasKanji && !hasKatakana) return '';
+  if (!hasKanji && hasKatakana) {
+    return katakanaToHiragana(trimmed);
+  }
   const numReading = japaneseKanjiNumberToHiragana(trimmed);
   if (numReading) return numReading;
 
   const store = getJaHiraStore();
-  if (store[trimmed]) return store[trimmed];
+  if (store[trimmed]) return katakanaToHiragana(store[trimmed]);
   if (inflightJaHiraPromises.has(trimmed)) return inflightJaHiraPromises.get(trimmed);
 
   const promise = (async () => {
@@ -1234,7 +1249,7 @@ export async function fetchJapaneseHiragana(text) {
           exactMatches.find(w => w.common) ||
           exactMatches[0];
         if (preferred?.reading?.kana) {
-          reading = String(preferred.reading.kana).trim();
+          reading = katakanaToHiragana(String(preferred.reading.kana).trim());
         }
       }
     } catch (e) {}

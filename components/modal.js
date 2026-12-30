@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261230_fix_legacy_word_delete';
+import { t } from '../i18n.js?v=20261230_katakana_auto_hiragana';
 
 export const Modal = {
   activeOverlay: null,

@@ -1,16 +1,16 @@
-import { autoTranslateUi } from '../i18n.js?v=20261230_fix_legacy_word_delete';
-import { trackEvent } from '../analytics.js?v=20261230_fix_legacy_word_delete';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261230_fix_legacy_word_delete';
+import { autoTranslateUi } from '../i18n.js?v=20261230_katakana_auto_hiragana';
+import { trackEvent } from '../analytics.js?v=20261230_katakana_auto_hiragana';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20261230_katakana_auto_hiragana';
 const SCRIPT_PRACTICE_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261230_fix_legacy_word_delete'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20261230_fix_legacy_word_delete'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20261230_fix_legacy_word_delete'),
-  thai: () => import('../scripts/data/thai-data.js?v=20261230_fix_legacy_word_delete'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261230_fix_legacy_word_delete'),
-  korean: () => import('../scripts/data/korean-data.js?v=20261230_fix_legacy_word_delete'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20261230_fix_legacy_word_delete'),
-  russian: () => import('../scripts/data/russian-data.js?v=20261230_fix_legacy_word_delete'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20261230_fix_legacy_word_delete')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20261230_katakana_auto_hiragana'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20261230_katakana_auto_hiragana'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20261230_katakana_auto_hiragana'),
+  thai: () => import('../scripts/data/thai-data.js?v=20261230_katakana_auto_hiragana'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20261230_katakana_auto_hiragana'),
+  korean: () => import('../scripts/data/korean-data.js?v=20261230_katakana_auto_hiragana'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20261230_katakana_auto_hiragana'),
+  russian: () => import('../scripts/data/russian-data.js?v=20261230_katakana_auto_hiragana'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20261230_katakana_auto_hiragana')
 };
 const loadedPracticeData = new Map();
 
