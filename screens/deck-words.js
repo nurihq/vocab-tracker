@@ -1,12 +1,12 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261228_kanji_modal_restructure';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261228_kanji_modal_restructure';
-import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, hasAnyAutoPronunciationEnabled, getWordListReadingDisplay, fetchWordListReading, getCachedJapaneseHiragana, getCachedWordRomanisation, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, shouldColorJapanese, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261228_kanji_modal_restructure';
-import { Modal } from '../components/modal.js?v=20261228_kanji_modal_restructure';
-import { trackEvent } from '../analytics.js?v=20261228_kanji_modal_restructure';
-import { navigate } from '../app.js?v=20261228_kanji_modal_restructure';
-import { setupDraggableList } from '../components/drag-controller.js?v=20261228_kanji_modal_restructure';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261228_kanji_modal_restructure';
-import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20261228_kanji_modal_restructure';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261230_fix_legacy_word_delete';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20261230_fix_legacy_word_delete';
+import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, hasAnyAutoPronunciationEnabled, getWordListReadingDisplay, fetchWordListReading, getCachedJapaneseHiragana, getCachedWordRomanisation, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, shouldColorJapanese, copyToClipboard, showCopiedTooltip } from '../api.js?v=20261230_fix_legacy_word_delete';
+import { Modal } from '../components/modal.js?v=20261230_fix_legacy_word_delete';
+import { trackEvent } from '../analytics.js?v=20261230_fix_legacy_word_delete';
+import { navigate } from '../app.js?v=20261230_fix_legacy_word_delete';
+import { setupDraggableList } from '../components/drag-controller.js?v=20261230_fix_legacy_word_delete';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261230_fix_legacy_word_delete';
+import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20261230_fix_legacy_word_delete';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -560,6 +560,7 @@ export function renderDeckWordsScreen(container, params = {}) {
           wordName: displayName,
           onConfirm: async () => {
             try {
+              refreshSeq++;
               words = words.filter(w => w.wordId !== wordId);
               render();
               await Api.deleteWord(langCode, targetDeck, wordId);

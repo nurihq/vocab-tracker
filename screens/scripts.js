@@ -1,6 +1,6 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261228_kanji_modal_restructure';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261228_kanji_modal_restructure';
-import { trackEvent } from '../analytics.js?v=20261228_kanji_modal_restructure';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261230_fix_legacy_word_delete';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20261230_fix_legacy_word_delete';
+import { trackEvent } from '../analytics.js?v=20261230_fix_legacy_word_delete';
 
 const SCRIPT_LANGUAGES = [
   { code: 'ja', href: '/scripts/japanese', defaultName: 'Japanese', defaultNative: '日本語', defaultFlag: '🇯🇵' },

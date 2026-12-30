@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20261228_kanji_modal_restructure';
+import { t } from '../i18n.js?v=20261230_fix_legacy_word_delete';
 
 export const Modal = {
   activeOverlay: null,

@@ -26,11 +26,11 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261228_kanji_modal_restructure');
-const { Navbar } = await import('../components/navbar.js?v=20261228_kanji_modal_restructure');
-const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261228_kanji_modal_restructure');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261228_kanji_modal_restructure');
-const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261228_kanji_modal_restructure');
+const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20261230_fix_legacy_word_delete');
+const { Navbar } = await import('../components/navbar.js?v=20261230_fix_legacy_word_delete');
+const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20261230_fix_legacy_word_delete');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20261230_fix_legacy_word_delete');
+const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20261230_fix_legacy_word_delete');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -398,7 +398,7 @@ test('12. Extended Jinmeiyo and Hyogai collections cover 6,973 kanji and resolve
 });
 
 test('13. Japanese translation candidates are identical for mobile "Eleven" vs web "eleven" and filter out numerals/katakana loans', async () => {
-  const { getTranslationCandidates } = await import('../api.js?v=20261228_kanji_modal_restructure');
+  const { getTranslationCandidates } = await import('../api.js?v=20261230_fix_legacy_word_delete');
   const origFetch = globalThis.fetch;
 
   const queriesSeen = [];
@@ -464,7 +464,7 @@ test('13. Japanese translation candidates are identical for mobile "Eleven" vs w
 });
 
 test('14. normalizeJapaneseSpeechText maps mispronounced standalone numeral kanji to standard hiragana readings', async () => {
-  const { normalizeJapaneseSpeechText, getCachedJapaneseHiragana } = await import('../api.js?v=20261228_kanji_modal_restructure');
+  const { normalizeJapaneseSpeechText, getCachedJapaneseHiragana } = await import('../api.js?v=20261230_fix_legacy_word_delete');
   assert.equal(normalizeJapaneseSpeechText('八'), 'はち');
   assert.equal(normalizeJapaneseSpeechText('三'), 'さん');
   assert.equal(normalizeJapaneseSpeechText('四'), 'よん');
@@ -496,7 +496,7 @@ test('15. Per-language Auto Romanisation works for Japanese and all languages an
     getLanguageAutoRomanisationPref,
     updateAppSettings,
     fetchWordRomanisation
-  } = await import('../api.js?v=20261228_kanji_modal_restructure');
+  } = await import('../api.js?v=20261230_fix_legacy_word_delete');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -547,7 +547,7 @@ test('16. Japanese Auto Hiragana and Auto Romanisation work independently and to
     romajiToHiragana,
     fetchJapaneseHiragana,
     fetchAutoPronunciation
-  } = await import('../api.js?v=20261228_kanji_modal_restructure');
+  } = await import('../api.js?v=20261230_fix_legacy_word_delete');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -608,8 +608,8 @@ test('16. Japanese Auto Hiragana and Auto Romanisation work independently and to
 });
 
 test('17. renderDeckWordsScreen renders without TDZ crash when Japanese Auto Hiragana/Romanisation are enabled and hydrates readings', async () => {
-  const { setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261228_kanji_modal_restructure');
-  const { renderDeckWordsScreen } = await import('../screens/deck-words.js?v=20261228_kanji_modal_restructure');
+  const { setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261230_fix_legacy_word_delete');
+  const { renderDeckWordsScreen } = await import('../screens/deck-words.js?v=20261230_fix_legacy_word_delete');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
   ls.set('vocab_tracker_local_data', JSON.stringify({
@@ -672,7 +672,7 @@ test('17. renderDeckWordsScreen renders without TDZ crash when Japanese Auto Hir
 });
 
 test('18. Separate reading overrides (hiragana/romanisation) work cleanly and stay independent of personal notes', async () => {
-  const { getWordListReadingDisplay, fetchWordListReading, setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261228_kanji_modal_restructure');
+  const { getWordListReadingDisplay, fetchWordListReading, setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20261230_fix_legacy_word_delete');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -724,7 +724,7 @@ test('19. English cardinal numbers resolve cleanly to exact Japanese Kanji + Hir
     parseEnglishCardinalNumber,
     intToJapaneseKanji,
     getTranslationCandidates
-  } = await import('../api.js?v=20261228_kanji_modal_restructure');
+  } = await import('../api.js?v=20261230_fix_legacy_word_delete');
 
   assert.equal(parseEnglishCardinalNumber('thirty'), 30);
   assert.equal(parseEnglishCardinalNumber('Twenty-One'), 21);
@@ -784,7 +784,7 @@ test('20. Small kana explanations cover letter modal and contextual word modal n
   const {
     getJapaneseSmallKanaLetterInfo,
     getJapaneseWordModifierNotes
-  } = await import('../components/japanese-word-modal.js?v=20261228_kanji_modal_restructure');
+  } = await import('../components/japanese-word-modal.js?v=20261230_fix_legacy_word_delete');
 
   // Letter modal info by base char or small char
   const tsuInfo = getJapaneseSmallKanaLetterInfo('つ');
@@ -828,8 +828,8 @@ test('20. Small kana explanations cover letter modal and contextual word modal n
 });
 
 test('21. buildKanjiOriginContext separates visual Shape & Parts from On\'yomi sound clues', async () => {
-  const { buildKanjiOriginContext } = await import('../screens/kanji.js?v=20261228_kanji_modal_restructure');
-  const { JINMEIYO_LIST } = await import('../scripts/data/kanji-jinmeiyo-data.js?v=20261228_kanji_modal_restructure');
+  const { buildKanjiOriginContext } = await import('../screens/kanji.js?v=20261230_fix_legacy_word_delete');
+  const { JINMEIYO_LIST } = await import('../scripts/data/kanji-jinmeiyo-data.js?v=20261230_fix_legacy_word_delete');
 
   // 嬉 = 女 (woman) + 喜 (rejoice) in Shape & Parts; shared On'yomi き goes in On'yomi section
   const ureshii = JINMEIYO_LIST.find(k => k.k === '嬉');

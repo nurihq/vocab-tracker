@@ -624,3 +624,211 @@ test('13. Auth.isTokenValid decodes base64url JWTs and fetchWithAuth slides 30-d
   assert.equal(Auth.getToken(), refreshedJwt);
   assert.ok(Auth.getSessionExpiry() > beforeExp + 25 * 24 * 3600 * 1000, 'Session expiry should slide forward ~30 days');
 });
+
+test('14. Deleting a legacy cloud word with w_* wordId (e.g. Japanese "no" in practicing) sends DELETE to cloud and never resurrects', async () => {
+  const cloud = createMockCloud();
+  cloud.state.languages.push({ code: 'ja', name: 'Japanese', flag: '🇯🇵', order: 1 });
+  cloud.state.decks.ja = [
+    { deckId: 'practicing', name: 'Practicing', icon: '⚡', langCode: 'ja', order: 0 },
+    { deckId: 'all', name: 'All', icon: '📚', langCode: 'ja', order: 1 }
+  ];
+  cloud.state.words.ja = [{
+    wordId: 'w_1734000000123_no',
+    studyWord: 'いいえ\niie',
+    baseWord: 'no',
+    pronunciation: '',
+    langCode: 'ja',
+    deckId: 'practicing',
+    order: 0,
+    createdAt: '2025-12-01T00:00:00.000Z',
+    updatedAt: '2025-12-01T00:00:00.000Z'
+  }];
+  cloud.state.trash.ja = [];
+
+  let deleteCalls = 0;
+  globalThis.fetch = async (url, options = {}) => {
+    if ((options.method || 'GET').toUpperCase() === 'DELETE' && url.startsWith(CONFIG.API_ENDPOINTS.words)) {
+      deleteCalls++;
+    }
+    return cloud.mockFetch(url, options);
+  };
+
+  const deviceA = createMemoryStorage();
+  const deviceB = createMemoryStorage();
+
+  // Both devices sync the legacy w_* word
+  setupDevice(deviceA);
+  await syncLocalToCloud();
+  setupDevice(deviceB);
+  await syncLocalToCloud();
+
+  // Device A deletes "no" from practicing deck
+  setupDevice(deviceA);
+  await Api.deleteWord('ja', 'practicing', 'w_1734000000123_no');
+  assert.equal(deleteCalls, 1, 'Must send DELETE to cloud even when wordId starts with w_');
+  assert.equal(cloud.state.words.ja.length, 0, 'Cloud must remove legacy w_* word');
+  assert.equal(cloud.state.trash.ja.length, 1, 'Cloud must archive legacy w_* word to trash');
+
+  // Re-fetching practicing deck on Device A must stay empty
+  const afterA = await Api.getWords('ja', 'practicing');
+  assert.equal(afterA.words.length, 0);
+
+  // Device B (with stale w_* word in localStorage) opens practicing deck & syncs -> must NOT resurrect or re-upload!
+  setupDevice(deviceB);
+  const addsBefore = cloud.state.addPostCount;
+  const beforeSyncB = await Api.getWords('ja', 'practicing');
+  assert.equal(beforeSyncB.words.length, 0, 'Single-deck getWords on Device B must NOT retain deleted legacy w_* word');
+  await syncLocalToCloud();
+  assert.equal(cloud.state.addPostCount, addsBefore, 'Device B must NOT re-upload deleted legacy w_* word');
+  assert.equal(cloud.state.words.ja.length, 0, 'Cloud must remain empty after Device B sync');
+});
+
+test('15. Offline delete of legacy w_* word replays DELETE to cloud when back online', async () => {
+  const cloud = createMockCloud();
+  cloud.state.languages.push({ code: 'ja', name: 'Japanese', flag: '🇯🇵', order: 1 });
+  cloud.state.decks.ja = [
+    { deckId: 'practicing', name: 'Practicing', icon: '⚡', langCode: 'ja', order: 0 },
+    { deckId: 'all', name: 'All', icon: '📚', langCode: 'ja', order: 1 }
+  ];
+  cloud.state.words.ja = [{
+    wordId: 'w_legacy_999',
+    studyWord: 'いいえ',
+    baseWord: 'no',
+    pronunciation: '',
+    langCode: 'ja',
+    deckId: 'practicing',
+    order: 0,
+    createdAt: '2025-12-01T00:00:00.000Z',
+    updatedAt: '2025-12-01T00:00:00.000Z'
+  }];
+  cloud.state.trash.ja = [];
+  globalThis.fetch = cloud.mockFetch;
+
+  const device = createMemoryStorage();
+  setupDevice(device);
+  await syncLocalToCloud();
+  assert.equal(getLocalStore().words.ja.length, 1);
+
+  // Go offline, delete legacy w_* word
+  cloud.state.offline = true;
+  await Api.deleteWord('ja', 'practicing', 'w_legacy_999');
+  assert.equal(getLocalStore().words.ja.length, 0);
+
+  // Come back online and sync -> must replay DELETE to cloud!
+  cloud.state.offline = false;
+  await syncLocalToCloud();
+  assert.equal(cloud.state.words.ja.length, 0, 'Offline delete of legacy w_* word must replay DELETE to DynamoDB');
+  assert.equal(cloud.state.trash.ja.length, 1);
+});
+
+test('16. Deleting a word with hidden duplicate cloud rows removes ALL copies so it never pops back on refresh, while preserving homonyms', async () => {
+  const cloud = createMockCloud();
+  cloud.state.languages.push({ code: 'ja', name: 'Japanese', flag: '🇯🇵', order: 1 });
+  cloud.state.decks.ja = [
+    { deckId: 'practicing', name: 'Practicing', icon: '⚡', langCode: 'ja', order: 0 },
+    { deckId: 'all', name: 'All', icon: '📚', langCode: 'ja', order: 1 }
+  ];
+  // Two duplicate cloud records for "いいえ / no" PLUS a distinct homonym with different baseWord
+  cloud.state.words.ja = [
+    {
+      wordId: 'w_dup_1',
+      studyWord: 'いいえ',
+      baseWord: 'no',
+      pronunciation: '',
+      langCode: 'ja',
+      deckId: 'practicing',
+      order: 0,
+      createdAt: '2025-12-01T00:00:00.000Z',
+      updatedAt: '2025-12-01T00:00:00.000Z'
+    },
+    {
+      wordId: 'uuid-dup-2',
+      studyWord: 'いいえ',
+      baseWord: 'no',
+      pronunciation: '',
+      langCode: 'ja',
+      deckId: 'practicing',
+      order: 1,
+      createdAt: '2025-12-02T00:00:00.000Z',
+      updatedAt: '2025-12-02T00:00:00.000Z'
+    },
+    {
+      wordId: 'uuid-homonym',
+      studyWord: 'いいえ',
+      baseWord: 'not at all',
+      pronunciation: '',
+      langCode: 'ja',
+      deckId: 'practicing',
+      order: 2,
+      createdAt: '2025-12-03T00:00:00.000Z',
+      updatedAt: '2025-12-03T00:00:00.000Z'
+    }
+  ];
+  cloud.state.trash.ja = [];
+  globalThis.fetch = cloud.mockFetch;
+
+  const device = createMemoryStorage();
+  setupDevice(device);
+
+  // Fetch practicing deck -> deduplicateWords collapses the two "no" rows into 1 visible row
+  const before = await Api.getWords('ja', 'practicing');
+  const noRows = before.words.filter(w => w.baseWord === 'no');
+  assert.equal(noRows.length, 1);
+
+  // Delete the single visible "no" row -> MUST remove BOTH w_dup_1 and uuid-dup-2 from cloud!
+  await Api.deleteWord('ja', 'practicing', noRows[0].wordId);
+
+  const after = await Api.getWords('ja', 'practicing');
+  assert.equal(after.words.filter(w => w.baseWord === 'no').length, 0, 'Duplicate cloud copy must NOT pop back up after delete');
+  assert.equal(cloud.state.words.ja.filter(w => w.baseWord === 'no').length, 0, 'Both duplicate copies must be deleted from cloud');
+  assert.equal(after.words.filter(w => w.baseWord === 'not at all').length, 1, 'Distinct homonym with different baseWord must be preserved');
+});
+
+test('17. Moving a word out of practicing cleans up hidden duplicate cloud clone so practicing stays clean', async () => {
+  const cloud = createMockCloud();
+  cloud.state.languages.push({ code: 'ja', name: 'Japanese', flag: '🇯🇵', order: 1 });
+  cloud.state.decks.ja = [
+    { deckId: 'practicing', name: 'Practicing', icon: '⚡', langCode: 'ja', order: 0 },
+    { deckId: 'mastered', name: 'Mastered', icon: '⭐', langCode: 'ja', order: 1 },
+    { deckId: 'all', name: 'All', icon: '📚', langCode: 'ja', order: 2 }
+  ];
+  cloud.state.words.ja = [
+    {
+      wordId: 'w_old_no',
+      studyWord: 'いいえ',
+      baseWord: 'no',
+      pronunciation: '',
+      langCode: 'ja',
+      deckId: 'practicing',
+      order: 0,
+      createdAt: '2025-12-01T00:00:00.000Z',
+      updatedAt: '2025-12-01T00:00:00.000Z'
+    },
+    {
+      wordId: 'uuid-new-no',
+      studyWord: 'いいえ',
+      baseWord: 'no',
+      pronunciation: '',
+      langCode: 'ja',
+      deckId: 'practicing',
+      order: 1,
+      createdAt: '2025-12-02T00:00:00.000Z',
+      updatedAt: '2025-12-02T00:00:00.000Z'
+    }
+  ];
+  cloud.state.trash.ja = [];
+  globalThis.fetch = cloud.mockFetch;
+
+  const device = createMemoryStorage();
+  setupDevice(device);
+
+  const before = await Api.getWords('ja', 'practicing');
+  assert.equal(before.words.length, 1);
+
+  await Api.moveWord('ja', before.words[0].wordId, 'practicing', 'mastered');
+
+  const practicingAfter = await Api.getWords('ja', 'practicing');
+  const masteredAfter = await Api.getWords('ja', 'mastered');
+  assert.equal(practicingAfter.words.length, 0, 'Practicing deck must have 0 copies left after moving');
+  assert.equal(masteredAfter.words.length, 1, 'Mastered deck must contain the moved word');
+});

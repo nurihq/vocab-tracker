@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261228_kanji_modal_restructure';
-import { getI18nBaseLang } from './i18n.js?v=20261228_kanji_modal_restructure';
+import { CONFIG } from './config.js?v=20261230_fix_legacy_word_delete';
+import { getI18nBaseLang } from './i18n.js?v=20261230_fix_legacy_word_delete';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -17,6 +17,57 @@ const pendingWordDeletes = new Map();
 // Tracks in-flight / recently created decks so an earlier concurrent GET /decks
 // cannot wipe a brand-new deck out of localStorage right after creation.
 const pendingDeckAdds = new Map();
+
+// Tracks duplicate cloud wordIds that deduplicateWords() collapsed into one visible row
+// (same studyWord + baseWord, different wordIds), so deleting or moving the visible word
+// also deletes its hidden cloud duplicate(s) in DynamoDB.
+const duplicateCloudWordIds = new Map();
+
+function recordCloudDuplicateIds(cloudWords = []) {
+  if (!Array.isArray(cloudWords) || cloudWords.length < 2) return;
+  const groups = new Map();
+  for (const w of cloudWords) {
+    if (!w || !w.wordId || !w.studyWord || isTempWord(w)) continue;
+    const key = getWordContentKey(w);
+    if (!key) continue;
+    if (!groups.has(key)) groups.set(key, []);
+    const list = groups.get(key);
+    if (!list.some(item => item.wordId === w.wordId)) {
+      list.push({ wordId: w.wordId, deckId: w.deckId || 'practicing' });
+    }
+  }
+  for (const list of groups.values()) {
+    if (list.length < 2) continue;
+    for (const item of list) {
+      if (!duplicateCloudWordIds.has(item.wordId)) {
+        duplicateCloudWordIds.set(item.wordId, new Map());
+      }
+      const sibMap = duplicateCloudWordIds.get(item.wordId);
+      for (const other of list) {
+        if (other.wordId !== item.wordId) {
+          sibMap.set(other.wordId, other.deckId);
+        }
+      }
+    }
+  }
+}
+
+function consumeDuplicateCloudIds(wordId) {
+  const sibMap = duplicateCloudWordIds.get(wordId);
+  duplicateCloudWordIds.delete(wordId);
+  const siblings = [];
+  if (sibMap) {
+    for (const [sibId, sibDeckId] of sibMap.entries()) {
+      siblings.push({ wordId: sibId, deckId: sibDeckId });
+      const reverse = duplicateCloudWordIds.get(sibId);
+      if (reverse) {
+        reverse.delete(wordId);
+        if (reverse.size === 0) duplicateCloudWordIds.delete(sibId);
+      }
+    }
+  }
+  return siblings;
+}
 
 function getActivePendingDeckAdds(langCode) {
   if (pendingDeckAdds.size === 0) return [];
@@ -88,7 +139,10 @@ export function generateUuidV4() {
 }
 
 function isTempWord(word) {
-  return Boolean(word && (word._isLocalOnly || word.wordId?.startsWith('w_')));
+  // ONLY words explicitly flagged _isLocalOnly (created offline and never confirmed by cloud)
+  // are local-only. Never treat legacy cloud wordIds starting with "w_" as local-only,
+  // or deleteWord() / syncLocalToCloud() will skip deleting them in DynamoDB and re-upload clones.
+  return Boolean(word && word._isLocalOnly === true);
 }
 
 function getWordContentKey(word) {
@@ -1888,6 +1942,7 @@ export const Auth = {
     pendingWordMoves.clear();
     pendingWordDeletes.clear();
     pendingDeckAdds.clear();
+    duplicateCloudWordIds.clear();
     localStorage.removeItem(AUTH_TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
     localStorage.removeItem('vocab_auth_session_exp');
@@ -2130,7 +2185,8 @@ export async function syncLocalToCloud() {
           .filter(dw => dw && dw.pendingSync && dw.wordId);
         const syncedDeleteIds = new Set();
         for (const dw of pendingDeletesSnapshot) {
-          const isLocalOnlyTombstone = Boolean(dw.isLocalOnly || dw.wordId?.startsWith('w_'));
+          // Never skip legacy cloud words whose wordId starts with "w_"
+          const isLocalOnlyTombstone = Boolean(dw.isLocalOnly && !dw.wordId?.startsWith('w_'));
           if (!isLocalOnlyTombstone) {
             try {
               await fetchWithAuth(`${CONFIG.API_ENDPOINTS.words}?langCode=${encodeURIComponent(l.code)}&deckId=${encodeURIComponent(dw.deckId || 'all')}&wordId=${encodeURIComponent(dw.wordId)}`, {
@@ -2170,6 +2226,7 @@ export async function syncLocalToCloud() {
 
         let cloudWords = applyPendingMoves(cloudWordsRes.words);
         cloudWords = filterOutDeletedWords(cloudWords, deletedList);
+        recordCloudDuplicateIds(cloudWords);
 
         const cloudIds = new Set(cloudWords.map(w => w.wordId));
         const cloudTexts = new Set(cloudWords.map(w => getWordContentKey(w)));
@@ -2865,6 +2922,7 @@ export const Api = {
           const deletedList = store.deletedWords[langCode] || [];
 
           const cloudWords = filterOutDeletedWords(applyPendingMoves(res.words), deletedList);
+          recordCloudDuplicateIds(cloudWords);
           const localList = filterOutDeletedWords(applyPendingMoves(store.words[langCode] || []), deletedList);
 
           const cloudIds = new Set(cloudWords.map(w => w.wordId));
@@ -3136,6 +3194,16 @@ export const Api = {
         if (pendingWordMoves.has(wordId)) {
           pendingWordMoves.get(wordId).expiresAt = Date.now() + 3000;
         }
+        // If DynamoDB had hidden duplicate copies of this exact word, remove the stale clones
+        // so moving the word out of a deck never leaves a ghost duplicate behind.
+        const hiddenDupes = consumeDuplicateCloudIds(wordId);
+        for (const dup of hiddenDupes) {
+          try {
+            await fetchWithAuth(`${CONFIG.API_ENDPOINTS.words}?langCode=${encodeURIComponent(langCode)}&deckId=${encodeURIComponent(dup.deckId || realFromDeckId)}&wordId=${encodeURIComponent(dup.wordId)}`, {
+              method: 'DELETE'
+            });
+          } catch (_) {}
+        }
       } catch (e) {
         console.warn('Word moved locally, will sync when online:', e);
       }
@@ -3176,44 +3244,58 @@ export const Api = {
     const isLocalOnlyWord = isTempWord(targetWord);
     const deletedAt = new Date().toISOString();
 
-    // Record local tombstone + in-memory pending delete so concurrent sync/GET cannot resurrect it
-    pendingWordDeletes.set(wordId, {
-      wordId,
-      studyWord,
-      baseWord,
-      deletedAt,
-      expiresAt: Date.now() + 20000
-    });
+    // Include any hidden duplicate cloud wordIds that deduplicateWords() collapsed into this row
+    const hiddenDupes = consumeDuplicateCloudIds(wordId);
+    const allTargets = [
+      { wordId, deckId: realDeckId, isLocalOnly: isLocalOnlyWord },
+      ...hiddenDupes.map(d => ({ wordId: d.wordId, deckId: d.deckId || realDeckId, isLocalOnly: false }))
+    ];
+    const allDeleteIdSet = new Set(allTargets.map(t => t.wordId));
 
-    store.deletedWords[langCode] = mergeDeletedWords(store.deletedWords[langCode], [{
-      wordId,
-      studyWord,
-      baseWord,
-      deckId: realDeckId,
-      deletedAt,
-      isLocalOnly: isLocalOnlyWord,
-      pendingSync: !isLocalOnlyWord
-    }]);
+    // Record local tombstones + in-memory pending deletes so concurrent sync/GET cannot resurrect any copy
+    const tombstones = [];
+    for (const t of allTargets) {
+      pendingWordDeletes.set(t.wordId, {
+        wordId: t.wordId,
+        studyWord,
+        baseWord,
+        deletedAt,
+        expiresAt: Date.now() + 20000
+      });
+      tombstones.push({
+        wordId: t.wordId,
+        studyWord,
+        baseWord,
+        deckId: t.deckId,
+        deletedAt,
+        isLocalOnly: t.isLocalOnly,
+        pendingSync: !t.isLocalOnly
+      });
+    }
 
-    store.words[langCode] = existingList.filter(w => w.wordId !== wordId);
+    store.deletedWords[langCode] = mergeDeletedWords(store.deletedWords[langCode], tombstones);
+    store.words[langCode] = existingList.filter(w => !allDeleteIdSet.has(w.wordId));
     saveLocalStore(store);
 
-    if (!isLocalOnlyWord && shouldUseCloud() && CONFIG.API_ENDPOINTS.words) {
-      try {
-        await fetchWithAuth(`${CONFIG.API_ENDPOINTS.words}?langCode=${encodeURIComponent(langCode)}&deckId=${encodeURIComponent(realDeckId)}&wordId=${encodeURIComponent(wordId)}`, {
-          method: 'DELETE'
-        });
-        const latestStore = getLocalStore();
-        if (latestStore.deletedWords && Array.isArray(latestStore.deletedWords[langCode])) {
-          const entry = latestStore.deletedWords[langCode].find(d => d.wordId === wordId);
-          if (entry) entry.pendingSync = false;
-          saveLocalStore(latestStore);
+    if (shouldUseCloud() && CONFIG.API_ENDPOINTS.words) {
+      for (const t of allTargets) {
+        if (t.isLocalOnly) continue;
+        try {
+          await fetchWithAuth(`${CONFIG.API_ENDPOINTS.words}?langCode=${encodeURIComponent(langCode)}&deckId=${encodeURIComponent(t.deckId)}&wordId=${encodeURIComponent(t.wordId)}`, {
+            method: 'DELETE'
+          });
+          const latestStore = getLocalStore();
+          if (latestStore.deletedWords && Array.isArray(latestStore.deletedWords[langCode])) {
+            const entry = latestStore.deletedWords[langCode].find(d => d.wordId === t.wordId);
+            if (entry) entry.pendingSync = false;
+            saveLocalStore(latestStore);
+          }
+          if (pendingWordDeletes.has(t.wordId)) {
+            pendingWordDeletes.get(t.wordId).expiresAt = Date.now() + 3000;
+          }
+        } catch (e) {
+          console.warn('Word deleted locally, will sync deletion when online:', e);
         }
-        if (pendingWordDeletes.has(wordId)) {
-          pendingWordDeletes.get(wordId).expiresAt = Date.now() + 3000;
-        }
-      } catch (e) {
-        console.warn('Word deleted locally, will sync deletion when online:', e);
       }
     }
     return { message: 'Word deleted' };
