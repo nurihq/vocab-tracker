@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20270101_ja_kanji_time_readings';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20270101_ja_kanji_time_readings';
-import { Auth, Api } from '../api.js?v=20270101_ja_kanji_time_readings';
-import { trackEvent } from '../analytics.js?v=20270101_ja_kanji_time_readings';
-import { navigate } from '../app.js?v=20270101_ja_kanji_time_readings';
+import { CONFIG } from '../config.js?v=20270101_sync_app_settings';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20270101_sync_app_settings';
+import { Auth, Api } from '../api.js?v=20270101_sync_app_settings';
+import { trackEvent } from '../analytics.js?v=20270101_sync_app_settings';
+import { navigate } from '../app.js?v=20270101_sync_app_settings';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();

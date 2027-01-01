@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20270101_ja_kanji_time_readings';
-import { getI18nBaseLang } from './i18n.js?v=20270101_ja_kanji_time_readings';
+import { CONFIG } from './config.js?v=20270101_sync_app_settings';
+import { getI18nBaseLang } from './i18n.js?v=20270101_sync_app_settings';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -525,13 +525,25 @@ export function getAppSettings() {
   return { ...DEFAULT_SETTINGS };
 }
 
-export function updateAppSettings(partial = {}) {
+export function updateAppSettings(partial = {}, options = {}) {
+  const { fromCloud = false } = options;
   const current = getAppSettings();
-  const next = { ...current, ...partial };
+  const next = {
+    ...current,
+    ...partial,
+    languageAutoRomanisation: partial.languageAutoRomanisation !== undefined
+      ? { ...(partial.languageAutoRomanisation || {}) }
+      : { ...(current.languageAutoRomanisation || {}) }
+  };
+  if (!fromCloud) {
+    next.updatedAt = new Date().toISOString();
+  } else if (partial.updatedAt) {
+    next.updatedAt = partial.updatedAt;
+  }
   try {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
   } catch (e) {}
-  if (typeof document !== 'undefined') {
+  if (typeof document !== 'undefined' && document.documentElement && typeof document.documentElement.setAttribute === 'function') {
     const isKhmerColor = (next.globalColorsOverride === 'force_on')
       || (next.globalColorsOverride !== 'force_off' && next.allLanguagesColors !== false && next.khmerConsonantColors !== false);
     document.documentElement.setAttribute(
@@ -539,8 +551,11 @@ export function updateAppSettings(partial = {}) {
       isKhmerColor ? 'on' : 'off'
     );
   }
-  if (typeof window !== 'undefined') {
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
     window.dispatchEvent(new CustomEvent('vocab-settings-changed', { detail: next }));
+  }
+  if (!fromCloud) {
+    notifyScriptProgressChange('appSettings', next);
   }
   return next;
 }
@@ -1269,6 +1284,7 @@ export function getCachedJapaneseHiragana(text) {
   if (numReading) return numReading;
   const timeOrMonth = getJapaneseTimeOrMonthReading(trimmed);
   if (timeOrMonth) return timeOrMonth.hiragana;
+  if (STANDALONE_KANJI_SPEECH_MAP[trimmed]) return STANDALONE_KANJI_SPEECH_MAP[trimmed];
   const store = getJaHiraStore();
   return store[trimmed] ? katakanaToHiragana(store[trimmed]) : '';
 }
@@ -2549,6 +2565,14 @@ export async function syncScriptsProgress() {
 
       // Upload merged local scripts back to cloud so cloud profile has the complete union
       const localScripts = getLocalScriptsProgress();
+      // Only upload appSettings if local has customized settings AND cloud is missing or older
+      if (localScripts.appSettings) {
+        const cloudUpdated = Date.parse(cloudScripts?.appSettings?.updatedAt || '') || 0;
+        const localUpdated = Date.parse(localScripts.appSettings?.updatedAt || '') || 0;
+        if (cloudScripts?.appSettings && cloudUpdated >= localUpdated) {
+          delete localScripts.appSettings;
+        }
+      }
       if (Object.keys(localScripts).length > 0) {
         await fetchWithAuth(CONFIG.API_ENDPOINTS.profile, {
           method: 'POST',
@@ -2566,7 +2590,8 @@ export async function syncScriptsProgress() {
 export function getLocalScriptsProgress() {
   const result = {};
   try {
-    for (let i = 0; i < localStorage.length; i++) {
+    const len = typeof localStorage.length === 'number' ? localStorage.length : 0;
+    for (let i = 0; i < len; i++) {
       const key = localStorage.key(i);
       if (key && (key.endsWith('-learned') || key.endsWith('-progress') || key.endsWith('-updatedAt') || key.endsWith('-deck-moves'))) {
         try {
@@ -2576,10 +2601,55 @@ export function getLocalScriptsProgress() {
         }
       }
     }
+    const rawSettings = localStorage.getItem(SETTINGS_KEY);
+    if (rawSettings) {
+      try {
+        const parsed = JSON.parse(rawSettings);
+        if (parsed && typeof parsed === 'object') {
+          const normalized = { ...DEFAULT_SETTINGS, ...parsed };
+          if (!normalized.updatedAt) {
+            normalized.updatedAt = new Date().toISOString();
+            try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(normalized)); } catch (_) {}
+          }
+          result.appSettings = normalized;
+        }
+      } catch (e) {}
+    }
   } catch (e) {
     console.warn('Error reading local scripts progress:', e);
   }
   return result;
+}
+
+export function mergeAppSettingsFromCloud(cloudSettings) {
+  if (!cloudSettings || typeof cloudSettings !== 'object') return false;
+  let localObj = null;
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (raw) localObj = JSON.parse(raw);
+  } catch (e) {}
+
+  const localUpdatedAt = Date.parse(localObj?.updatedAt || '') || 0;
+  const cloudUpdatedAt = Date.parse(cloudSettings.updatedAt || '') || 0;
+
+  // Last-write-wins: adopt cloud if local has never been timestamped or cloud is newer
+  if (localObj && localUpdatedAt > 0 && localUpdatedAt >= cloudUpdatedAt) {
+    return false;
+  }
+
+  const merged = {
+    ...DEFAULT_SETTINGS,
+    ...cloudSettings,
+    languageAutoRomanisation: { ...(cloudSettings.languageAutoRomanisation || {}) }
+  };
+  const beforeStr = JSON.stringify({ ...DEFAULT_SETTINGS, ...(localObj || {}) });
+  const afterStr = JSON.stringify(merged);
+  if (beforeStr === afterStr && localObj && localObj.updatedAt === merged.updatedAt) {
+    return false;
+  }
+
+  updateAppSettings(merged, { fromCloud: true });
+  return true;
 }
 
 export function mergeScriptsProgress(cloudProgress) {
@@ -2588,7 +2658,11 @@ export function mergeScriptsProgress(cloudProgress) {
   try {
     for (const [key, cloudVal] of Object.entries(cloudProgress)) {
       if (!key) continue;
-      if (key.endsWith('-learned')) {
+      if (key === 'appSettings') {
+        if (mergeAppSettingsFromCloud(cloudVal)) {
+          changed = true;
+        }
+      } else if (key.endsWith('-learned')) {
         const localRaw = localStorage.getItem(key);
         let localMap = {};
         try { if (localRaw) localMap = JSON.parse(localRaw) || {}; } catch (e) {}
@@ -2636,7 +2710,7 @@ export function mergeScriptsProgress(cloudProgress) {
     console.warn('Error merging scripts progress:', e);
   }
 
-  if (changed) {
+  if (changed && typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
     window.dispatchEvent(new CustomEvent('vocab-scripts-synced'));
   }
   return changed;

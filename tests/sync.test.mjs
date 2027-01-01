@@ -49,6 +49,7 @@ function createMockCloud() {
     deletedDeckIds: { km: [] },
     words: { km: [] },
     trash: { km: [] },
+    profile: { scriptsProgress: {} },
     offline: false,
     onBeforeGetWords: null,
     addPostCount: 0
@@ -92,7 +93,13 @@ function createMockCloud() {
     }
 
     if (url.startsWith(CONFIG.API_ENDPOINTS.profile)) {
-      return jsonResponse({ profile: { scriptsProgress: {} } });
+      if (method === 'POST' && body.scriptsProgress && typeof body.scriptsProgress === 'object') {
+        state.profile.scriptsProgress = {
+          ...(state.profile.scriptsProgress || {}),
+          ...body.scriptsProgress
+        };
+      }
+      return jsonResponse({ profile: { scriptsProgress: { ...(state.profile.scriptsProgress || {}) } } });
     }
 
     if (url.startsWith(CONFIG.API_ENDPOINTS.words)) {
@@ -831,4 +838,57 @@ test('17. Moving a word out of practicing cleans up hidden duplicate cloud clone
   const masteredAfter = await Api.getWords('ja', 'mastered');
   assert.equal(practicingAfter.words.length, 0, 'Practicing deck must have 0 copies left after moving');
   assert.equal(masteredAfter.words.length, 1, 'Mastered deck must contain the moved word');
+});
+
+test('18. App settings (Auto Hiragana, Auto Romanisation, Colors, etc.) sync across desktop and mobile with last-write-wins', async () => {
+  const {
+    getAppSettings,
+    updateAppSettings,
+    shouldAutoHiraganaJapanese,
+    setJapaneseAutoHiraganaPref,
+    setLanguageAutoRomanisationPref,
+    shouldAutoRomaniseLanguage
+  } = await import('../api.js?v=20270101_sync_app_settings');
+
+  const cloud = createMockCloud();
+  globalThis.fetch = cloud.mockFetch;
+
+  const desktop = createMemoryStorage();
+  const mobile = createMemoryStorage();
+
+  // 1. Desktop already had legacy settings (without updatedAt) from before settings sync existed
+  setupDevice(desktop);
+  desktop.setItem('vocab_tracker_settings', JSON.stringify({
+    japaneseAutoHiragana: true,
+    languageAutoRomanisation: { ja: true }
+  }));
+
+  // Desktop syncs -> stamps updatedAt and uploads settings to cloud profile
+  await syncLocalToCloud();
+  assert.equal(cloud.state.profile.scriptsProgress.appSettings?.japaneseAutoHiragana, true);
+  assert.equal(cloud.state.profile.scriptsProgress.appSettings?.languageAutoRomanisation?.ja, true);
+
+  // 2. Mobile (fresh device) syncs -> pulls Desktop's Auto Hiragana & Auto Romanisation immediately
+  setupDevice(mobile);
+  assert.equal(shouldAutoHiraganaJapanese(), false);
+  await syncLocalToCloud();
+  assert.equal(shouldAutoHiraganaJapanese(), true, 'Mobile must receive Desktop Auto Hiragana setting');
+  assert.equal(shouldAutoRomaniseLanguage('ja'), true, 'Mobile must receive Desktop Auto Romanisation setting');
+
+  // 3. Mobile changes a setting later -> newer timestamp wins and syncs back to Desktop
+  await new Promise(r => setTimeout(r, 15));
+  setJapaneseAutoHiraganaPref(false);
+  setLanguageAutoRomanisationPref('ja', false);
+  updateAppSettings({ kanjiChineseExpandedByDefault: false });
+  // Wait for debounced notifyScriptProgressChange OR trigger explicit sync
+  await syncLocalToCloud();
+  assert.equal(cloud.state.profile.scriptsProgress.appSettings?.japaneseAutoHiragana, false);
+  assert.equal(cloud.state.profile.scriptsProgress.appSettings?.kanjiChineseExpandedByDefault, false);
+
+  // 4. Desktop syncs -> adopts Mobile's newer settings (does NOT overwrite with stale Desktop state)
+  setupDevice(desktop);
+  await syncLocalToCloud();
+  assert.equal(shouldAutoHiraganaJapanese(), false, 'Desktop must adopt Mobile newer Auto Hiragana=false');
+  assert.equal(shouldAutoRomaniseLanguage('ja'), false, 'Desktop must adopt Mobile newer Auto Romanisation=false');
+  assert.equal(getAppSettings().kanjiChineseExpandedByDefault, false);
 });

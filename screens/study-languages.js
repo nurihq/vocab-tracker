@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20270101_ja_kanji_time_readings';
-import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20270101_ja_kanji_time_readings';
-import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20270101_ja_kanji_time_readings';
-import { Modal } from '../components/modal.js?v=20270101_ja_kanji_time_readings';
-import { trackEvent } from '../analytics.js?v=20270101_ja_kanji_time_readings';
-import { navigate } from '../app.js?v=20270101_ja_kanji_time_readings';
-import { setupDraggableList } from '../components/drag-controller.js?v=20270101_ja_kanji_time_readings';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20270101_sync_app_settings';
+import { LANGUAGES, getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20270101_sync_app_settings';
+import { Api, getLocalStore, recordLanguageUsage, getLanguageTotalWordCount } from '../api.js?v=20270101_sync_app_settings';
+import { Modal } from '../components/modal.js?v=20270101_sync_app_settings';
+import { trackEvent } from '../analytics.js?v=20270101_sync_app_settings';
+import { navigate } from '../app.js?v=20270101_sync_app_settings';
+import { setupDraggableList } from '../components/drag-controller.js?v=20270101_sync_app_settings';
 
 export function renderStudyLanguagesScreen(container) {
   let showHidden = false;

@@ -1,12 +1,12 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20270101_ja_kanji_time_readings';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20270101_ja_kanji_time_readings';
-import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, hasAnyAutoPronunciationEnabled, getWordListReadingDisplay, fetchWordListReading, getCachedJapaneseHiragana, getJapaneseCandidateHint, fetchJapaneseHiragana, getCachedWordRomanisation, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, shouldColorJapanese, copyToClipboard, showCopiedTooltip } from '../api.js?v=20270101_ja_kanji_time_readings';
-import { Modal } from '../components/modal.js?v=20270101_ja_kanji_time_readings';
-import { trackEvent } from '../analytics.js?v=20270101_ja_kanji_time_readings';
-import { navigate } from '../app.js?v=20270101_ja_kanji_time_readings';
-import { setupDraggableList } from '../components/drag-controller.js?v=20270101_ja_kanji_time_readings';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20270101_ja_kanji_time_readings';
-import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20270101_ja_kanji_time_readings';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20270101_sync_app_settings';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20270101_sync_app_settings';
+import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, hasAnyAutoPronunciationEnabled, getWordListReadingDisplay, fetchWordListReading, getCachedJapaneseHiragana, getJapaneseCandidateHint, fetchJapaneseHiragana, getCachedWordRomanisation, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, shouldColorJapanese, copyToClipboard, showCopiedTooltip } from '../api.js?v=20270101_sync_app_settings';
+import { Modal } from '../components/modal.js?v=20270101_sync_app_settings';
+import { trackEvent } from '../analytics.js?v=20270101_sync_app_settings';
+import { navigate } from '../app.js?v=20270101_sync_app_settings';
+import { setupDraggableList } from '../components/drag-controller.js?v=20270101_sync_app_settings';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20270101_sync_app_settings';
+import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20270101_sync_app_settings';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -81,6 +81,16 @@ export function renderDeckWordsScreen(container, params = {}) {
 
   Api.syncLocalToCloud().catch(() => {});
 
+  // Re-render live if cross-device settings (e.g. Auto Hiragana, Auto Romanisation, Colors) sync while viewing this deck
+  const onSettingsChanged = () => {
+    if (!isStillMounted()) {
+      window.removeEventListener?.('vocab-settings-changed', onSettingsChanged);
+      return;
+    }
+    render();
+  };
+  window.addEventListener?.('vocab-settings-changed', onSettingsChanged);
+
   // Background async refresh from DynamoDB
   async function refreshBackground() {
     if (!isStillMounted()) return;
@@ -150,12 +160,18 @@ export function renderDeckWordsScreen(container, params = {}) {
     if (queue.length === 0) return;
 
     let cursor = 0;
-    const concurrency = 4;
+    const concurrency = 3;
     const worker = async () => {
       while (cursor < queue.length) {
         if (!isStillMounted() || runId !== autoPronRunId) return;
         const w = queue[cursor++];
-        const autoText = await fetchWordListReading(w, langCode);
+        let autoText = await fetchWordListReading(w, langCode);
+        // Retry once after a brief backoff if a mobile network blip or rate limit returned empty
+        if (!autoText && isStillMounted() && runId === autoPronRunId) {
+          await new Promise(r => setTimeout(r, 600));
+          if (!isStillMounted() || runId !== autoPronRunId) return;
+          autoText = await fetchWordListReading(w, langCode);
+        }
         if (!isStillMounted() || runId !== autoPronRunId || !autoText) continue;
         const el = container.querySelector(`[data-auto-pron-id="${w.wordId}"]`);
         if (el) {

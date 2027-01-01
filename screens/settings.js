@@ -1,8 +1,8 @@
-import { t, autoTranslateUi } from '../i18n.js?v=20270101_ja_kanji_time_readings';
-import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldColorJapanese, shouldAutoRomaniseKhmer, shouldAutoRomaniseLanguage, getLanguageAutoRomanisationPref, setLanguageAutoRomanisationPref, shouldAutoHiraganaJapanese, setJapaneseAutoHiraganaPref, shouldAutoTranslateKhmerAdd } from '../api.js?v=20270101_ja_kanji_time_readings';
-import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20270101_ja_kanji_time_readings';
-import { formatJapaneseStudyTextHtml } from '../components/japanese-word-modal.js?v=20270101_ja_kanji_time_readings';
-import { trackEvent } from '../analytics.js?v=20270101_ja_kanji_time_readings';
+import { t, autoTranslateUi } from '../i18n.js?v=20270101_sync_app_settings';
+import { getAppSettings, updateAppSettings, shouldColorKhmer, shouldColorJapanese, shouldAutoRomaniseKhmer, shouldAutoRomaniseLanguage, getLanguageAutoRomanisationPref, setLanguageAutoRomanisationPref, shouldAutoHiraganaJapanese, setJapaneseAutoHiraganaPref, shouldAutoTranslateKhmerAdd, syncScriptsProgress } from '../api.js?v=20270101_sync_app_settings';
+import { LANGUAGES, formatStudyTextHtml, formatStudyPronunciationHtml } from '../languages.js?v=20270101_sync_app_settings';
+import { formatJapaneseStudyTextHtml } from '../components/japanese-word-modal.js?v=20270101_sync_app_settings';
+import { trackEvent } from '../analytics.js?v=20270101_sync_app_settings';
 
 function escapeHtml(str) {
   return String(str || '')
@@ -30,6 +30,9 @@ function renderInfoTooltip(text) {
 }
 
 export function renderSettingsScreen(container) {
+  const mountToken = Symbol('settings-screen');
+  container.__mountToken = mountToken;
+  const isStillMounted = () => container.__mountToken === mountToken;
   let selectedScope = 'all';
   let isComboboxOpen = false;
   let comboboxSearchQuery = '';
@@ -609,4 +612,8 @@ export function renderSettingsScreen(container) {
   }
 
   render();
+
+  syncScriptsProgress().then((changed) => {
+    if (changed && isStillMounted()) render();
+  }).catch(() => {});
 }

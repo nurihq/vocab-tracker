@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20270101_ja_kanji_time_readings';
+import { t } from '../i18n.js?v=20270101_sync_app_settings';
 
 export const Modal = {
   activeOverlay: null,
