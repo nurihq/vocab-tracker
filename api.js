@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20270101_ja_standalone_kanji_tts';
-import { getI18nBaseLang } from './i18n.js?v=20270101_ja_standalone_kanji_tts';
+import { CONFIG } from './config.js?v=20270101_ja_add_option_hiragana';
+import { getI18nBaseLang } from './i18n.js?v=20270101_ja_add_option_hiragana';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -709,6 +709,7 @@ export async function getTranslationCandidates(text, targetLang = 'km', sourceLa
   const jaNativeKana = [];
   const jaLoanPri = [];
   const jaUncommon = [];
+  const jaCandidateReadings = new Map();
   const gtxPri = [];
   const mmExact = [];
   const mmPrimary = [];
@@ -835,6 +836,13 @@ export async function getTranslationCandidates(text, targetLang = 'km', sourceLa
           const kanji = hasJapaneseScriptChars(rawKanji) ? rawKanji : '';
           const kana = hasJapaneseScriptChars(rawKana) ? rawKana : '';
           if (!kanji && !kana) continue;
+
+          if (kanji && kana) {
+            const hira = katakanaToHiragana(kana);
+            if (hira && hira !== kanji && !jaCandidateReadings.has(kanji)) {
+              jaCandidateReadings.set(kanji, hira);
+            }
+          }
 
           if (!isCommon) {
             if (kanji) addToBucket(jaUncommon, kanji);
@@ -997,6 +1005,21 @@ export async function getTranslationCandidates(text, targetLang = 'km', sourceLa
     }
   }
 
+  if (cleanTo === 'ja') {
+    lastJaCandidateHiraganaMap = jaCandidateReadings;
+    if (jaCandidateReadings.size > 0) {
+      const store = getJaHiraStore();
+      let mutated = false;
+      for (const [k, hira] of jaCandidateReadings.entries()) {
+        if (!store[k] && hira && hira !== k) {
+          store[k] = hira;
+          mutated = true;
+        }
+      }
+      if (mutated) savePersistentCache(JA_HIRA_STORAGE_KEY, store);
+    }
+  }
+
   return finalCandidates;
 }
 
@@ -1008,6 +1031,7 @@ export async function translateTextToTarget(text, targetLang = 'km', sourceLang 
 const AUTO_ROM_STORAGE_KEY = 'vocab_auto_rom_cache_v1';
 const JA_HIRA_STORAGE_KEY = 'vocab_ja_hiragana_cache_v1';
 let autoRomStoreCache = null;
+let lastJaCandidateHiraganaMap = new Map();
 let jaHiraStoreCache = null;
 const inflightRomPromises = new Map();
 const inflightJaHiraPromises = new Map();
@@ -1195,6 +1219,20 @@ export async function fetchWordRomanisation(text, langCode = 'ja') {
 
 export function katakanaToHiragana(text) {
   return String(text || '').replace(/[\u30A1-\u30F6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+}
+
+export function getJapaneseCandidateHint(text) {
+  const trimmed = String(text || '').trim();
+  if (!trimmed) return '';
+  const hasKanji = /[\u4E00-\u9FFF\u3400-\u4DBF\u3005]/.test(trimmed);
+  const hasKatakana = /[\u30A1-\u30F6]/.test(trimmed);
+  if (!hasKanji && !hasKatakana) return '';
+  const queryMatch = lastJaCandidateHiraganaMap.get(trimmed);
+  if (queryMatch && queryMatch !== trimmed) return queryMatch;
+  const cached = getCachedJapaneseHiragana(trimmed);
+  if (cached && cached !== trimmed) return cached;
+  if (STANDALONE_KANJI_SPEECH_MAP[trimmed]) return STANDALONE_KANJI_SPEECH_MAP[trimmed];
+  return '';
 }
 
 export function getCachedJapaneseHiragana(text) {

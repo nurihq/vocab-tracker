@@ -6156,10 +6156,12 @@ body.is-script-practice-route .main-content {
 
 .khmer-option-tile .khmer-option-speaker {
   margin-left: auto;
+  flex-shrink: 0;
 }
 
 .khmer-option-check {
   width: 1rem;
+  flex-shrink: 0;
   text-align: center;
   color: var(--accent-zen);
   font-weight: 700;

@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20270101_ja_standalone_kanji_tts';
+import { t } from '../i18n.js?v=20270101_ja_add_option_hiragana';
 
 export const Modal = {
   activeOverlay: null,

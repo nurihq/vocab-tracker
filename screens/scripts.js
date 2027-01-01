@@ -1,6 +1,6 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20270101_ja_standalone_kanji_tts';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20270101_ja_standalone_kanji_tts';
-import { trackEvent } from '../analytics.js?v=20270101_ja_standalone_kanji_tts';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20270101_ja_add_option_hiragana';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20270101_ja_add_option_hiragana';
+import { trackEvent } from '../analytics.js?v=20270101_ja_add_option_hiragana';
 
 const SCRIPT_LANGUAGES = [
   { code: 'ja', href: '/scripts/japanese', defaultName: 'Japanese', defaultNative: '日本語', defaultFlag: '🇯🇵' },

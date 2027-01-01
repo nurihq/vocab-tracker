@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20270101_ja_standalone_kanji_tts';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20270101_ja_standalone_kanji_tts';
-import { Api, getLocalStore } from '../api.js?v=20270101_ja_standalone_kanji_tts';
-import { Modal } from '../components/modal.js?v=20270101_ja_standalone_kanji_tts';
-import { trackEvent } from '../analytics.js?v=20270101_ja_standalone_kanji_tts';
-import { navigate } from '../app.js?v=20270101_ja_standalone_kanji_tts';
-import { setupDraggableList } from '../components/drag-controller.js?v=20270101_ja_standalone_kanji_tts';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20270101_ja_add_option_hiragana';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20270101_ja_add_option_hiragana';
+import { Api, getLocalStore } from '../api.js?v=20270101_ja_add_option_hiragana';
+import { Modal } from '../components/modal.js?v=20270101_ja_add_option_hiragana';
+import { trackEvent } from '../analytics.js?v=20270101_ja_add_option_hiragana';
+import { navigate } from '../app.js?v=20270101_ja_add_option_hiragana';
+import { setupDraggableList } from '../components/drag-controller.js?v=20270101_ja_add_option_hiragana';
 
 export function renderDecksScreen(container, params = {}) {
   const langCode = params.code || 'ja';
