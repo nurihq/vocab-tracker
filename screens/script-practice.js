@@ -1,16 +1,16 @@
-import { autoTranslateUi } from '../i18n.js?v=20270101_fix_dup_optional_label';
-import { trackEvent } from '../analytics.js?v=20270101_fix_dup_optional_label';
-import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20270101_fix_dup_optional_label';
+import { autoTranslateUi } from '../i18n.js?v=20270101_ja_kanji_time_readings';
+import { trackEvent } from '../analytics.js?v=20270101_ja_kanji_time_readings';
+import { notifyScriptProgressChange, syncScriptsProgress } from '../api.js?v=20270101_ja_kanji_time_readings';
 const SCRIPT_PRACTICE_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20270101_fix_dup_optional_label'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20270101_fix_dup_optional_label'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20270101_fix_dup_optional_label'),
-  thai: () => import('../scripts/data/thai-data.js?v=20270101_fix_dup_optional_label'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20270101_fix_dup_optional_label'),
-  korean: () => import('../scripts/data/korean-data.js?v=20270101_fix_dup_optional_label'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20270101_fix_dup_optional_label'),
-  russian: () => import('../scripts/data/russian-data.js?v=20270101_fix_dup_optional_label'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20270101_fix_dup_optional_label')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20270101_ja_kanji_time_readings'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20270101_ja_kanji_time_readings'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20270101_ja_kanji_time_readings'),
+  thai: () => import('../scripts/data/thai-data.js?v=20270101_ja_kanji_time_readings'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20270101_ja_kanji_time_readings'),
+  korean: () => import('../scripts/data/korean-data.js?v=20270101_ja_kanji_time_readings'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20270101_ja_kanji_time_readings'),
+  russian: () => import('../scripts/data/russian-data.js?v=20270101_ja_kanji_time_readings'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20270101_ja_kanji_time_readings')
 };
 const loadedPracticeData = new Map();
 

@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20270101_fix_dup_optional_label';
-import { getI18nBaseLang } from './i18n.js?v=20270101_fix_dup_optional_label';
+import { CONFIG } from './config.js?v=20270101_ja_kanji_time_readings';
+import { getI18nBaseLang } from './i18n.js?v=20270101_ja_kanji_time_readings';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -990,6 +990,11 @@ export async function getTranslationCandidates(text, targetLang = 'km', sourceLa
 
   const finalCandidates = [];
   const finalSeen = new Set();
+  const pushCandidate = (val) => {
+    if (!val || finalSeen.has(val)) return;
+    finalSeen.add(val);
+    finalCandidates.push(val);
+  };
   for (const list of priorityLists) {
     for (let item of list) {
       const lower = item.toLowerCase();
@@ -998,10 +1003,16 @@ export async function getTranslationCandidates(text, targetLang = 'km', sourceLa
       } else if (cleanTo === 'de' && nounProperMap.has(lower) && !nonNounLowerSet.has(lower)) {
         item = nounProperMap.get(lower);
       }
-      if (!finalSeen.has(item)) {
-        finalSeen.add(item);
-        finalCandidates.push(item);
+      if (cleanTo === 'ja' && /[0-9０-９]/.test(item)) {
+        const kanjiForm = replaceArabicDigitsWithJapaneseKanji(item);
+        if (kanjiForm && kanjiForm !== item) {
+          if (jaCandidateReadings.has(item) && !jaCandidateReadings.has(kanjiForm)) {
+            jaCandidateReadings.set(kanjiForm, jaCandidateReadings.get(item));
+          }
+          pushCandidate(kanjiForm);
+        }
       }
+      pushCandidate(item);
     }
   }
 
@@ -1166,6 +1177,10 @@ export function getCachedWordRomanisation(text, langCode = 'ja') {
   const trimmed = String(text || '').trim();
   const code = String(langCode || '').trim().toLowerCase().split('-')[0];
   if (!trimmed || !code || code === 'km' || !/[^\u0000-\u007F]/.test(trimmed)) return '';
+  if (code === 'ja') {
+    const timeOrMonth = getJapaneseTimeOrMonthReading(trimmed);
+    if (timeOrMonth) return timeOrMonth.romaji;
+  }
   const store = getAutoRomStore();
   return store[`${code}:${trimmed}`] || '';
 }
@@ -1177,6 +1192,10 @@ export async function fetchWordRomanisation(text, langCode = 'ja') {
   if (!code || code === 'km') return '';
   // Skip purely ASCII Latin text (no non-Latin script to romanise)
   if (!/[^\u0000-\u007F]/.test(trimmed)) return '';
+  if (code === 'ja') {
+    const timeOrMonth = getJapaneseTimeOrMonthReading(trimmed);
+    if (timeOrMonth) return timeOrMonth.romaji;
+  }
 
   const cacheKey = `${code}:${trimmed}`;
   const store = getAutoRomStore();
@@ -1248,6 +1267,8 @@ export function getCachedJapaneseHiragana(text) {
   }
   const numReading = japaneseKanjiNumberToHiragana(trimmed);
   if (numReading) return numReading;
+  const timeOrMonth = getJapaneseTimeOrMonthReading(trimmed);
+  if (timeOrMonth) return timeOrMonth.hiragana;
   const store = getJaHiraStore();
   return store[trimmed] ? katakanaToHiragana(store[trimmed]) : '';
 }
@@ -1263,6 +1284,8 @@ export async function fetchJapaneseHiragana(text) {
   }
   const numReading = japaneseKanjiNumberToHiragana(trimmed);
   if (numReading) return numReading;
+  const timeOrMonth = getJapaneseTimeOrMonthReading(trimmed);
+  if (timeOrMonth) return timeOrMonth.hiragana;
 
   const store = getJaHiraStore();
   if (store[trimmed]) return katakanaToHiragana(store[trimmed]);
@@ -1270,7 +1293,9 @@ export async function fetchJapaneseHiragana(text) {
 
   const promise = (async () => {
     let reading = '';
-    // 1. Jotoba JMdict exact kanji match (most accurate dictionary furigana/kana)
+    // 1. Jotoba JMdict exact kanji match (most accurate dictionary furigana/kana).
+    // Also match digit-normalized JMdict entries (e.g. "２時" -> "二時") so common modern
+    // counter readings beat rare/archaic Edo-period kanji entries (e.g. 二時 ふたとき).
     try {
       const res = await fetch('https://jotoba.de/api/search/words', {
         method: 'POST',
@@ -1280,7 +1305,12 @@ export async function fetchJapaneseHiragana(text) {
       if (res.ok) {
         const data = await res.json();
         const words = Array.isArray(data?.words) ? data.words : [];
-        const exactMatches = words.filter(w => w?.reading?.kanji === trimmed && w?.reading?.kana);
+        const normalizedTarget = replaceArabicDigitsWithJapaneseKanji(trimmed) || trimmed;
+        const exactMatches = words.filter(w => {
+          const wk = String(w?.reading?.kanji || '').trim();
+          if (!wk || !w?.reading?.kana) return false;
+          return wk === trimmed || replaceArabicDigitsWithJapaneseKanji(wk) === normalizedTarget;
+        });
         const preferred =
           exactMatches.find(w => w.common && !isPureKatakana(w.reading.kana)) ||
           exactMatches.find(w => !isPureKatakana(w.reading.kana)) ||
@@ -1595,11 +1625,100 @@ const STANDALONE_KANJI_SPEECH_MAP = {
   '上': 'うえ', '下': 'した', '前': 'まえ', '後': 'うしろ', '中': 'なか', '外': 'そと', '右': 'みぎ', '左': 'ひだり'
 };
 
+const JA_HOUR_READINGS = {
+  '零': ['れいじ', 'reiji'], '〇': ['れいじ', 'reiji'],
+  '一': ['いちじ', 'ichiji'],
+  '二': ['にじ', 'niji'],
+  '三': ['さんじ', 'sanji'],
+  '四': ['よじ', 'yoji'],
+  '五': ['ごじ', 'goji'],
+  '六': ['ろくじ', 'rokuji'],
+  '七': ['しちじ', 'shichiji'],
+  '八': ['はちじ', 'hachiji'],
+  '九': ['くじ', 'kuji'],
+  '十': ['じゅうじ', 'jūji'],
+  '十一': ['じゅういちじ', 'jūichiji'],
+  '十二': ['じゅうにじ', 'jūniji'],
+  '十三': ['じゅうさんじ', 'jūsanji'],
+  '十四': ['じゅうよじ', 'jūyoji'],
+  '十五': ['じゅうごじ', 'jūgoji'],
+  '十六': ['じゅうろくじ', 'jūrokuji'],
+  '十七': ['じゅうしちじ', 'jūshichiji'],
+  '十八': ['じゅうはちじ', 'jūhachiji'],
+  '十九': ['じゅうくじ', 'jūkuji'],
+  '二十': ['にじゅうじ', 'nijūji'],
+  '二十一': ['にじゅういちじ', 'nijūichiji'],
+  '二十二': ['にじゅうにじ', 'nijūniji'],
+  '二十三': ['にじゅうさんじ', 'nijūsanji'],
+  '二十四': ['にじゅうよじ', 'nijūyoji']
+};
+
+const JA_MONTH_READINGS = {
+  '一': ['いちがつ', 'ichigatsu'],
+  '二': ['にがつ', 'nigatsu'],
+  '三': ['さんがつ', 'sangatsu'],
+  '四': ['しがつ', 'shigatsu'],
+  '五': ['ごがつ', 'gogatsu'],
+  '六': ['ろくがつ', 'rokugatsu'],
+  '七': ['しちがつ', 'shichigatsu'],
+  '八': ['はちがつ', 'hachigatsu'],
+  '九': ['くがつ', 'kugatsu'],
+  '十': ['じゅうがつ', 'jūgatsu'],
+  '十一': ['じゅういちがつ', 'jūichigatsu'],
+  '十二': ['じゅうにがつ', 'jūnigatsu']
+};
+
+export function replaceArabicDigitsWithJapaneseKanji(text) {
+  const raw = String(text || '').trim();
+  if (!raw || !hasJapaneseScriptChars(raw)) return raw;
+  const ascii = raw.replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+  if (!/\d/.test(ascii)) return raw;
+  return ascii.replace(/\d+/g, (match, offset, full) => {
+    const prev = offset > 0 ? full[offset - 1] : '';
+    const next = offset + match.length < full.length ? full[offset + match.length] : '';
+    // Keep decimals (2.5), clock colons (2:30), and 4-digit calendar years (2026年)
+    if (prev === '.' || next === '.' || prev === ':' || next === ':') return match;
+    const n = Number(match);
+    if (!Number.isSafeInteger(n) || n < 0 || n > 999999999999) return match;
+    if (next === '年' && match.length === 4 && n >= 1000 && n <= 2999) return match;
+    return intToJapaneseKanji(n) || match;
+  });
+}
+
+export function getJapaneseTimeOrMonthReading(text) {
+  const raw = String(text || '').trim();
+  if (!raw) return null;
+  const norm = replaceArabicDigitsWithJapaneseKanji(raw);
+  const hourMatch = norm.match(/^(午前|午後)?([零〇一二三四五六七八九十]+)時(半)?$/);
+  if (hourMatch) {
+    const [, period, numPart, half] = hourMatch;
+    const base = JA_HOUR_READINGS[numPart];
+    if (base) {
+      const pHira = period === '午前' ? 'ごぜん' : period === '午後' ? 'ごご' : '';
+      const pRom = period === '午前' ? 'gozen ' : period === '午後' ? 'gogo ' : '';
+      return {
+        hiragana: pHira + base[0] + (half ? 'はん' : ''),
+        romaji: pRom + base[1] + (half ? 'han' : '')
+      };
+    }
+  }
+  const monthMatch = norm.match(/^([一二三四五六七八九十]+)月$/);
+  if (monthMatch) {
+    const base = JA_MONTH_READINGS[monthMatch[1]];
+    if (base) {
+      return { hiragana: base[0], romaji: base[1] };
+    }
+  }
+  return null;
+}
+
 export function normalizeJapaneseSpeechText(text) {
   const s = String(text || '').trim();
   if (!s) return '';
   const numHira = japaneseKanjiNumberToHiragana(s);
   if (numHira) return numHira;
+  const timeOrMonth = getJapaneseTimeOrMonthReading(s);
+  if (timeOrMonth) return timeOrMonth.hiragana;
   if (STANDALONE_KANJI_SPEECH_MAP[s]) return STANDALONE_KANJI_SPEECH_MAP[s];
   if (/[\u4E00-\u9FFF\u3400-\u4DBF\u3005]/.test(s)) {
     const cachedHira = getCachedJapaneseHiragana(s);

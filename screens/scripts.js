@@ -1,6 +1,6 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20270101_fix_dup_optional_label';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20270101_fix_dup_optional_label';
-import { trackEvent } from '../analytics.js?v=20270101_fix_dup_optional_label';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20270101_ja_kanji_time_readings';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20270101_ja_kanji_time_readings';
+import { trackEvent } from '../analytics.js?v=20270101_ja_kanji_time_readings';
 
 const SCRIPT_LANGUAGES = [
   { code: 'ja', href: '/scripts/japanese', defaultName: 'Japanese', defaultNative: '日本語', defaultFlag: '🇯🇵' },

@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20270101_fix_dup_optional_label';
+import { t } from '../i18n.js?v=20270101_ja_kanji_time_readings';
 
 export const Modal = {
   activeOverlay: null,
