@@ -848,7 +848,7 @@ test('18. App settings (Auto Hiragana, Auto Romanisation, Colors, etc.) sync acr
     setJapaneseAutoHiraganaPref,
     setLanguageAutoRomanisationPref,
     shouldAutoRomaniseLanguage
-  } = await import('../api.js?v=20270101_sync_app_settings');
+  } = await import('../api.js?v=20270101_ignore_parens_translate');
 
   const cloud = createMockCloud();
   globalThis.fetch = cloud.mockFetch;

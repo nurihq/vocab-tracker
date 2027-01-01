@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20270101_sync_app_settings';
-import { getI18nBaseLang } from './i18n.js?v=20270101_sync_app_settings';
+import { CONFIG } from './config.js?v=20270101_ignore_parens_translate';
+import { getI18nBaseLang } from './i18n.js?v=20270101_ignore_parens_translate';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -699,8 +699,18 @@ function normalizeGlossForMatch(gloss) {
     .trim();
 }
 
+export function stripParentheticalForTranslation(text) {
+  const raw = String(text || '').trim();
+  if (!raw) return '';
+  return raw
+    .replace(/\s*[\(（][^\)）]*[\)）]/g, ' ')
+    .replace(/\s*[\(（][^\)）]*$/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 export async function getTranslationCandidates(text, targetLang = 'km', sourceLang = 'auto') {
-  const trimmed = String(text || '').trim();
+  const trimmed = stripParentheticalForTranslation(text);
   if (!trimmed) return [];
   const cleanTo = (targetLang || 'km').toLowerCase().split('-')[0];
   const cleanFrom = (sourceLang || 'auto').toLowerCase().split('-')[0];

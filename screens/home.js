@@ -1,8 +1,8 @@
-import { t, getI18nBaseLang, fetchLiveTranslation, autoTranslateUi } from '../i18n.js?v=20270101_sync_app_settings';
-import { getLanguageByCode, getLocalizedLanguageName, getLanguageGreeting, formatStudyTextHtml } from '../languages.js?v=20270101_sync_app_settings';
-import { Auth, syncLocalToCloud, getRecentStudyLanguages, recordLanguageUsage } from '../api.js?v=20270101_sync_app_settings';
-import { trackEvent } from '../analytics.js?v=20270101_sync_app_settings';
-import { navigate } from '../app.js?v=20270101_sync_app_settings';
+import { t, getI18nBaseLang, fetchLiveTranslation, autoTranslateUi } from '../i18n.js?v=20270101_ignore_parens_translate';
+import { getLanguageByCode, getLocalizedLanguageName, getLanguageGreeting, formatStudyTextHtml } from '../languages.js?v=20270101_ignore_parens_translate';
+import { Auth, syncLocalToCloud, getRecentStudyLanguages, recordLanguageUsage } from '../api.js?v=20270101_ignore_parens_translate';
+import { trackEvent } from '../analytics.js?v=20270101_ignore_parens_translate';
+import { navigate } from '../app.js?v=20270101_ignore_parens_translate';
 
 function buildRecentCardsSummary(recentLanguages) {
   return recentLanguages.map(l => `${l.code}:${l.wordCount ?? 0}`).join('|');

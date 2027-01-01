@@ -1,25 +1,25 @@
-import { Navbar } from './components/navbar.js?v=20270101_sync_app_settings';
-import { Modal } from './components/modal.js?v=20270101_sync_app_settings';
-import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20270101_sync_app_settings';
-import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20270101_sync_app_settings';
-import { setI18nBaseLang } from './i18n.js?v=20270101_sync_app_settings';
-import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20270101_sync_app_settings';
-import { trackPageView, trackEvent } from './analytics.js?v=20270101_sync_app_settings';
+import { Navbar } from './components/navbar.js?v=20270101_ignore_parens_translate';
+import { Modal } from './components/modal.js?v=20270101_ignore_parens_translate';
+import { setupPullToRefresh } from './components/pull-to-refresh.js?v=20270101_ignore_parens_translate';
+import { detectBrowserLanguage, getLanguageByCode } from './languages.js?v=20270101_ignore_parens_translate';
+import { setI18nBaseLang } from './i18n.js?v=20270101_ignore_parens_translate';
+import { Auth, syncLocalToCloud, recordLanguageUsage, shouldColorKhmer, copyToClipboard, showCopiedTooltip } from './api.js?v=20270101_ignore_parens_translate';
+import { trackPageView, trackEvent } from './analytics.js?v=20270101_ignore_parens_translate';
 
 const SCREEN_LOADERS = {
-  home: () => import('./screens/home.js?v=20270101_sync_app_settings'),
-  signin: () => import('./screens/signin.js?v=20270101_sync_app_settings'),
-  studyLanguages: () => import('./screens/study-languages.js?v=20270101_sync_app_settings'),
-  decks: () => import('./screens/decks.js?v=20270101_sync_app_settings'),
-  deckWords: () => import('./screens/deck-words.js?v=20270101_sync_app_settings'),
-  flashcards: () => import('./screens/flashcards.js?v=20270101_sync_app_settings'),
-  about: () => import('./screens/about.js?v=20270101_sync_app_settings'),
-  blog: () => import('./screens/blog.js?v=20270101_sync_app_settings'),
-  scripts: () => import('./screens/scripts.js?v=20270101_sync_app_settings'),
-  scriptInfo: () => import('./screens/script-info.js?v=20270101_sync_app_settings'),
-  scriptPractice: () => import('./screens/script-practice.js?v=20270101_sync_app_settings'),
-  kanji: () => import('./screens/kanji.js?v=20270101_sync_app_settings'),
-  settings: () => import('./screens/settings.js?v=20270101_sync_app_settings')
+  home: () => import('./screens/home.js?v=20270101_ignore_parens_translate'),
+  signin: () => import('./screens/signin.js?v=20270101_ignore_parens_translate'),
+  studyLanguages: () => import('./screens/study-languages.js?v=20270101_ignore_parens_translate'),
+  decks: () => import('./screens/decks.js?v=20270101_ignore_parens_translate'),
+  deckWords: () => import('./screens/deck-words.js?v=20270101_ignore_parens_translate'),
+  flashcards: () => import('./screens/flashcards.js?v=20270101_ignore_parens_translate'),
+  about: () => import('./screens/about.js?v=20270101_ignore_parens_translate'),
+  blog: () => import('./screens/blog.js?v=20270101_ignore_parens_translate'),
+  scripts: () => import('./screens/scripts.js?v=20270101_ignore_parens_translate'),
+  scriptInfo: () => import('./screens/script-info.js?v=20270101_ignore_parens_translate'),
+  scriptPractice: () => import('./screens/script-practice.js?v=20270101_ignore_parens_translate'),
+  kanji: () => import('./screens/kanji.js?v=20270101_ignore_parens_translate'),
+  settings: () => import('./screens/settings.js?v=20270101_ignore_parens_translate')
 };
 const loadedScreens = new Map();
 const pendingScreens = new Map();

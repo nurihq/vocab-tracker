@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20270101_sync_app_settings';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20270101_sync_app_settings';
-import { Auth, Api } from '../api.js?v=20270101_sync_app_settings';
-import { trackEvent } from '../analytics.js?v=20270101_sync_app_settings';
-import { navigate } from '../app.js?v=20270101_sync_app_settings';
+import { CONFIG } from '../config.js?v=20270101_ignore_parens_translate';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20270101_ignore_parens_translate';
+import { Auth, Api } from '../api.js?v=20270101_ignore_parens_translate';
+import { trackEvent } from '../analytics.js?v=20270101_ignore_parens_translate';
+import { navigate } from '../app.js?v=20270101_ignore_parens_translate';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();

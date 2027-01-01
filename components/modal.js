@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20270101_sync_app_settings';
+import { t } from '../i18n.js?v=20270101_ignore_parens_translate';
 
 export const Modal = {
   activeOverlay: null,

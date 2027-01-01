@@ -26,11 +26,11 @@ globalThis.document = {
   addEventListener: () => {}
 };
 
-const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20270101_sync_app_settings');
-const { Navbar } = await import('../components/navbar.js?v=20270101_sync_app_settings');
-const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20270101_sync_app_settings');
-const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20270101_sync_app_settings');
-const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20270101_sync_app_settings');
+const { hasJapaneseScript, parseJapaneseWordTokens, getJapaneseKanjiReadingTypes, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded, loadExtendedKanjiLookup } = await import('../components/japanese-word-modal.js?v=20270101_ignore_parens_translate');
+const { Navbar } = await import('../components/navbar.js?v=20270101_ignore_parens_translate');
+const { getLearnedKanjiCount, getLanguageTotalWordCount } = await import('../api.js?v=20270101_ignore_parens_translate');
+const { KANJI_LIST, KANJI_DECKS } = await import('../scripts/data/kanji-data.js?v=20270101_ignore_parens_translate');
+const { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } = await import('../scripts/data/kanji-collections.js?v=20270101_ignore_parens_translate');
 
 const kanjiLookup = {
   byChar: new Map(KANJI_LIST.map(item => [item.k, item])),
@@ -398,7 +398,7 @@ test('12. Extended Jinmeiyo and Hyogai collections cover 6,973 kanji and resolve
 });
 
 test('13. Japanese translation candidates are identical for mobile "Eleven" vs web "eleven" and filter out numerals/katakana loans', async () => {
-  const { getTranslationCandidates } = await import('../api.js?v=20270101_sync_app_settings');
+  const { getTranslationCandidates } = await import('../api.js?v=20270101_ignore_parens_translate');
   const origFetch = globalThis.fetch;
 
   const queriesSeen = [];
@@ -464,7 +464,7 @@ test('13. Japanese translation candidates are identical for mobile "Eleven" vs w
 });
 
 test('14. normalizeJapaneseSpeechText maps mispronounced standalone numeral kanji to standard hiragana readings', async () => {
-  const { normalizeJapaneseSpeechText, getCachedJapaneseHiragana } = await import('../api.js?v=20270101_sync_app_settings');
+  const { normalizeJapaneseSpeechText, getCachedJapaneseHiragana } = await import('../api.js?v=20270101_ignore_parens_translate');
   assert.equal(normalizeJapaneseSpeechText('八'), 'はち');
   assert.equal(normalizeJapaneseSpeechText('三'), 'さん');
   assert.equal(normalizeJapaneseSpeechText('四'), 'よん');
@@ -496,7 +496,7 @@ test('15. Per-language Auto Romanisation works for Japanese and all languages an
     getLanguageAutoRomanisationPref,
     updateAppSettings,
     fetchWordRomanisation
-  } = await import('../api.js?v=20270101_sync_app_settings');
+  } = await import('../api.js?v=20270101_ignore_parens_translate');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -547,7 +547,7 @@ test('16. Japanese Auto Hiragana and Auto Romanisation work independently and to
     romajiToHiragana,
     fetchJapaneseHiragana,
     fetchAutoPronunciation
-  } = await import('../api.js?v=20270101_sync_app_settings');
+  } = await import('../api.js?v=20270101_ignore_parens_translate');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -612,8 +612,8 @@ test('16. Japanese Auto Hiragana and Auto Romanisation work independently and to
 });
 
 test('17. renderDeckWordsScreen renders without TDZ crash when Japanese Auto Hiragana/Romanisation are enabled and hydrates readings', async () => {
-  const { setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20270101_sync_app_settings');
-  const { renderDeckWordsScreen } = await import('../screens/deck-words.js?v=20270101_sync_app_settings');
+  const { setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20270101_ignore_parens_translate');
+  const { renderDeckWordsScreen } = await import('../screens/deck-words.js?v=20270101_ignore_parens_translate');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
   ls.set('vocab_tracker_local_data', JSON.stringify({
@@ -676,7 +676,7 @@ test('17. renderDeckWordsScreen renders without TDZ crash when Japanese Auto Hir
 });
 
 test('18. Separate reading overrides (hiragana/romanisation) work cleanly and stay independent of personal notes', async () => {
-  const { getWordListReadingDisplay, fetchWordListReading, setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20270101_sync_app_settings');
+  const { getWordListReadingDisplay, fetchWordListReading, setJapaneseAutoHiraganaPref, setLanguageAutoRomanisationPref } = await import('../api.js?v=20270101_ignore_parens_translate');
   if (!globalThis.window.dispatchEvent) globalThis.window.dispatchEvent = () => {};
   ls.clear();
 
@@ -728,7 +728,7 @@ test('19. English cardinal numbers resolve cleanly to exact Japanese Kanji + Hir
     parseEnglishCardinalNumber,
     intToJapaneseKanji,
     getTranslationCandidates
-  } = await import('../api.js?v=20270101_sync_app_settings');
+  } = await import('../api.js?v=20270101_ignore_parens_translate');
 
   assert.equal(parseEnglishCardinalNumber('thirty'), 30);
   assert.equal(parseEnglishCardinalNumber('Twenty-One'), 21);
@@ -788,7 +788,7 @@ test('20. Small kana explanations cover letter modal and contextual word modal n
   const {
     getJapaneseSmallKanaLetterInfo,
     getJapaneseWordModifierNotes
-  } = await import('../components/japanese-word-modal.js?v=20270101_sync_app_settings');
+  } = await import('../components/japanese-word-modal.js?v=20270101_ignore_parens_translate');
 
   // Letter modal info by base char or small char
   const tsuInfo = getJapaneseSmallKanaLetterInfo('つ');
@@ -832,8 +832,8 @@ test('20. Small kana explanations cover letter modal and contextual word modal n
 });
 
 test('21. buildKanjiOriginContext separates visual Shape & Parts from On\'yomi sound clues', async () => {
-  const { buildKanjiOriginContext } = await import('../screens/kanji.js?v=20270101_sync_app_settings');
-  const { JINMEIYO_LIST } = await import('../scripts/data/kanji-jinmeiyo-data.js?v=20270101_sync_app_settings');
+  const { buildKanjiOriginContext } = await import('../screens/kanji.js?v=20270101_ignore_parens_translate');
+  const { JINMEIYO_LIST } = await import('../scripts/data/kanji-jinmeiyo-data.js?v=20270101_ignore_parens_translate');
 
   // 嬉 = 女 (woman) + 喜 (rejoice) in Shape & Parts; shared On'yomi き goes in On'yomi section
   const ureshii = JINMEIYO_LIST.find(k => k.k === '嬉');
@@ -866,8 +866,8 @@ test('21. buildKanjiOriginContext separates visual Shape & Parts from On\'yomi s
 
 test('22. Standalone Kun\'yomi kanji like 私 (watashi) speak their native word across TTS, word modal, and Kanji modal', async () => {
   await ensureJapaneseReadingTypesLoaded();
-  const { normalizeJapaneseSpeechText, fetchJapaneseHiragana } = await import('../api.js?v=20270101_sync_app_settings');
-  const { getPreferredReadingInfo } = await import('../screens/kanji.js?v=20270101_sync_app_settings');
+  const { normalizeJapaneseSpeechText, fetchJapaneseHiragana } = await import('../api.js?v=20270101_ignore_parens_translate');
+  const { getPreferredReadingInfo } = await import('../screens/kanji.js?v=20270101_ignore_parens_translate');
 
   // 1. Direct TTS normalization maps ambiguous standalone kanji (e.g. 私 -> わたし instead of し)
   assert.equal(normalizeJapaneseSpeechText('私'), 'わたし');
@@ -925,7 +925,7 @@ test('22. Standalone Kun\'yomi kanji like 私 (watashi) speak their native word 
 });
 
 test('23. Add Word auto-translate options provide exact bracketed hiragana hints for Japanese kanji and katakana candidates', async () => {
-  const { getTranslationCandidates, getJapaneseCandidateHint } = await import('../api.js?v=20270101_sync_app_settings');
+  const { getTranslationCandidates, getJapaneseCandidateHint } = await import('../api.js?v=20270101_ignore_parens_translate');
   const origFetch = globalThis.fetch;
 
   globalThis.fetch = async (url, options = {}) => {
@@ -991,7 +991,7 @@ test('24. Clock times and months promote Kanji numerals (二時 before 2時) and
     getCachedWordRomanisation,
     normalizeJapaneseSpeechText,
     getJapaneseCandidateHint
-  } = await import('../api.js?v=20270101_sync_app_settings');
+  } = await import('../api.js?v=20270101_ignore_parens_translate');
 
   // 1. Arabic/full-width digits in Japanese counter compounds convert cleanly to Kanji while preserving decimals/years/colons
   assert.equal(replaceArabicDigitsWithJapaneseKanji('2時'), '二時');
@@ -1042,5 +1042,52 @@ test('24. Clock times and months promote Kanji numerals (二時 before 2時) and
   } finally {
     globalThis.fetch = origFetch;
     ls.clear();
+  }
+});
+
+test('25. Parenthetical notes in Add Word input are ignored when translating', async () => {
+  const { stripParentheticalForTranslation, getTranslationCandidates } = await import('../api.js?v=20270101_ignore_parens_translate');
+
+  assert.equal(stripParentheticalForTranslation('you (informal)'), 'you');
+  assert.equal(stripParentheticalForTranslation('you (inf'), 'you');
+  assert.equal(stripParentheticalForTranslation('you ()'), 'you');
+  assert.equal(stripParentheticalForTranslation("two o'clock (2pm)"), "two o'clock");
+  assert.equal(stripParentheticalForTranslation('hot (spicy) (food)'), 'hot');
+  assert.equal(stripParentheticalForTranslation('eat（polite）'), 'eat');
+  assert.equal(stripParentheticalForTranslation('(only note)'), '');
+
+  const queriesSeen = [];
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options = {}) => {
+    if (String(url).includes('jotoba.de')) {
+      const body = JSON.parse(options.body || '{}');
+      queriesSeen.push(body.query);
+      if (body.query === 'you') {
+        return {
+          ok: true,
+          json: async () => ({
+            words: [
+              { reading: { kanji: '君', kana: 'きみ' }, common: true, senses: [{ glosses: ['you'], misc: null }] }
+            ]
+          })
+        };
+      }
+      return { ok: true, json: async () => ({ words: [] }) };
+    }
+    if (String(url).includes('translate.googleapis.com')) {
+      const q = new URL(url).searchParams.get('q');
+      queriesSeen.push(q);
+      if (q === 'you') return { ok: true, json: async () => [[['あなた', 'you']], []] };
+      return { ok: true, json: async () => [[['', q]], []] };
+    }
+    return { ok: false, json: async () => ({}) };
+  };
+
+  try {
+    const res = await getTranslationCandidates('you (informal)', 'ja', 'en');
+    assert.deepEqual(res, ['君', 'あなた', 'きみ']);
+    assert.ok(queriesSeen.every(q => q === 'you'), `Expected only 'you' to be queried, got: ${JSON.stringify(queriesSeen)}`);
+  } finally {
+    globalThis.fetch = origFetch;
   }
 });

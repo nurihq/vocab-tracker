@@ -1,12 +1,12 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20270101_sync_app_settings';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20270101_sync_app_settings';
-import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, hasAnyAutoPronunciationEnabled, getWordListReadingDisplay, fetchWordListReading, getCachedJapaneseHiragana, getJapaneseCandidateHint, fetchJapaneseHiragana, getCachedWordRomanisation, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, shouldColorJapanese, copyToClipboard, showCopiedTooltip } from '../api.js?v=20270101_sync_app_settings';
-import { Modal } from '../components/modal.js?v=20270101_sync_app_settings';
-import { trackEvent } from '../analytics.js?v=20270101_sync_app_settings';
-import { navigate } from '../app.js?v=20270101_sync_app_settings';
-import { setupDraggableList } from '../components/drag-controller.js?v=20270101_sync_app_settings';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20270101_sync_app_settings';
-import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20270101_sync_app_settings';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20270101_ignore_parens_translate';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20270101_ignore_parens_translate';
+import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, hasAnyAutoPronunciationEnabled, getWordListReadingDisplay, fetchWordListReading, getCachedJapaneseHiragana, getJapaneseCandidateHint, fetchJapaneseHiragana, getCachedWordRomanisation, translateTextToTarget, getTranslationCandidates, stripParentheticalForTranslation, shouldColorKhmer, shouldColorJapanese, copyToClipboard, showCopiedTooltip } from '../api.js?v=20270101_ignore_parens_translate';
+import { Modal } from '../components/modal.js?v=20270101_ignore_parens_translate';
+import { trackEvent } from '../analytics.js?v=20270101_ignore_parens_translate';
+import { navigate } from '../app.js?v=20270101_ignore_parens_translate';
+import { setupDraggableList } from '../components/drag-controller.js?v=20270101_ignore_parens_translate';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20270101_ignore_parens_translate';
+import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20270101_ignore_parens_translate';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -851,21 +851,22 @@ export function renderDeckWordsScreen(container, params = {}) {
         let studyWord = studyInput ? studyInput.value.trim() : '';
 
         if (isAutoTranslateMode) {
-          if (!baseWord) {
+          const queryBase = stripParentheticalForTranslation(baseWord);
+          if (!queryBase) {
             baseInput?.focus();
             return false;
           }
 
-          if (!latestTranslatedWord || lastTranslatedBase !== baseWord) {
+          if (!latestTranslatedWord || lastTranslatedBase !== queryBase) {
             if (confirmBtn) {
               confirmBtn.disabled = true;
               confirmBtn.textContent = 'Translating...';
             }
             try {
-              const candidates = await getTranslationCandidates(baseWord, langCode, currentBase);
+              const candidates = await getTranslationCandidates(queryBase, langCode, currentBase);
               studyWord = candidates[0] || '';
               latestTranslatedWord = studyWord;
-              lastTranslatedBase = baseWord;
+              lastTranslatedBase = queryBase;
             } catch (e) {}
           } else {
             studyWord = latestTranslatedWord;
@@ -1076,7 +1077,8 @@ export function renderDeckWordsScreen(container, params = {}) {
       async function doAutoTranslate() {
         if (!isAutoTranslateMode) return;
         const val = (baseInput ? baseInput.value : '').trim();
-        if (!val) {
+        const queryVal = stripParentheticalForTranslation(val);
+        if (!queryVal) {
           jaHintRunId++;
           latestTranslatedWord = '';
           lastTranslatedBase = '';
@@ -1087,7 +1089,7 @@ export function renderDeckWordsScreen(container, params = {}) {
           setOptionsOpen(false);
           return;
         }
-        if (val === lastTranslatedBase && latestTranslatedWord) {
+        if (queryVal === lastTranslatedBase && latestTranslatedWord) {
           if (previewBox) previewBox.style.display = 'flex';
           return;
         }
@@ -1096,11 +1098,11 @@ export function renderDeckWordsScreen(container, params = {}) {
         if (statusEl) statusEl.textContent = 'Translating...';
 
         try {
-          const candidates = await getTranslationCandidates(val, langCode, currentBase);
-          if (!isAutoTranslateMode || (baseInput?.value || '').trim() !== val) return;
+          const candidates = await getTranslationCandidates(queryVal, langCode, currentBase);
+          if (!isAutoTranslateMode || stripParentheticalForTranslation(baseInput?.value || '') !== queryVal) return;
           if (candidates.length > 0) {
             currentCandidates = candidates;
-            lastTranslatedBase = val;
+            lastTranslatedBase = queryVal;
             if (statusEl) statusEl.textContent = candidates.length > 1 ? `${candidates.length} options` : '✓';
 
             setSelectedCandidate(candidates[0]);
