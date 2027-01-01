@@ -1,12 +1,12 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20270101_ja_add_option_hiragana';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20270101_ja_add_option_hiragana';
-import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, hasAnyAutoPronunciationEnabled, getWordListReadingDisplay, fetchWordListReading, getCachedJapaneseHiragana, getJapaneseCandidateHint, fetchJapaneseHiragana, getCachedWordRomanisation, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, shouldColorJapanese, copyToClipboard, showCopiedTooltip } from '../api.js?v=20270101_ja_add_option_hiragana';
-import { Modal } from '../components/modal.js?v=20270101_ja_add_option_hiragana';
-import { trackEvent } from '../analytics.js?v=20270101_ja_add_option_hiragana';
-import { navigate } from '../app.js?v=20270101_ja_add_option_hiragana';
-import { setupDraggableList } from '../components/drag-controller.js?v=20270101_ja_add_option_hiragana';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20270101_ja_add_option_hiragana';
-import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20270101_ja_add_option_hiragana';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20270101_fix_dup_optional_label';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, getKhmerWordRomanisation, isKhmerAutoRomanisationEnabled, parseKhmerWordTokens, escapeHtml } from '../languages.js?v=20270101_fix_dup_optional_label';
+import { Api, getLocalStore, speakText, shouldAutoTranslateKhmerAdd, hasAnyAutoPronunciationEnabled, getWordListReadingDisplay, fetchWordListReading, getCachedJapaneseHiragana, getJapaneseCandidateHint, fetchJapaneseHiragana, getCachedWordRomanisation, translateTextToTarget, getTranslationCandidates, shouldColorKhmer, shouldColorJapanese, copyToClipboard, showCopiedTooltip } from '../api.js?v=20270101_fix_dup_optional_label';
+import { Modal } from '../components/modal.js?v=20270101_fix_dup_optional_label';
+import { trackEvent } from '../analytics.js?v=20270101_fix_dup_optional_label';
+import { navigate } from '../app.js?v=20270101_fix_dup_optional_label';
+import { setupDraggableList } from '../components/drag-controller.js?v=20270101_fix_dup_optional_label';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20270101_fix_dup_optional_label';
+import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20270101_fix_dup_optional_label';
 
 export function renderDeckWordsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -816,7 +816,7 @@ export function renderDeckWordsScreen(container, params = {}) {
       </div>
 
       <div class="form-group">
-        <label class="form-label">${t('pronunciationNotes')} <span style="font-weight: normal; opacity: 0.7;">(optional)</span></label>
+        <label class="form-label">${t('pronunciationNotes')}</label>
         <textarea class="form-input" id="new-pronunciation-input" rows="2" placeholder="e.g. Tone, phonetic hints, or context notes" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></textarea>
       </div>
     `;

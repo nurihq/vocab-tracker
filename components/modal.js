@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=20270101_ja_add_option_hiragana';
+import { t } from '../i18n.js?v=20270101_fix_dup_optional_label';
 
 export const Modal = {
   activeOverlay: null,

@@ -1,19 +1,19 @@
-import { autoTranslateUi } from '../i18n.js?v=20270101_ja_add_option_hiragana';
-import { escapeHtml } from '../languages.js?v=20270101_ja_add_option_hiragana';
-import { trackEvent } from '../analytics.js?v=20270101_ja_add_option_hiragana';
-import { navigate, navigateBack } from '../app.js?v=20270101_ja_add_option_hiragana';
-import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20270101_ja_add_option_hiragana';
-import { getJapaneseSmallKanaLetterInfo } from '../components/japanese-word-modal.js?v=20270101_ja_add_option_hiragana';
+import { autoTranslateUi } from '../i18n.js?v=20270101_fix_dup_optional_label';
+import { escapeHtml } from '../languages.js?v=20270101_fix_dup_optional_label';
+import { trackEvent } from '../analytics.js?v=20270101_fix_dup_optional_label';
+import { navigate, navigateBack } from '../app.js?v=20270101_fix_dup_optional_label';
+import { notifyScriptProgressChange, syncScriptsProgress, speakKhmer, speakText } from '../api.js?v=20270101_fix_dup_optional_label';
+import { getJapaneseSmallKanaLetterInfo } from '../components/japanese-word-modal.js?v=20270101_fix_dup_optional_label';
 const SCRIPT_INFO_DATA_LOADERS = {
-  hiragana: () => import('../scripts/data/hiragana-data.js?v=20270101_ja_add_option_hiragana'),
-  katakana: () => import('../scripts/data/katakana-data.js?v=20270101_ja_add_option_hiragana'),
-  khmer: () => import('../scripts/data/khmer-data.js?v=20270101_ja_add_option_hiragana'),
-  russian: () => import('../scripts/data/russian-data.js?v=20270101_ja_add_option_hiragana'),
-  georgian: () => import('../scripts/data/georgian-data.js?v=20270101_ja_add_option_hiragana'),
-  thai: () => import('../scripts/data/thai-data.js?v=20270101_ja_add_option_hiragana'),
-  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20270101_ja_add_option_hiragana'),
-  korean: () => import('../scripts/data/korean-data.js?v=20270101_ja_add_option_hiragana'),
-  arabic: () => import('../scripts/data/arabic-data.js?v=20270101_ja_add_option_hiragana')
+  hiragana: () => import('../scripts/data/hiragana-data.js?v=20270101_fix_dup_optional_label'),
+  katakana: () => import('../scripts/data/katakana-data.js?v=20270101_fix_dup_optional_label'),
+  khmer: () => import('../scripts/data/khmer-data.js?v=20270101_fix_dup_optional_label'),
+  russian: () => import('../scripts/data/russian-data.js?v=20270101_fix_dup_optional_label'),
+  georgian: () => import('../scripts/data/georgian-data.js?v=20270101_fix_dup_optional_label'),
+  thai: () => import('../scripts/data/thai-data.js?v=20270101_fix_dup_optional_label'),
+  vietnamese: () => import('../scripts/data/vietnamese-data.js?v=20270101_fix_dup_optional_label'),
+  korean: () => import('../scripts/data/korean-data.js?v=20270101_fix_dup_optional_label'),
+  arabic: () => import('../scripts/data/arabic-data.js?v=20270101_fix_dup_optional_label')
 };
 const loadedScriptInfoData = new Map();
 

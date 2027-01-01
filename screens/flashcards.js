@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20270101_ja_add_option_hiragana';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20270101_ja_add_option_hiragana';
-import { Api, getLocalStore, speakText, shouldColorJapanese } from '../api.js?v=20270101_ja_add_option_hiragana';
-import { trackEvent } from '../analytics.js?v=20270101_ja_add_option_hiragana';
-import { navigate } from '../app.js?v=20270101_ja_add_option_hiragana';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20270101_ja_add_option_hiragana';
-import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20270101_ja_add_option_hiragana';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20270101_fix_dup_optional_label';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20270101_fix_dup_optional_label';
+import { Api, getLocalStore, speakText, shouldColorJapanese } from '../api.js?v=20270101_fix_dup_optional_label';
+import { trackEvent } from '../analytics.js?v=20270101_fix_dup_optional_label';
+import { navigate } from '../app.js?v=20270101_fix_dup_optional_label';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20270101_fix_dup_optional_label';
+import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20270101_fix_dup_optional_label';
 
 export function renderFlashcardsScreen(container, params = {}) {
   const langCode = params.code || 'ja';

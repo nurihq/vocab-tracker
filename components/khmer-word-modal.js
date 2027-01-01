@@ -1,6 +1,6 @@
-import { escapeHtml, formatStudyTextHtml, parseKhmerWordTokens } from '../languages.js?v=20270101_ja_add_option_hiragana';
-import { copyToClipboard, showCopiedTooltip, speakKhmer } from '../api.js?v=20270101_ja_add_option_hiragana';
-import { trackEvent } from '../analytics.js?v=20270101_ja_add_option_hiragana';
+import { escapeHtml, formatStudyTextHtml, parseKhmerWordTokens } from '../languages.js?v=20270101_fix_dup_optional_label';
+import { copyToClipboard, showCopiedTooltip, speakKhmer } from '../api.js?v=20270101_fix_dup_optional_label';
+import { trackEvent } from '../analytics.js?v=20270101_fix_dup_optional_label';
 
 export function getKhmerTokenSpeakText(tok) {
   if (!tok) return '';

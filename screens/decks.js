@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20270101_ja_add_option_hiragana';
-import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20270101_ja_add_option_hiragana';
-import { Api, getLocalStore } from '../api.js?v=20270101_ja_add_option_hiragana';
-import { Modal } from '../components/modal.js?v=20270101_ja_add_option_hiragana';
-import { trackEvent } from '../analytics.js?v=20270101_ja_add_option_hiragana';
-import { navigate } from '../app.js?v=20270101_ja_add_option_hiragana';
-import { setupDraggableList } from '../components/drag-controller.js?v=20270101_ja_add_option_hiragana';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20270101_fix_dup_optional_label';
+import { getLanguageByCode, getLocalizedLanguageName } from '../languages.js?v=20270101_fix_dup_optional_label';
+import { Api, getLocalStore } from '../api.js?v=20270101_fix_dup_optional_label';
+import { Modal } from '../components/modal.js?v=20270101_fix_dup_optional_label';
+import { trackEvent } from '../analytics.js?v=20270101_fix_dup_optional_label';
+import { navigate } from '../app.js?v=20270101_fix_dup_optional_label';
+import { setupDraggableList } from '../components/drag-controller.js?v=20270101_fix_dup_optional_label';
 
 export function renderDecksScreen(container, params = {}) {
   const langCode = params.code || 'ja';

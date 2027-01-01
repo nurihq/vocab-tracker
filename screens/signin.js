@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20270101_ja_add_option_hiragana';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20270101_ja_add_option_hiragana';
-import { Auth, Api } from '../api.js?v=20270101_ja_add_option_hiragana';
-import { trackEvent } from '../analytics.js?v=20270101_ja_add_option_hiragana';
-import { navigate } from '../app.js?v=20270101_ja_add_option_hiragana';
+import { CONFIG } from '../config.js?v=20270101_fix_dup_optional_label';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20270101_fix_dup_optional_label';
+import { Auth, Api } from '../api.js?v=20270101_fix_dup_optional_label';
+import { trackEvent } from '../analytics.js?v=20270101_fix_dup_optional_label';
+import { navigate } from '../app.js?v=20270101_fix_dup_optional_label';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();

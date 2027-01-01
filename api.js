@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20270101_ja_add_option_hiragana';
-import { getI18nBaseLang } from './i18n.js?v=20270101_ja_add_option_hiragana';
+import { CONFIG } from './config.js?v=20270101_fix_dup_optional_label';
+import { getI18nBaseLang } from './i18n.js?v=20270101_fix_dup_optional_label';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
