@@ -1,10 +1,10 @@
-import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20261230_katakana_auto_hiragana';
-import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20261230_katakana_auto_hiragana';
-import { Api, getLocalStore, speakText, shouldColorJapanese } from '../api.js?v=20261230_katakana_auto_hiragana';
-import { trackEvent } from '../analytics.js?v=20261230_katakana_auto_hiragana';
-import { navigate } from '../app.js?v=20261230_katakana_auto_hiragana';
-import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20261230_katakana_auto_hiragana';
-import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20261230_katakana_auto_hiragana';
+import { t, getI18nBaseLang, getCachedWordMeaning, fetchWordMeaningTranslation, autoTranslateUi } from '../i18n.js?v=20270101_ja_standalone_kanji_tts';
+import { getLanguageByCode, getLocalizedLanguageName, formatStudyTextHtml, formatStudyPronunciationHtml, escapeHtml, parseKhmerWordTokens } from '../languages.js?v=20270101_ja_standalone_kanji_tts';
+import { Api, getLocalStore, speakText, shouldColorJapanese } from '../api.js?v=20270101_ja_standalone_kanji_tts';
+import { trackEvent } from '../analytics.js?v=20270101_ja_standalone_kanji_tts';
+import { navigate } from '../app.js?v=20270101_ja_standalone_kanji_tts';
+import { openKhmerWordZoomModal } from '../components/khmer-word-modal.js?v=20270101_ja_standalone_kanji_tts';
+import { openJapaneseWordZoomModal, hasJapaneseScript, formatJapaneseStudyTextHtml, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20270101_ja_standalone_kanji_tts';
 
 export function renderFlashcardsScreen(container, params = {}) {
   const langCode = params.code || 'ja';
@@ -592,7 +592,10 @@ export function renderFlashcardsScreen(container, params = {}) {
         e.stopPropagation();
         if (currentWord && currentWord.studyWord) {
           trackEvent('speak_flashcard_word', { langCode, deckId, wordId: currentWord.wordId });
-          speakText(currentWord.studyWord, langCode, btn);
+          const speakInput = (langCode === 'ja' && (currentWord.hiragana || '').trim())
+            ? currentWord.hiragana.trim()
+            : currentWord.studyWord;
+          speakText(speakInput, langCode, btn);
         }
         try { btn.blur(); } catch (_) {}
       });

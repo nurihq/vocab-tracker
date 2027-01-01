@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20261230_katakana_auto_hiragana';
-import { getI18nBaseLang } from './i18n.js?v=20261230_katakana_auto_hiragana';
+import { CONFIG } from './config.js?v=20270101_ja_standalone_kanji_tts';
+import { getI18nBaseLang } from './i18n.js?v=20270101_ja_standalone_kanji_tts';
 
 const STORAGE_PREFIX = 'vocab_tracker_';
 const AUTH_TOKEN_KEY = `${STORAGE_PREFIX}auth_token`;
@@ -1542,9 +1542,32 @@ export function japaneseKanjiNumberToHiragana(text) {
   return out;
 }
 
+// Common standalone kanji that Google TTS often mispronounces using On'yomi when spoken in isolation
+const STANDALONE_KANJI_SPEECH_MAP = {
+  '私': 'わたし', '俺': 'おれ', '僕': 'ぼく', '君': 'きみ', '彼': 'かれ', '誰': 'だれ', '何': 'なに', '皆': 'みんな',
+  '人': 'ひと', '男': 'おとこ', '女': 'おんな', '子': 'こ', '父': 'ちち', '母': 'はは',
+  '兄': 'あに', '姉': 'あね', '弟': 'おとうと', '妹': 'いもうと', '友': 'とも',
+  '家': 'いえ', '店': 'みせ', '車': 'くるま', '道': 'みち', '国': 'くに', '町': 'まち', '村': 'むら',
+  '水': 'みず', '火': 'ひ', '木': 'き', '金': 'かね', '土': 'つち',
+  '海': 'うみ', '山': 'やま', '川': 'かわ', '空': 'そら', '風': 'かぜ', '雨': 'あめ', '雪': 'ゆき', '花': 'はな',
+  '魚': 'さかな', '犬': 'いぬ', '猫': 'ねこ', '鳥': 'とり', '虫': 'むし', '米': 'こめ', '酒': 'さけ',
+  '日': 'ひ', '月': 'つき', '年': 'とし', '時': 'とき', '今': 'いま', '朝': 'あさ', '昼': 'ひる', '夜': 'よる',
+  '手': 'て', '目': 'め', '口': 'くち', '耳': 'みみ', '足': 'あし', '頭': 'あたま', '顔': 'かお', '体': 'からだ',
+  '心': 'こころ', '声': 'こえ', '力': 'ちから', '音': 'おと', '石': 'いし', '数': 'かず', '方': 'かた',
+  '上': 'うえ', '下': 'した', '前': 'まえ', '後': 'うしろ', '中': 'なか', '外': 'そと', '右': 'みぎ', '左': 'ひだり'
+};
+
 export function normalizeJapaneseSpeechText(text) {
   const s = String(text || '').trim();
-  return japaneseKanjiNumberToHiragana(s) || s;
+  if (!s) return '';
+  const numHira = japaneseKanjiNumberToHiragana(s);
+  if (numHira) return numHira;
+  if (STANDALONE_KANJI_SPEECH_MAP[s]) return STANDALONE_KANJI_SPEECH_MAP[s];
+  if (/[\u4E00-\u9FFF\u3400-\u4DBF\u3005]/.test(s)) {
+    const cachedHira = getCachedJapaneseHiragana(s);
+    if (cachedHira) return cachedHira;
+  }
+  return s;
 }
 
 const EN_NUM_ONES = {

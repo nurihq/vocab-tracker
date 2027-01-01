@@ -1,8 +1,8 @@
-import { CONFIG } from '../config.js?v=20261230_katakana_auto_hiragana';
-import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20261230_katakana_auto_hiragana';
-import { Auth, Api } from '../api.js?v=20261230_katakana_auto_hiragana';
-import { trackEvent } from '../analytics.js?v=20261230_katakana_auto_hiragana';
-import { navigate } from '../app.js?v=20261230_katakana_auto_hiragana';
+import { CONFIG } from '../config.js?v=20270101_ja_standalone_kanji_tts';
+import { t, getI18nBaseLang, autoTranslateUi } from '../i18n.js?v=20270101_ja_standalone_kanji_tts';
+import { Auth, Api } from '../api.js?v=20270101_ja_standalone_kanji_tts';
+import { trackEvent } from '../analytics.js?v=20270101_ja_standalone_kanji_tts';
+import { navigate } from '../app.js?v=20270101_ja_standalone_kanji_tts';
 
 export function renderSignInScreen(container) {
   const currentBase = getI18nBaseLang();

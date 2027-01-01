@@ -1,8 +1,8 @@
-import { escapeHtml } from '../languages.js?v=20261230_katakana_auto_hiragana';
-import { speakText, shouldColorJapanese, japaneseKanjiNumberToHiragana } from '../api.js?v=20261230_katakana_auto_hiragana';
-import { trackEvent } from '../analytics.js?v=20261230_katakana_auto_hiragana';
-import { navigate } from '../app.js?v=20261230_katakana_auto_hiragana';
-import { ALL_KANJI_DECKS } from '../scripts/data/kanji-collections.js?v=20261230_katakana_auto_hiragana';
+import { escapeHtml } from '../languages.js?v=20270101_ja_standalone_kanji_tts';
+import { speakText, shouldColorJapanese, japaneseKanjiNumberToHiragana } from '../api.js?v=20270101_ja_standalone_kanji_tts';
+import { trackEvent } from '../analytics.js?v=20270101_ja_standalone_kanji_tts';
+import { navigate } from '../app.js?v=20270101_ja_standalone_kanji_tts';
+import { ALL_KANJI_DECKS } from '../scripts/data/kanji-collections.js?v=20270101_ja_standalone_kanji_tts';
 
 // Complete Hiragana -> Romaji table (basic, dakuten, handakuten, small kana)
 const HIRAGANA_ROMAJI = {
@@ -71,7 +71,7 @@ let readingTypesCache = null;
 export async function ensureJapaneseReadingTypesLoaded() {
   if (readingTypesCache) return readingTypesCache;
   if (!readingTypesPromise) {
-    readingTypesPromise = import('../scripts/data/japanese-reading-types.js?v=20261230_katakana_auto_hiragana').then((mod) => {
+    readingTypesPromise = import('../scripts/data/japanese-reading-types.js?v=20270101_ja_standalone_kanji_tts').then((mod) => {
       readingTypesCache = {
         onOnly: mod.ON_ONLY_KANJI || new Set(),
         kunOnly: mod.KUN_ONLY_KANJI || new Set(),
@@ -249,7 +249,7 @@ export function formatJapaneseStudyTextHtml(text, colorEnabled = null, dictOverr
 async function loadKanjiLookup() {
   if (kanjiLookupCache) return kanjiLookupCache;
   if (!kanjiLookupPromise) {
-    kanjiLookupPromise = import('../scripts/data/kanji-data.js?v=20261230_katakana_auto_hiragana').then((mod) => {
+    kanjiLookupPromise = import('../scripts/data/kanji-data.js?v=20270101_ja_standalone_kanji_tts').then((mod) => {
       const byChar = new Map();
       for (const item of (mod.KANJI_LIST || [])) {
         byChar.set(item.k, item);
@@ -274,8 +274,8 @@ export async function loadExtendedKanjiLookup() {
   if (base.extendedLoaded) return base;
   if (!kanjiExtendedLookupPromise) {
     kanjiExtendedLookupPromise = Promise.all([
-      import('../scripts/data/kanji-jinmeiyo-data.js?v=20261230_katakana_auto_hiragana'),
-      import('../scripts/data/kanji-hyogai-data.js?v=20261230_katakana_auto_hiragana')
+      import('../scripts/data/kanji-jinmeiyo-data.js?v=20270101_ja_standalone_kanji_tts'),
+      import('../scripts/data/kanji-hyogai-data.js?v=20270101_ja_standalone_kanji_tts')
     ]).then(([jinMod, hyoMod]) => {
       for (const item of (jinMod.JINMEIYO_LIST || [])) {
         if (!base.byChar.has(item.k)) base.byChar.set(item.k, item);
@@ -313,12 +313,23 @@ function loadKanjiMoves() {
   }
 }
 
-function getKanjiPreferredSpeakText(item, fallbackChar) {
+function getKanjiPreferredSpeakText(item, fallbackChar, readingType = null) {
   if (!item) return fallbackChar;
   const kuns = item.kun || [];
   const ons = item.on || [];
+  const standaloneKunWord = (item.ke && item.ke[0] === item.k && item.ke[1]) ? item.ke[1] : '';
+
+  // Respect the kanji's actual reading type in this word (Kun'yomi vs On'yomi)
+  if (readingType === 'k' || readingType === 'j') {
+    if (standaloneKunWord) return standaloneKunWord;
+    if (kuns[0]) return kuns[0].replace(/\./g, '').replace(/-/g, '');
+  }
+  if (readingType === 'o') {
+    if (ons[0]) return ons[0].replace(/\./g, '').replace(/-/g, '');
+  }
+
   const preferOn = item.pt === 'o' || (item.pt !== 'k' && kuns.length === 0);
-  const pick = preferOn ? (ons[0] || kuns[0]) : (kuns[0] || ons[0]);
+  const pick = preferOn ? (ons[0] || kuns[0]) : (standaloneKunWord || kuns[0] || ons[0]);
   if (pick) return pick.replace(/\./g, '').replace(/-/g, '');
   return item.k || fallbackChar;
 }
@@ -684,17 +695,18 @@ export function parseJapaneseWordTokens(text, kanjiLookup = null) {
       const deckId = item ? (moves[ch]?.deckId || item.d) : null;
       const deckMeta = deckId ? kanjiLookup?.decksById?.get(deckId) : null;
       const primaryMeaning = item?.m?.[0] || (ch === '々' ? 'repeat' : '');
+      const rType = kanjiTypes[idx] || null; // 'o' (Chinese/On) | 'k' (Japanese/Kun) | 'j' (Kokuji)
       tokens.push({
         char: ch,
         display: ch,
         kind: 'kanji',
-        readingType: kanjiTypes[idx] || null, // 'o' (Chinese/On) | 'k' (Japanese/Kun) | 'j' (Kokuji)
+        readingType: rType,
         subLabel: primaryMeaning || 'Kanji',
         scriptLabel: deckMeta ? deckMeta.name : 'Kanji',
         deckId,
         deckName: deckMeta?.name || null,
         kanjiItem: item,
-        speakText: getKanjiPreferredSpeakText(item, ch),
+        speakText: getKanjiPreferredSpeakText(item, ch, rType),
         route: deckId ? `/scripts/japanese/kanji/${deckId}` : '/scripts/japanese/kanji'
       });
     }
@@ -918,7 +930,8 @@ export function openJapaneseWordZoomModal(word, options = {}) {
       e.stopPropagation();
       const btn = e.currentTarget;
       trackEvent('speak_japanese_word_modal', { langCode, wordId: word.wordId });
-      speakText(word.studyWord, 'ja', btn);
+      const speakInput = (word.hiragana || '').trim() || word.studyWord;
+      speakText(speakInput, 'ja', btn);
     });
 
     overlay.querySelectorAll('.jp-zoom-token-pill[data-jp-token-index]').forEach(btn => {

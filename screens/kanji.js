@@ -1,11 +1,11 @@
-import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20261230_katakana_auto_hiragana';
-import { trackEvent } from '../analytics.js?v=20261230_katakana_auto_hiragana';
-import { navigate, navigateBack } from '../app.js?v=20261230_katakana_auto_hiragana';
-import { escapeHtml } from '../languages.js?v=20261230_katakana_auto_hiragana';
-import { notifyScriptProgressChange, syncScriptsProgress, speakText, shouldExpandKanjiChineseByDefault } from '../api.js?v=20261230_katakana_auto_hiragana';
-import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20261230_katakana_auto_hiragana';
-import { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } from '../scripts/data/kanji-collections.js?v=20261230_katakana_auto_hiragana';
-import { isKokujiChar } from '../components/japanese-word-modal.js?v=20261230_katakana_auto_hiragana';
+import { autoTranslateUi, getI18nBaseLang, fetchLiveTranslation } from '../i18n.js?v=20270101_ja_standalone_kanji_tts';
+import { trackEvent } from '../analytics.js?v=20270101_ja_standalone_kanji_tts';
+import { navigate, navigateBack } from '../app.js?v=20270101_ja_standalone_kanji_tts';
+import { escapeHtml } from '../languages.js?v=20270101_ja_standalone_kanji_tts';
+import { notifyScriptProgressChange, syncScriptsProgress, speakText, shouldExpandKanjiChineseByDefault } from '../api.js?v=20270101_ja_standalone_kanji_tts';
+import { KANJI_DECKS, KANJI_LIST } from '../scripts/data/kanji-data.js?v=20270101_ja_standalone_kanji_tts';
+import { KANJI_COLLECTIONS, ALL_KANJI_DECKS, getCollectionForDeckId } from '../scripts/data/kanji-collections.js?v=20270101_ja_standalone_kanji_tts';
+import { isKokujiChar, getJapaneseKanjiReadingTypes, ensureJapaneseReadingTypesLoaded } from '../components/japanese-word-modal.js?v=20270101_ja_standalone_kanji_tts';
 
 const KANJI_LEARNED_KEY = 'kanji-learned';
 const KANJI_MOVES_KEY = 'kanji-deck-moves';
@@ -27,9 +27,9 @@ async function loadCollectionKanji(collectionId) {
   if (LOADED_COLLECTIONS[collectionId]) return LOADED_COLLECTIONS[collectionId];
   if (!COLLECTION_LOAD_PROMISES[collectionId]) {
     const loader = collectionId === 'jinmeiyo'
-      ? import('../scripts/data/kanji-jinmeiyo-data.js?v=20261230_katakana_auto_hiragana').then(m => m.JINMEIYO_LIST || [])
+      ? import('../scripts/data/kanji-jinmeiyo-data.js?v=20270101_ja_standalone_kanji_tts').then(m => m.JINMEIYO_LIST || [])
       : collectionId === 'hyogai'
-        ? import('../scripts/data/kanji-hyogai-data.js?v=20261230_katakana_auto_hiragana').then(m => m.HYOGAI_LIST || [])
+        ? import('../scripts/data/kanji-hyogai-data.js?v=20270101_ja_standalone_kanji_tts').then(m => m.HYOGAI_LIST || [])
         : Promise.resolve([]);
     COLLECTION_LOAD_PROMISES[collectionId] = loader.then((list) => {
       LOADED_COLLECTIONS[collectionId] = list;
@@ -343,10 +343,26 @@ function getReadingTier(tierStr, index) {
   return index === 0 ? 2 : 1;
 }
 
-function getPreferredReadingInfo(item) {
+export function getPreferredReadingInfo(item) {
   if (!item) return { raw: '', display: '', clean: '', romaji: '', type: 'on' };
   const kuns = item.kun || [];
   const ons = item.on || [];
+
+  // When a kanji is commonly used as a standalone Kun'yomi word (e.g. 私 わたし, 水 みず,
+  // 魚 さかな, 人 ひと, 車 くるま), speak its standalone Kun'yomi rather than its compound On'yomi.
+  const standaloneType = getJapaneseKanjiReadingTypes(item.k)?.[0] || null;
+  const standaloneKunWord = (item.ke && item.ke[0] === item.k && item.ke[1]) ? item.ke[1] : '';
+  if (standaloneType === 'k' && standaloneKunWord) {
+    const matchingKun = kuns.find(r => r.replace(/\./g, '').replace(/-/g, '') === standaloneKunWord) || standaloneKunWord;
+    return {
+      raw: matchingKun,
+      display: matchingKun.replace(/\./g, '·'),
+      clean: standaloneKunWord,
+      romaji: hiraganaToRomaji(standaloneKunWord),
+      type: 'kun'
+    };
+  }
+
   const preferOn = item.pt === 'o' || (item.pt !== 'k' && kuns.length === 0);
 
   const pickBest = (list, tierStr) => {
@@ -497,7 +513,7 @@ async function loadKanjiReadingGlosses(forChar = '') {
       return { glosses: extendedGlossesCache, chinese: extendedChineseCache };
     }
     if (!extendedGlossesPromise) {
-      extendedGlossesPromise = import('../scripts/data/kanji-extended-glosses.js?v=20261230_katakana_auto_hiragana')
+      extendedGlossesPromise = import('../scripts/data/kanji-extended-glosses.js?v=20270101_ja_standalone_kanji_tts')
         .then((mod) => {
           extendedGlossesCache = mod.EXTENDED_KANJI_READING_GLOSSES || {};
           extendedChineseCache = mod.EXTENDED_KANJI_CHINESE_MEANINGS || {};
@@ -515,7 +531,7 @@ async function loadKanjiReadingGlosses(forChar = '') {
     return { glosses: readingGlossesCache, chinese: chineseMeaningsCache };
   }
   if (!readingGlossesPromise) {
-    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20261230_katakana_auto_hiragana')
+    readingGlossesPromise = import('../scripts/data/kanji-reading-glosses.js?v=20270101_ja_standalone_kanji_tts')
       .then((mod) => {
         readingGlossesCache = mod.KANJI_READING_GLOSSES || {};
         chineseMeaningsCache = mod.KANJI_CHINESE_MEANINGS || {};
@@ -1198,9 +1214,19 @@ function openKanjiDetailModal(item, options = {}) {
     }
   }
 
+  const initialPreferredClean = getPreferredReadingInfo(item).clean;
   renderModalContent();
   document.body.appendChild(overlay);
   refreshReadingTooltips();
+
+  // Ensure standalone Kun/On reading types are loaded so getPreferredReadingInfo speaks standalone Kun words (e.g. 私 -> わたし)
+  ensureJapaneseReadingTypesLoaded().then((loaded) => {
+    if (!loaded || isClosed) return;
+    if (getPreferredReadingInfo(item).clean !== initialPreferredClean) {
+      renderModalContent();
+      refreshReadingTooltips();
+    }
+  }).catch(() => {});
 
   if (modalStrokePaths.length === 0) {
     fetchKanjiVgStrokes(item.k).then((paths) => {
